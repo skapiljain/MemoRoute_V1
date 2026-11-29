@@ -148,6 +148,130 @@ paths:
       responses:
         '200':
           description: Deleted
+  /api/v1/notes/{id}/materials:
+    get:
+      tags: [Notes]
+      summary: List study resources attached to a topic
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Resources with extraction previews and include status
+    post:
+      tags: [Notes]
+      summary: Upload and extract a study resource
+      description: Accepts PDF, DOCX, TXT, Markdown, PNG, JPEG, or WebP files up to 10 MB (up to 10 resources and 500,000 extracted characters per topic). The API stores extracted text and metadata.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '201':
+          description: Extracted study resource
+        '413':
+          description: File, resource count, or topic text limit exceeded
+        '415':
+          description: Unsupported file type
+        '422':
+          description: No readable text was extracted
+  /api/v1/notes/{id}/materials/text:
+    post:
+      tags: [Notes]
+      summary: Attach pasted study text to a topic
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, content]
+              properties:
+                title: { type: string, maxLength: 200 }
+                content: { type: string, maxLength: 100000 }
+      responses:
+        '201':
+          description: Text resource attached
+  /api/v1/notes/{id}/materials/{resourceId}:
+    get:
+      tags: [Notes]
+      summary: Get a study resource and its extracted text
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: resourceId
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Full extracted text and resource metadata
+        '404':
+          description: Resource not found
+    patch:
+      tags: [Notes]
+      summary: Include or exclude a study resource from evaluation
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: resourceId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [included]
+              properties:
+                included: { type: boolean }
+      responses:
+        '200':
+          description: Updated resource
+    delete:
+      tags: [Notes]
+      summary: Delete a study resource
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: resourceId
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Resource deleted
   /api/v1/transcription:
     post:
       tags: [Transcription]

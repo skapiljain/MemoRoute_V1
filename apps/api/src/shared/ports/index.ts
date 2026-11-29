@@ -1,6 +1,8 @@
 import { env } from '../../config/env.js'
 import { OpenAILLMProvider } from './openai-llm-provider.js'
 import { GeminiLLMProvider } from './gemini-llm-provider.js'
+import { GroqLLMProvider } from './groq-llm-provider.js'
+import { getLLMSettings } from './llm-settings.js'
 import { MockNotificationProvider } from './mock-notification-provider.js'
 import { MockPaymentProvider } from './mock-payment-provider.js'
 import { StripePaymentProvider } from './stripe-payment-provider.js'
@@ -12,14 +14,15 @@ import type { PaymentProvider } from './payment-provider.js'
 import type { STTProvider } from './stt-provider.js'
 
 export function createLLMProvider(): LLMProvider {
-  const provider = env.LLM_PROVIDER
+  const settings = getLLMSettings()
+  const provider = settings.provider
 
   if (provider === 'openai') {
     const apiKey = env.OPENAI_API_KEY || process.env.OPENAI_API_KEY
     if (!apiKey) {
       throw new Error('OPENAI_API_KEY is required for OpenAI LLM provider')
     }
-    return new OpenAILLMProvider(apiKey, env.OPENAI_BASE_URL, env.OPENAI_MODEL)
+    return new OpenAILLMProvider(apiKey, env.OPENAI_BASE_URL, settings.model)
   }
 
   if (provider === 'gemini') {
@@ -30,7 +33,15 @@ export function createLLMProvider(): LLMProvider {
     return new GeminiLLMProvider(apiKey)
   }
 
-  throw new Error(`Unsupported LLM provider "${provider}". Configured providers: openai, gemini`)
+  if (provider === 'groq') {
+    const apiKey = env.GROQ_API_KEY || process.env.GROQ_API_KEY
+    if (!apiKey?.trim()) {
+      throw new Error('GROQ_API_KEY is required for Groq LLM provider')
+    }
+    return new GroqLLMProvider(apiKey, settings.model)
+  }
+
+  throw new Error(`Unsupported LLM provider "${provider}". Configured providers: openai, gemini, groq`)
 }
 
 export function createSTTProvider(): STTProvider {

@@ -14,6 +14,7 @@ import { audioExtensionForMime } from '../../shared/utils/audio-format.js'
 import { fromPublicEvalId, toPublicEvalId } from '../../shared/utils/eval-id.js'
 import { fromPublicNoteId, toPublicNoteId } from '../../shared/utils/note-id.js'
 import { fromPublicUserId } from '../../shared/utils/user-id.js'
+import { getLLMSettings } from '../../shared/ports/llm-settings.js'
 import { applyReviewAfterEvaluation, type CalendarContext } from '../analytics/spaced-repetition.service.js'
 import { scorePracticeQuestionOnNote } from '../notes/notes.service.js'
 import {
@@ -24,6 +25,7 @@ import { domainEvents } from '../../shared/events/domain-events.js'
 import { serializeNote } from '../notes/notes.serializer.js'
 import type { FeynmanEvaluationResponse } from './evaluations.schemas.js'
 import { serializeEvaluationDetail } from './evaluations.serializer.js'
+import { buildEvaluationEvidence } from './evaluation-evidence.service.js'
 
 export interface SubmitFeynmanInput {
   noteId: string
@@ -37,6 +39,10 @@ export interface SubmitFeynmanInput {
 
 function formatDateOnly(date: Date): string {
   return date.toISOString().slice(0, 10)
+}
+
+function configuredLlmModel(): string {
+  return getLLMSettings().model
 }
 
 async function buildCalendarContext(
@@ -184,10 +190,14 @@ export async function submitFeynmanEvaluation(
       throw new ApiError(400, 'EXPLANATION_REQUIRED', 'An explanation transcript or text is required')
     }
 
+    const evidence = await runStage(pipelineRun._id, 'evidence_retrieval', async () =>
+      buildEvaluationEvidence(publicUserId, note, transcript!),
+    )
+
     const llm = createLLMProvider()
     const result = await runStage(pipelineRun._id, 'llm_evaluation', async (setMeta) => {
       const assessment = await llm.evaluateFeynman({
-        sourceContent: note.content,
+        sourceContent: evidence.sourceContent,
         userExplanation: transcript!,
         topic: note.title,
       })
@@ -252,6 +262,10 @@ export async function submitFeynmanEvaluation(
         subConcepts: result.subConcepts,
         misconceptions: result.misconceptions,
         nextPrompt: result.nextPrompt,
+        sourcesUsed: evidence.sourcesUsed,
+        llmProvider: getLLMSettings().provider,
+        llmModel: configuredLlmModel(),
+        promptVersion: 'grounded-evaluation-v1',
         retentionImpact,
         ...(audioUrl ? { audioUrl } : {}),
         ...(input.questionId ? { questionId: input.questionId } : {}),
@@ -306,6 +320,7 @@ export async function submitFeynmanEvaluation(
       misconceptions: result.misconceptions,
       nextPrompt: result.nextPrompt,
       retentionImpact,
+      sourcesUsed: evidence.sourcesUsed,
       updatedNoteState: {
         practiceCount: note.practiceCount + 1,
         lastPracticed: todayStr,

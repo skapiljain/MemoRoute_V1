@@ -25,13 +25,19 @@ import {
   submitTextEvaluation,
   submitVoiceEvaluation,
   type FeynmanEvaluationResponse,
+  type EvaluationSource,
   type PracticeQuestion,
   type RetentionImpact,
   type SubConceptScore,
 } from '../lib/api/evaluations.api'
 import {
   addPracticeQuestion,
+  deleteStudyMaterial,
   generatePracticeQuestions,
+  listStudyMaterials,
+  type StudyMaterial,
+  updateStudyMaterial,
+  uploadStudyMaterial,
   updatePracticeQuestion,
 } from '../lib/api/notes.api'
 import { getNoteDisplayTitle } from '../lib/note-title'
@@ -51,10 +57,10 @@ export function NewConcept() {
   const [topicName, setTopicName] = useState('')
   const [subject, setSubject] = useState('Computer Science')
   const [notesText, setNotesText] = useState('')
-  const [uploadedFile, setUploadedFile] = useState<{
-    name: string
-    size: string
-  } | null>(null)
+  const [pendingFiles, setPendingFiles] = useState<File[]>([])
+  const [studyMaterials, setStudyMaterials] = useState<StudyMaterial[]>([])
+  const [isUploadingResources, setIsUploadingResources] = useState(false)
+  const [materialsError, setMaterialsError] = useState<string | null>(null)
 
   // Evaluation result state
   const [evalResult, setEvalResult] = useState<{
@@ -197,6 +203,7 @@ export function NewConcept() {
   const [customQuestionInput, setCustomQuestionInput] = useState('')
   const [isGeneratingQuestions, setIsGeneratingQuestions] = useState(false)
   const [evaluationTranscript, setEvaluationTranscript] = useState<string | null>(null)
+  const [sourcesUsed, setSourcesUsed] = useState<EvaluationSource[]>([])
   const [evaluationId, setEvaluationId] = useState<string | null>(null)
   const [subConcepts, setSubConcepts] = useState<SubConceptScore[]>([])
   const [misconceptions, setMisconceptions] = useState<string[]>([])
@@ -215,36 +222,53 @@ export function NewConcept() {
     improvementTip: 'Keep practicing active recall in your own words.',
   })
 
+  useEffect(() => {
+    if (!useApi || !selectedNoteId) {
+      setStudyMaterials([])
+      return
+    }
+
+    let active = true
+    listStudyMaterials(selectedNoteId)
+      .then((materials) => {
+        if (active) setStudyMaterials(materials)
+      })
+      .catch((error) => {
+        if (active) setMaterialsError(error instanceof Error ? error.message : 'Could not load study materials')
+      })
+
+    return () => {
+      active = false
+    }
+  }, [selectedNoteId, useApi])
+
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />
   }
 
   // Handle File Upload
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    const sizeKB = (file.size / 1024).toFixed(1)
-    setUploadedFile({ name: file.name, size: `${sizeKB} KB` })
-
-    if (!topicName) {
-      setTopicName(file.name.replace(/\.[^/.]+$/, ''))
+    const files = Array.from(e.target.files ?? [])
+    e.target.value = ''
+    const allowed = /\.(pdf|docx|txt|md|markdown|png|jpe?g|webp)$/i
+    const tooLarge = files.find((file) => file.size > 10 * 1024 * 1024)
+    const unsupported = files.find((file) => !allowed.test(file.name))
+    if (tooLarge) {
+      setMaterialsError(`${tooLarge.name} is larger than the 10 MB upload limit.`)
+      return
     }
-
-    const textLike = /\.(txt|md|markdown)$/i.test(file.name)
-    if (textLike) {
-      const text = await file.text()
-      setNotesText(text)
-    } else {
-      setNotesText(
-        `# ${file.name}\n\nUploaded file: ${file.name} (${sizeKB} KB).\nPaste or type the key concepts from this file below before practicing.`,
-      )
+    if (unsupported) {
+      setMaterialsError(`${unsupported.name} is not a supported file type.`)
+      return
     }
+    setMaterialsError(null)
+    setPendingFiles((current) => [...current, ...files])
+    if (!topicName && files[0]) setTopicName(files[0].name.replace(/\.[^/.]+$/, ''))
   }
 
   // Step 1 Submit -> create/link note, then proceed to Step 2
   const handleProceedToQuestion = async () => {
-    if (!topicName && !uploadedFile && !notesText) {
+    if (!topicName && pendingFiles.length === 0 && !notesText) {
       alert('Please enter a topic name or upload notes to proceed.')
       return
     }
@@ -256,20 +280,31 @@ export function NewConcept() {
       let noteId = selectedNoteId
 
       if (useApi) {
-        if (!noteId && notesText.trim()) {
+        if (!noteId && (notesText.trim() || pendingFiles.length > 0)) {
           const created = await addNote({
             title: topicName || 'Practice Session',
             subject,
             icon: 'brain',
-            content: notesText,
+            content: notesText.trim() || `Study topic: ${topicName || subject}`,
           })
           noteId = created.id
           setSelectedNoteId(created.id)
         }
 
         if (!noteId) {
-          alert('Select an existing note or paste notes content to create one.')
+          alert('Select an existing topic, paste notes, or upload a resource to create one.')
           return
+        }
+
+        if (pendingFiles.length > 0) {
+          setIsUploadingResources(true)
+          setMaterialsError(null)
+          for (const file of pendingFiles) {
+            await uploadStudyMaterial(noteId, file)
+            setPendingFiles((current) => current.filter((item) => item !== file))
+          }
+          setStudyMaterials(await listStudyMaterials(noteId))
+          setIsUploadingResources(false)
         }
       } else if (!noteId) {
         noteId = 'note-1'
@@ -278,7 +313,10 @@ export function NewConcept() {
 
       await loadPracticeQuestions(noteId, false)
       setStep(2)
+    } catch (error) {
+      setMaterialsError(error instanceof Error ? error.message : 'Could not prepare study materials')
     } finally {
+      setIsUploadingResources(false)
       setIsProceeding(false)
     }
   }
@@ -352,6 +390,7 @@ export function NewConcept() {
     setNextPrompt(res.nextPrompt || '')
     setRetentionImpact(res.retentionImpact || null)
     setEvaluationTranscript(res.transcript || (mode === 'text' ? textExplanation : null))
+    setSourcesUsed(res.sourcesUsed || [])
     setEvaluationId(res.evaluationId)
     if (res.practiceQuestions?.length) {
       setPracticeQuestions(res.practiceQuestions)
@@ -575,40 +614,109 @@ export function NewConcept() {
                 {/* File Dropzone */}
                 <div>
                   <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#e8c89b]">
-                    Upload Study Notes / PDF / TXT
+                    Upload Study Resources
                   </label>
                   <div className="relative glass flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/20 p-8 text-center transition hover:border-[#e8c89b]/60">
                     <input
                       type="file"
-                      accept=".pdf,.txt,.docx,.md"
+                      accept=".pdf,.txt,.docx,.md,.markdown,.png,.jpg,.jpeg,.webp"
+                      multiple
                       onChange={handleFileUpload}
-                      className="absolute inset-0 cursor-pointer opacity-0"
+                      className="absolute inset-0 z-10 cursor-pointer opacity-0"
                     />
                     <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#e8c89b]/15 border border-[#e8c89b]/30">
                       <Upload className="h-6 w-6 text-[#e8c89b]" />
                     </div>
-                    {uploadedFile ? (
-                      <div className="flex items-center gap-3 rounded-full bg-emerald-500/20 border border-emerald-500/30 px-4 py-2 text-xs font-semibold text-emerald-300">
-                        <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4" /> {uploadedFile.name} ({uploadedFile.size})</span>
-                        <button
-                          type="button"
-                          onClick={() => setUploadedFile(null)}
-                          className="hover:underline text-white/60"
-                        >
-                          Change
-                        </button>
-                      </div>
-                    ) : (
-                      <>
-                        <p className="text-sm font-semibold text-white">
-                          Click or Drag &amp; Drop notes file here
-                        </p>
-                        <p className="mt-1 text-xs text-white/50">
-                          Supports PDF, TXT, DOCX, Markdown (Max 25MB)
-                        </p>
-                      </>
-                    )}
+                    <p className="text-sm font-semibold text-white">Click or drag study files here</p>
+                    <p className="mt-1 text-xs text-white/50">
+                      PDF, DOCX, TXT, Markdown, PNG, JPG, or WebP · up to 10 MB each, 10 files per topic
+                    </p>
+                    <p className="mt-1 text-[10px] text-white/40">
+                      Scanned PDFs and images are read by the configured AI provider.
+                    </p>
                   </div>
+                  {pendingFiles.length > 0 && (
+                    <div className="mt-3 space-y-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-white/55">
+                        Waiting to upload ({pendingFiles.length})
+                      </p>
+                      {pendingFiles.map((file, index) => (
+                        <div key={`${file.name}-${file.lastModified}-${index}`} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/80">
+                          <span className="flex min-w-0 items-center gap-2">
+                            <FileText className="h-4 w-4 shrink-0 text-[#e8c89b]" />
+                            <span className="truncate">{file.name}</span>
+                            <span className="shrink-0 text-white/40">{(file.size / 1024).toFixed(0)} KB</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setPendingFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))}
+                            className="ml-3 shrink-0 text-white/50 hover:text-white"
+                            aria-label={`Remove ${file.name}`}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {studyMaterials.length > 0 && (
+                    <div className="mt-4 space-y-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-white/55">
+                        Attached to this topic ({studyMaterials.length})
+                      </p>
+                      {studyMaterials.map((material) => (
+                        <div key={material.id} className="rounded-xl border border-white/10 bg-white/5 p-3 text-left">
+                          <div className="flex items-start justify-between gap-3">
+                            <label className="flex min-w-0 cursor-pointer items-start gap-2 text-xs text-white/85">
+                              <input
+                                type="checkbox"
+                                checked={material.included}
+                                onChange={async (event) => {
+                                  try {
+                                    const updated = await updateStudyMaterial(selectedNoteId, material.id, event.target.checked)
+                                    setStudyMaterials((current) => current.map((item) => item.id === updated.id ? updated : item))
+                                  } catch (error) {
+                                    setMaterialsError(error instanceof Error ? error.message : 'Could not update this resource')
+                                  }
+                                }}
+                                className="mt-0.5 accent-[#e8c89b]"
+                              />
+                              <span className="min-w-0">
+                                <span className="block truncate font-semibold">{material.title}</span>
+                                <span className="mt-0.5 block text-[10px] text-white/45">
+                                  {material.included ? 'Used in evaluation' : 'Excluded from evaluation'} · {material.contentLength.toLocaleString()} extracted characters
+                                  {material.isTruncated ? ' · text was capped at 100,000 characters' : ''}
+                                </span>
+                              </span>
+                            </label>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await deleteStudyMaterial(selectedNoteId, material.id)
+                                  setStudyMaterials((current) => current.filter((item) => item.id !== material.id))
+                                } catch (error) {
+                                  setMaterialsError(error instanceof Error ? error.message : 'Could not remove this resource')
+                                }
+                              }}
+                              className="shrink-0 text-[10px] font-semibold text-rose-200/75 hover:text-rose-100"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                          <details className="mt-2 text-[11px] text-white/65">
+                            <summary className="cursor-pointer text-[#e8c89b]">Preview extracted text</summary>
+                            <p className="mt-2 max-h-40 overflow-y-auto whitespace-pre-wrap leading-relaxed">{material.preview}{material.contentLength > material.preview.length ? '…' : ''}</p>
+                          </details>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {materialsError && (
+                    <p role="alert" className="mt-3 rounded-lg border border-rose-400/25 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+                      {materialsError}
+                    </p>
+                  )}
                 </div>
 
                 {/* Or Paste Notes */}
@@ -627,9 +735,9 @@ export function NewConcept() {
 
                 <div className="pt-4 flex justify-end">
                   <ShinyButton
-                    label={isProceeding ? 'Preparing…' : 'Generate LECTOR AI Questions →'}
+                    label={isUploadingResources ? 'Extracting study resources…' : isProceeding ? 'Preparing…' : 'Generate LECTOR AI Questions →'}
                     onClick={handleProceedToQuestion}
-                    disabled={isProceeding}
+                    disabled={isProceeding || isUploadingResources}
                     accentColor="#e8c89b"
                     accentSoftColor="#f5efe8"
                     fillColor="#2b2421"
@@ -941,6 +1049,27 @@ export function NewConcept() {
                       <AuthenticatedAudioPlayer evaluationId={evaluationId} />
                     </div>
                   )}
+                </div>
+              )}
+
+              {sourcesUsed.length > 0 && (
+                <div className="mb-8 rounded-2xl border border-[#e8c89b]/20 bg-[#e8c89b]/5 p-6">
+                  <h3 className="mb-3 text-sm font-bold text-[#e8c89b]">Study Material Used</h3>
+                  <p className="mb-4 text-[11px] text-white/55">
+                    These are the exact note and resource passages supplied to LECTOR for this evaluation.
+                  </p>
+                  <div className="space-y-3">
+                    {sourcesUsed.map((source, index) => (
+                      <details key={`${source.id}-${source.chunk}-${index}`} className="rounded-xl border border-white/10 bg-black/10 p-3">
+                        <summary className="cursor-pointer text-xs font-semibold text-white/85">
+                          {source.title} <span className="font-normal text-white/45">· excerpt {source.chunk}</span>
+                        </summary>
+                        <p className="mt-3 max-h-56 overflow-y-auto whitespace-pre-wrap text-[11px] leading-relaxed text-white/70">
+                          {source.excerpt}
+                        </p>
+                      </details>
+                    ))}
+                  </div>
                 </div>
               )}
 

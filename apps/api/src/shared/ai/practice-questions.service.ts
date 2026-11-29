@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { env } from '../../config/env.js'
+import { getLLMSettings } from '../ports/llm-settings.js'
 
 export interface GeneratedPracticeQuestion {
   question: string
@@ -29,12 +30,19 @@ async function openAiGenerateQuestions(
   count: number,
   existingQuestions: string[],
 ): Promise<GeneratedPracticeQuestion[]> {
-  const apiKey = env.OPENAI_API_KEY
+  const settings = getLLMSettings()
+  const apiKey = settings.provider === 'groq'
+    ? env.GROQ_API_KEY
+    : settings.provider === 'openai'
+      ? env.OPENAI_API_KEY
+      : undefined
   if (!apiKey) {
     return buildMockQuestions(title, count)
   }
 
-  const baseUrl = (env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '')
+  const baseUrl = (settings.provider === 'groq'
+    ? env.GROQ_LLM_BASE_URL
+    : env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '')
   const existingBlock =
     existingQuestions.length > 0
       ? `\nAvoid repeating these existing questions:\n${existingQuestions.map((q) => `- ${q}`).join('\n')}`
@@ -47,7 +55,7 @@ async function openAiGenerateQuestions(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: env.OPENAI_MODEL || 'gpt-4o-mini',
+      model: settings.model,
       temperature: 0.4,
       response_format: { type: 'json_object' },
       messages: [

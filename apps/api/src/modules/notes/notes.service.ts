@@ -1,4 +1,5 @@
 import { Evaluation } from '../../models/Evaluation.js'
+import { StudyMaterial } from '../../models/StudyMaterial.js'
 import { ImportantDate } from '../../models/ImportantDate.js'
 import { Note, type NoteDocument, type PracticeQuestion } from '../../models/Note.js'
 import { User } from '../../models/User.js'
@@ -280,14 +281,17 @@ export async function recalculateNoteSchedule(publicUserId: string, noteId: stri
 }
 
 export async function deleteNote(publicUserId: string, noteId: string) {
-  const result = await Note.deleteOne({
+  const filter = {
     _id: fromPublicNoteId(noteId),
     userId: fromPublicUserId(publicUserId),
-  })
+  }
+  const result = await Note.deleteOne(filter)
 
   if (result.deletedCount === 0) {
     throw new ApiError(404, 'NOTE_NOT_FOUND', `Note with id ${noteId} not found`)
   }
+
+  await StudyMaterial.deleteMany({ noteId: filter._id, userId: filter.userId })
 
   return {
     success: true,
@@ -320,10 +324,18 @@ export async function generatePracticeQuestionsForNote(
   const append = input.append ?? false
   const existing = append ? (note.practiceQuestions ?? []) : []
 
+  const resources = await StudyMaterial.find({
+    userId: fromPublicUserId(publicUserId),
+    noteId: note._id,
+    included: true,
+  }).sort({ createdAt: 1 })
+  const sourceContent = [note.content, ...resources.map((resource) => `${resource.title}\n${resource.content}`)]
+    .join('\n\n')
+
   const generated = await generatePracticeQuestionsFromContent(
     note.title,
     note.subject,
-    note.content,
+    sourceContent,
     {
       count,
       existingQuestions: existing.map((item) => item.question),

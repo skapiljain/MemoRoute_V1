@@ -26,6 +26,18 @@ const retentionImpactSchema = new Schema(
   { _id: false },
 )
 
+const evaluationSourceSchema = new Schema(
+  {
+    id: { type: String, required: true },
+    title: { type: String, required: true },
+    kind: { type: String, enum: ['note', 'resource'], required: true },
+    excerpt: { type: String, required: true },
+    chunk: { type: Number, required: true, min: 1 },
+    version: { type: String, required: true },
+  },
+  { _id: false },
+)
+
 const evaluationSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
@@ -44,6 +56,10 @@ const evaluationSchema = new Schema(
     questionId: { type: String },
     retentionImpact: { type: retentionImpactSchema },
     audioUrl: { type: String },
+    sourcesUsed: { type: [evaluationSourceSchema], default: [] },
+    llmProvider: { type: String },
+    llmModel: { type: String },
+    promptVersion: { type: String },
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 )

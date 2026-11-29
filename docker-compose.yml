@@ -45,7 +45,6 @@ services:
       - LLM_PROVIDER=openai
       - STT_PROVIDER=whisper
       - TRANSCRIPTION_DEMO_ENABLED=true
-      - OPENAI_API_KEY=${OPENAI_API_KEY:-sk-dev-placeholder-key-for-container-test}
       - CORS_ORIGINS=http://localhost:3000,http://localhost:80,http://localhost:45002
     depends_on:
       - mongodb
