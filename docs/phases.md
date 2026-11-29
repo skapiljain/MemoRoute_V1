@@ -934,6 +934,7 @@ Each phase is complete when:
 | 6 — Billing | ✅ Complete | 2026-09-18 | Plans, checkout, usage limits |
 | 7 — Frontend Integration | ✅ Complete | 2026-09-18 | `VITE_USE_API` cutover |
 | 8 — Workers & Hardening | ✅ Complete | 2026-09-18 | Cron jobs, notifications, CI |
+| 4 — Resource-grounded evaluation | 🔄 In progress | 2026-11-29 | Topic resource upload/extraction, excerpt retrieval, and evaluation provenance are implemented; automated tests and image/PDF provider checks remain. |
 
 ---
 
@@ -951,3 +952,11 @@ npm run dev:all            # web :43123 + api :3000
 ---
 
 *This document is the single source of truth for backend development phasing. Update the [Phase Completion Log](#phase-completion-log) as each phase ships.*
+
+## Study Resources and Grounded Evaluation (Phase 4 extension)
+
+Each study resource is attached to one topic note and scoped to its owner. The upload flow accepts PDF, DOCX, TXT, Markdown, PNG, JPEG, and WebP files up to 10 MB, with up to 10 resources and 500,000 extracted characters per topic. Text is extracted during upload; image files use the configured OpenAI, Gemini, or Groq vision model. Scanned PDFs use OpenAI or Gemini document reading, while text-based PDFs are extracted locally. The database retains the extracted text, filename, MIME type, size, inclusion state, content hash, and extraction method. The original binary is not retained.
+
+Users can preview extracted text, include or exclude each resource, and delete it. Evaluation and practice-question generation draw from the note plus included resources. Evaluation retrieval selects up to eight relevant text chunks, with a bounded prompt size; voice and typed explanations share the same retrieval path. The evaluation response and saved history retain the exact source excerpts supplied to the LLM so users can inspect what grounded the feedback.
+
+Resource routes are documented in `apps/api/openapi/spec.yaml`. Groq can serve as the evaluation provider using the configured Groq key when no OpenAI key is available. This extension currently uses topic-level attachments and lexical chunk ranking; subject-wide libraries, semantic/hybrid ranking, page-level citations, asynchronous ingestion, and raw-file reprocessing remain follow-up work. With Groq alone, scanned PDF OCR needs OpenAI or Gemini configured; image uploads use Groq vision.

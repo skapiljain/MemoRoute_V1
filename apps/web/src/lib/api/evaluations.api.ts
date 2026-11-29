@@ -16,6 +16,15 @@ export interface RetentionImpact {
   reason: string
 }
 
+export interface EvaluationSource {
+  id: string
+  title: string
+  kind: 'note' | 'resource'
+  excerpt: string
+  chunk: number
+  version: string
+}
+
 export interface PracticeQuestion {
   id: string
   question: string
@@ -50,6 +59,7 @@ export interface FeynmanEvaluationResponse {
     retentionHealth: number
     nextReviewDate: string
   }
+  sourcesUsed: EvaluationSource[]
 }
 
 export interface EvaluationDetail {
@@ -67,6 +77,7 @@ export interface EvaluationDetail {
   nextPrompt?: string
   retentionImpact?: RetentionImpact
   audioUrl?: string
+  sourcesUsed: EvaluationSource[]
   createdAt: string
 }
 

@@ -5,6 +5,7 @@ import { Note, type NoteDocument } from '../../models/Note.js'
 import { PipelineRun, runStage } from '../../models/PipelineRun.js'
 import { User, type UserDocument } from '../../models/User.js'
 import { createLLMProvider, createSTTProvider } from '../../shared/ports/index.js'
+import { applyLectorCalibration } from '../../shared/ports/lector-calibration.service.js'
 import { SttProviderError } from '../../shared/ports/groq-stt-provider.js'
 import { SttError } from '../../shared/ports/whisper-stt-provider.js'
 import { deleteAudioFile, readAudioFile, saveAudioFile } from '../../shared/storage/audio-storage.js'
@@ -13,6 +14,7 @@ import { audioExtensionForMime } from '../../shared/utils/audio-format.js'
 import { fromPublicEvalId, toPublicEvalId } from '../../shared/utils/eval-id.js'
 import { fromPublicNoteId, toPublicNoteId } from '../../shared/utils/note-id.js'
 import { fromPublicUserId } from '../../shared/utils/user-id.js'
+import { getLLMSettings } from '../../shared/ports/llm-settings.js'
 import { applyReviewAfterEvaluation, type CalendarContext } from '../analytics/spaced-repetition.service.js'
 import { scorePracticeQuestionOnNote } from '../notes/notes.service.js'
 import {
@@ -23,6 +25,7 @@ import { domainEvents } from '../../shared/events/domain-events.js'
 import { serializeNote } from '../notes/notes.serializer.js'
 import type { FeynmanEvaluationResponse } from './evaluations.schemas.js'
 import { serializeEvaluationDetail } from './evaluations.serializer.js'
+import { buildEvaluationEvidence } from './evaluation-evidence.service.js'
 
 export interface SubmitFeynmanInput {
   noteId: string
@@ -36,6 +39,10 @@ export interface SubmitFeynmanInput {
 
 function formatDateOnly(date: Date): string {
   return date.toISOString().slice(0, 10)
+}
+
+function configuredLlmModel(): string {
+  return getLLMSettings().model
 }
 
 async function buildCalendarContext(
@@ -132,6 +139,12 @@ export async function submitFeynmanEvaluation(
   await assertCanEvaluate(publicUserId, input.mode)
 
   const note = await findOwnedNote(publicUserId, input.noteId)
+  const question = input.questionId
+    ? note.practiceQuestions.find((item) => item.id === input.questionId)
+    : undefined
+  if (input.questionId && !question) {
+    throw new ApiError(404, 'QUESTION_NOT_FOUND', 'This practice question no longer exists. Start a new practice session.')
+  }
   const user = await User.findById(fromPublicUserId(publicUserId))
 
   if (!user) {
@@ -183,13 +196,19 @@ export async function submitFeynmanEvaluation(
       throw new ApiError(400, 'EXPLANATION_REQUIRED', 'An explanation transcript or text is required')
     }
 
+    const evidence = await runStage(pipelineRun._id, 'evidence_retrieval', async () =>
+      buildEvaluationEvidence(publicUserId, note, `${question?.question ?? ''}\n${transcript!}`),
+    )
+
     const llm = createLLMProvider()
     const result = await runStage(pipelineRun._id, 'llm_evaluation', async (setMeta) => {
-      const evalResult = await llm.evaluateFeynman({
-        sourceContent: note.content,
+      const assessment = await llm.evaluateFeynman({
+        sourceContent: evidence.sourceContent,
         userExplanation: transcript!,
         topic: note.title,
+        question: question?.question,
       })
+      const evalResult = applyLectorCalibration(assessment, transcript!)
       setMeta({
         lectorScore: evalResult.lectorScore,
         correctness: evalResult.correctness,
@@ -223,6 +242,16 @@ export async function submitFeynmanEvaluation(
       },
       calendarContext,
     )
+    const relevantDates = [
+      ...(calendarContext.studyMode === 'exam' && calendarContext.examTargetDate ? ['exam date'] : []),
+      ...(calendarContext.importantDateDeadline ? ['important date'] : []),
+    ]
+    const retentionImpact = {
+      intervalDays: reviewUpdate.interval,
+      reason: `Calculated from your calibrated score and review history${
+        relevantDates.length ? `, with your ${relevantDates.join(' and ')} considered` : ''
+      }.`,
+    }
 
     await runStage(pipelineRun._id, 'persistence', async () => {
       await Evaluation.create({
@@ -240,7 +269,11 @@ export async function submitFeynmanEvaluation(
         subConcepts: result.subConcepts,
         misconceptions: result.misconceptions,
         nextPrompt: result.nextPrompt,
-        retentionImpact: result.retentionImpact,
+        sourcesUsed: evidence.sourcesUsed,
+        llmProvider: getLLMSettings().provider,
+        llmModel: configuredLlmModel(),
+        promptVersion: 'grounded-evaluation-v1',
+        retentionImpact,
         ...(audioUrl ? { audioUrl } : {}),
         ...(input.questionId ? { questionId: input.questionId } : {}),
       })
@@ -293,7 +326,8 @@ export async function submitFeynmanEvaluation(
       subConcepts: result.subConcepts,
       misconceptions: result.misconceptions,
       nextPrompt: result.nextPrompt,
-      retentionImpact: result.retentionImpact,
+      retentionImpact,
+      sourcesUsed: evidence.sourcesUsed,
       updatedNoteState: {
         practiceCount: note.practiceCount + 1,
         lastPracticed: todayStr,

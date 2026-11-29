@@ -1,4 +1,6 @@
 import { Evaluation } from '../../models/Evaluation.js'
+import { StudyMaterial } from '../../models/StudyMaterial.js'
+import { deleteAudioFile } from '../../shared/storage/audio-storage.js'
 import { ImportantDate } from '../../models/ImportantDate.js'
 import { Note, type NoteDocument, type PracticeQuestion } from '../../models/Note.js'
 import { User } from '../../models/User.js'
@@ -81,7 +83,9 @@ async function savePracticeQuestions(
 }
 
 async function syncNoteEmbedding(note: NoteDocument): Promise<void> {
-  if (!env.EMBEDDING_ENABLED) {
+  // Search embeddings are optional; a missing evaluation key must not turn a
+  // successfully saved topic into an HTTP 500 response.
+  if (!env.EMBEDDING_ENABLED || !(env.OPENAI_API_KEY || process.env.OPENAI_API_KEY)?.trim()) {
     return
   }
 
@@ -155,12 +159,14 @@ export async function createNote(publicUserId: string, input: CreateNoteBody) {
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
   tomorrow.setUTCHours(0, 0, 0, 0)
 
+  const questions = await generatePracticeQuestionsFromContent(input.title, input.subject, input.content, { count: 3 })
   const note = await Note.create({
     userId: fromPublicUserId(publicUserId),
     title: input.title,
     subject: input.subject,
     icon: input.icon,
     content: input.content,
+    practiceQuestions: questions.map((item) => buildPracticeQuestion(item.question, 'ai')),
     nextReviewDate: tomorrow,
   })
 
@@ -280,14 +286,19 @@ export async function recalculateNoteSchedule(publicUserId: string, noteId: stri
 }
 
 export async function deleteNote(publicUserId: string, noteId: string) {
-  const result = await Note.deleteOne({
+  const filter = {
     _id: fromPublicNoteId(noteId),
     userId: fromPublicUserId(publicUserId),
-  })
+  }
+  const materials = await StudyMaterial.find({ noteId: filter._id, userId: filter.userId })
+  const result = await Note.deleteOne(filter)
 
   if (result.deletedCount === 0) {
     throw new ApiError(404, 'NOTE_NOT_FOUND', `Note with id ${noteId} not found`)
   }
+
+  await StudyMaterial.deleteMany({ noteId: filter._id, userId: filter.userId })
+  await Promise.all(materials.flatMap((material) => material.storageKey ? [deleteAudioFile(material.storageKey)] : []))
 
   return {
     success: true,
@@ -320,10 +331,21 @@ export async function generatePracticeQuestionsForNote(
   const append = input.append ?? false
   const existing = append ? (note.practiceQuestions ?? []) : []
 
+  const resources = await StudyMaterial.find({
+    userId: fromPublicUserId(publicUserId),
+    included: true,
+    $or: [
+      { noteId: note._id },
+      { noteId: { $exists: false }, subject: note.subject },
+    ],
+  }).sort({ createdAt: 1 })
+  const sourceContent = [note.content, ...resources.map((resource) => `${resource.title}\n${resource.content}`)]
+    .join('\n\n')
+
   const generated = await generatePracticeQuestionsFromContent(
     note.title,
     note.subject,
-    note.content,
+    sourceContent,
     {
       count,
       existingQuestions: existing.map((item) => item.question),
@@ -337,6 +359,33 @@ export async function generatePracticeQuestionsForNote(
 
   const updated = await savePracticeQuestions(publicUserId, noteId, practiceQuestions)
   return serializeNote(updated)
+}
+
+export async function preparePracticeSession(publicUserId: string, noteId: string, count: number) {
+  const note = await findOwnedNote(publicUserId, noteId)
+  const seen = new Set<string>()
+  const active: PracticeQuestion[] = (note.practiceQuestions ?? []).filter((item) => {
+    const key = item.question.trim().toLowerCase()
+    if (!item.adopted || seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  if (active.length < count) {
+    const resources = await StudyMaterial.find({
+      userId: fromPublicUserId(publicUserId), included: true,
+      $or: [{ noteId: note._id }, { noteId: { $exists: false }, subject: note.subject }],
+    }).sort({ createdAt: 1 })
+    const content = [note.content, ...resources.map((item) => `${item.title}\n${item.content}`)].join('\n\n')
+    const generated = await generatePracticeQuestionsFromContent(note.title, note.subject, content, {
+      count: count - active.length,
+      existingQuestions: note.practiceQuestions.map((item) => item.question),
+    })
+    const additions = generated.map((item) => buildPracticeQuestion(item.question, 'ai'))
+    // Append atomically so generating questions cannot overwrite saved answer scores.
+    await Note.updateOne({ _id: note._id, userId: note.userId }, { $push: { practiceQuestions: { $each: additions } } })
+    active.push(...additions)
+  }
+  return { questions: active.slice(0, count).map((item) => ({ ...toPracticeQuestionRecord(item), lastAnsweredAt: item.lastAnsweredAt?.toISOString() })) }
 }
 
 export async function addPracticeQuestionToNote(

@@ -13,13 +13,21 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(8).default('dev-secret-change-in-production'),
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
+  DEMO_ACCOUNT_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  DEMO_ACCOUNT_PASSWORD: z.preprocess(
+    (value) => value === '' ? undefined : value,
+    z.string().min(12).optional(),
+  ),
   REDIS_URL: z.string().default('redis://localhost:6379'),
   S3_ENDPOINT: z.string().optional(),
   S3_ACCESS_KEY: z.string().optional(),
   S3_SECRET_KEY: z.string().optional(),
   S3_BUCKET: z.string().default('lector-audio'),
   S3_REGION: z.string().default('us-east-1'),
-  LLM_PROVIDER: z.enum(['openai', 'gemini', 'claude']).default('openai'),
+  LLM_PROVIDER: z.enum(['openai', 'gemini', 'groq', 'claude']).default('openai'),
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_BASE_URL: z.string().optional(),
   OPENAI_MODEL: z.string().optional(),
@@ -31,6 +39,9 @@ const envSchema = z.object({
     .transform((v) => v === 'true'),
   GEMINI_API_KEY: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
+  GROQ_LLM_BASE_URL: z.string().url().default('https://api.groq.com/openai/v1'),
+  GROQ_LLM_MODEL: z.string().default('openai/gpt-oss-20b'),
+  GROQ_VISION_MODEL: z.string().default('qwen/qwen3.8-27b'),
   STT_PROVIDER: z.enum(['whisper']).default('whisper'),
   STT_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
   WHISPER_MODEL: z.string().default('whisper-1'),
