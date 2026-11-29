@@ -12,6 +12,15 @@ const practiceQuestionSchema = new Schema(
   { _id: false },
 )
 
+const chunkEmbeddingSchema = new Schema(
+  {
+    chunk: { type: Number, required: true, min: 1 },
+    sha256: { type: String, required: true },
+    embedding: { type: [Number], required: true },
+  },
+  { _id: false },
+)
+
 const noteSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
@@ -31,6 +40,7 @@ const noteSchema = new Schema(
     embedding: { type: [Number], default: undefined, select: false },
     embeddingModel: { type: String, trim: true },
     embeddedAt: { type: Date },
+    chunkEmbeddings: { type: [chunkEmbeddingSchema], default: undefined, select: false },
   },
   { timestamps: true },
 )

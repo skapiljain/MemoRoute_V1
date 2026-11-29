@@ -26,6 +26,9 @@ const SubjectsPage = lazy(() =>
 const ResourcesPage = lazy(() =>
   import('./pages/SubjectResources').then((m) => ({ default: m.ResourcesPage })),
 )
+const KnowledgeGraphPage = lazy(() =>
+  import('./pages/KnowledgeGraphPage').then((m) => ({ default: m.KnowledgeGraphPage })),
+)
 
 function LazyPage({ children }: { children: ReactNode }) {
   return (
@@ -60,6 +63,7 @@ function AppRoutes() {
       <Route path="/practice/:noteId" element={<LazyPage><PracticeQuestionPage /></LazyPage>} />
       <Route path="/subjects" element={<LazyPage><SubjectsPage /></LazyPage>} />
       <Route path="/resources" element={<LazyPage><ResourcesPage /></LazyPage>} />
+      <Route path="/graph" element={<LazyPage><KnowledgeGraphPage /></LazyPage>} />
       <Route path="/dashboard" element={<Navigate to="/student" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

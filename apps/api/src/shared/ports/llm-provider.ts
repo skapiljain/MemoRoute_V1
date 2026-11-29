@@ -21,6 +21,7 @@ export interface FeynmanEvaluationAssessment {
 export interface FeynmanEvaluationResult extends FeynmanEvaluationAssessment {
   /** Backend-derived 0–10 score used as the scheduler input. */
   lectorScore: number
+  calibrationSignals?: string[]
 }
 
 export interface FeynmanEvaluationInput {

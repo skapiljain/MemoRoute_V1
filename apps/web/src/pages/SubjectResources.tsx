@@ -28,6 +28,7 @@ function StudentHeader() {
           <Link to="/revisions" className="hidden text-sm text-white/65 transition hover:text-white sm:block">Revisions</Link>
           <Link to="/subjects" className="text-xs text-white/75 transition hover:text-white sm:text-sm">Subjects</Link>
           <Link to="/resources" className="text-xs text-white/75 transition hover:text-white sm:text-sm">Resources</Link>
+          <Link to="/graph" className="hidden text-sm text-white/65 transition hover:text-white sm:block">Graph</Link>
           <span className="hidden text-sm text-white/45 md:block">{user?.name}</span>
           <button type="button" onClick={() => void logout()} className="rounded-md border border-white/10 px-3 py-2 text-xs font-medium text-white/65 transition hover:bg-white/5 hover:text-white">Sign out</button>
         </nav>

@@ -24,9 +24,11 @@ export interface EvaluationSourceResponse {
   id: string
   title: string
   kind: 'note' | 'resource'
+  scope?: 'target_note' | 'subject_note' | 'resource'
   excerpt: string
   chunk: number
   version: string
+  similarity?: number
 }
 
 export interface PracticeQuestionResponse {
@@ -64,6 +66,8 @@ export interface FeynmanEvaluationResponse {
     nextReviewDate: string
   }
   sourcesUsed: EvaluationSourceResponse[]
+  semanticAlignment?: number
+  retrievalMode?: 'openai_semantic' | 'lexical_fallback'
 }
 
 export interface EvaluationDetailResponse {
@@ -87,5 +91,30 @@ export interface EvaluationDetailResponse {
   retentionImpact?: RetentionImpactResponse
   audioUrl?: string
   sourcesUsed: EvaluationSourceResponse[]
+  semanticAlignment?: number
+  retrievalMode?: 'openai_semantic' | 'lexical_fallback'
   createdAt: string
+}
+
+export interface PipelineStageResponse {
+  name: string
+  status: 'running' | 'succeeded' | 'failed'
+  startedAt: string
+  endedAt?: string
+  durationMs?: number
+  error?: string
+  meta?: Record<string, unknown>
+}
+
+export interface EvaluationPipelineResponse {
+  evaluationId: string
+  noteId: string
+  runId: string
+  kind: 'evaluation' | 'note_index'
+  status: 'queued' | 'running' | 'succeeded' | 'failed'
+  tokensIn: number
+  tokensOut: number
+  costUsd: number
+  createdAt: string
+  stages: PipelineStageResponse[]
 }

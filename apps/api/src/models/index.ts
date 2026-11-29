@@ -1,5 +1,7 @@
 export { Evaluation, type EvaluationDocument } from './Evaluation.js'
 export { ImportantDate, type ImportantDateDocument } from './ImportantDate.js'
+export { KnowledgeEdge, type KnowledgeEdgeDocument } from './KnowledgeEdge.js'
+export { KnowledgeNode, type KnowledgeNodeDocument } from './KnowledgeNode.js'
 export { Notification, type NotificationDocument } from './Notification.js'
 export { Note, type NoteDocument } from './Note.js'
 export { PipelineRun, type PipelineRunDocument, runStage } from './PipelineRun.js'

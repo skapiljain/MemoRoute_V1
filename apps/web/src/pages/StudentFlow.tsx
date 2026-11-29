@@ -15,11 +15,18 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useNotes } from '../context/NotesContext'
 import { GlassCard } from '../components/GlassCard'
+import { KnowledgeGraphPanel } from '../components/dashboard/KnowledgeGraphPanel'
 import { StudentCalendar } from '../components/dashboard/StudentCalendar'
 import { VoiceExplanationRecorder, type RecordedExplanation } from '../components/explanation/VoiceExplanationRecorder'
 import { ApiError } from '../lib/api/client'
 import { preparePracticeSession, type PracticeQuestion } from '../lib/api/notes.api'
-import { submitTextEvaluation, submitVoiceEvaluation, type FeynmanEvaluationResponse } from '../lib/api/evaluations.api'
+import {
+  getEvaluationPipeline,
+  submitTextEvaluation,
+  submitVoiceEvaluation,
+  type EvaluationPipeline,
+  type FeynmanEvaluationResponse,
+} from '../lib/api/evaluations.api'
 
 const today = () => {
   const now = new Date()
@@ -48,6 +55,7 @@ function StudentHeader() {
           <Link to="/revisions" className="text-xs text-white/65 transition hover:text-white sm:text-sm">Revisions</Link>
           <Link to="/subjects" className="hidden text-sm text-white/65 transition hover:text-white sm:block">Subjects</Link>
           <Link to="/resources" className="hidden text-sm text-white/65 transition hover:text-white md:block">Resources</Link>
+          <Link to="/graph" className="hidden text-sm text-white/65 transition hover:text-white sm:block">Graph</Link>
           <Link to="/topics/new" className="hidden text-sm text-white/65 transition hover:text-white sm:block">Add topic</Link>
           <span className="hidden text-sm text-white/45 md:block">{user?.name}</span>
           <button type="button" onClick={() => void logout()} className="rounded-md border border-white/10 px-3 py-2 text-xs font-medium text-white/65 transition hover:bg-white/5 hover:text-white">Sign out</button>
@@ -169,6 +177,8 @@ export function StudentDashboard() {
           onRetry={refreshFromApi}
           addImportantDate={addImportantDate}
         />
+
+        <KnowledgeGraphPanel compact refreshKey={notes.map((n) => `${n.id}:${n.practiceCount}:${n.retentionHealth}`).join('|')} />
       </main>
     </div>
   )
@@ -287,6 +297,8 @@ function PracticeSession({ noteId }: { noteId: string }) {
   const [transcript, setTranscript] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [pipelineTrace, setPipelineTrace] = useState<EvaluationPipeline | null>(null)
+  const [loadingTrace, setLoadingTrace] = useState(false)
   const question = questions[index]
   const currentResult = results[index]?.result
 
@@ -307,6 +319,7 @@ function PracticeSession({ noteId }: { noteId: string }) {
       setAnswer('')
       setTranscript(null)
       setRecordedAudio(null)
+      setPipelineTrace(null)
       setStage('practice')
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not prepare questions.')
@@ -322,7 +335,13 @@ function PracticeSession({ noteId }: { noteId: string }) {
     try {
       const result = mode === 'text'
         ? await submitTextEvaluation({ noteId, explanationText: answer.trim(), questionId: question.id })
-        : await submitVoiceEvaluation({ noteId, audioBlob: recordedAudio!.blob, filename: recordedAudio!.filename, questionId: question.id })
+        : await submitVoiceEvaluation({
+            noteId,
+            audioBlob: recordedAudio!.blob,
+            filename: recordedAudio!.filename,
+            explanationText: transcript ?? undefined,
+            questionId: question.id,
+          })
       setResults((previous) => [...previous, { question: question.question, result }])
       await applyEvaluationResult(result, mode)
     } catch (caught) {
@@ -337,7 +356,25 @@ function PracticeSession({ noteId }: { noteId: string }) {
     setAnswer('')
     setTranscript(null)
     setRecordedAudio(null)
+    setPipelineTrace(null)
     setError('')
+  }
+
+  const togglePipelineTrace = async () => {
+    if (!currentResult) return
+    if (pipelineTrace?.evaluationId === currentResult.evaluationId) {
+      setPipelineTrace(null)
+      return
+    }
+    setLoadingTrace(true)
+    try {
+      const trace = await getEvaluationPipeline(currentResult.evaluationId)
+      setPipelineTrace(trace)
+    } catch {
+      // Non-blocking diagnostic view
+    } finally {
+      setLoadingTrace(false)
+    }
   }
 
   const buttonClass = 'rounded-lg bg-[#e8c89b] px-5 py-3 text-sm font-semibold text-[#211b18] transition hover:bg-[#f0d8b6] disabled:cursor-not-allowed disabled:opacity-60'
@@ -372,6 +409,88 @@ function PracticeSession({ noteId }: { noteId: string }) {
             {currentResult.feedback.strengths.length > 0 && <div><h4 className="text-sm font-semibold text-emerald-200">What you explained well</h4><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-white/65">{currentResult.feedback.strengths.map((text, i) => <li key={i}>{text}</li>)}</ul></div>}
             {currentResult.feedback.missingConcepts.length > 0 && <div><h4 className="text-sm font-semibold text-amber-200">What to add</h4><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-white/65">{currentResult.feedback.missingConcepts.map((text, i) => <li key={i}>{text}</li>)}</ul></div>}
             <p className="text-sm leading-6 text-white/75">{currentResult.feedback.improvementTip}</p>
+
+            {currentResult.subConcepts.length > 0 && (
+              <div className="rounded-lg border border-white/10 bg-black/20 p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-white/55">Concept mastery updated on graph</p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {currentResult.subConcepts.map((concept, idx) => (
+                    <span
+                      key={idx}
+                      className={`rounded-full border px-2.5 py-1 text-xs ${
+                        concept.covered
+                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+                          : 'border-rose-500/30 bg-rose-500/10 text-rose-200'
+                      }`}
+                    >
+                      {concept.name} · {concept.score}%
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-white/10 bg-black/20 p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#e8c89b]">Revision scheduled</p>
+                <p className="mt-1.5 text-sm font-semibold text-white">
+                  Next review: {currentResult.updatedNoteState.nextReviewDate} ({currentResult.retentionImpact.intervalDays} {currentResult.retentionImpact.intervalDays === 1 ? 'day' : 'days'})
+                </p>
+                <p className="mt-1 text-xs text-white/55">
+                  Retention health: {currentResult.updatedNoteState.retentionHealth}% · {currentResult.retentionImpact.reason}
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-white/10 bg-black/20 p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#e8c89b]">
+                  Note comparison ({currentResult.retrievalMode === 'openai_semantic' ? 'Semantic search' : 'Keyword match'})
+                </p>
+                {currentResult.semanticAlignment != null && (
+                  <p className="mt-1.5 text-sm font-semibold text-white">
+                    Conceptual match: {Math.round(currentResult.semanticAlignment * 100)}%
+                  </p>
+                )}
+                {currentResult.sourcesUsed.length > 0 && (
+                  <ul className="mt-1.5 space-y-1 text-xs text-white/60">
+                    {currentResult.sourcesUsed.slice(0, 3).map((source, idx) => (
+                      <li key={idx} className="truncate">
+                        {source.title}
+                        {source.similarity != null ? ` (${Math.round(source.similarity * 100)}%)` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => void togglePipelineTrace()}
+                disabled={loadingTrace}
+                className="text-xs font-medium text-white/50 underline underline-offset-4 transition hover:text-white"
+              >
+                {loadingTrace
+                  ? 'Loading pipeline stages…'
+                  : pipelineTrace?.evaluationId === currentResult.evaluationId
+                    ? 'Hide pipeline stages'
+                    : 'Inspect pipeline stages'}
+              </button>
+              {pipelineTrace?.evaluationId === currentResult.evaluationId && (
+                <ol className="mt-3 space-y-1.5 rounded-lg border border-white/10 bg-black/30 p-3 text-xs">
+                  {pipelineTrace.stages.map((stageItem) => (
+                    <li key={stageItem.name} className="flex items-center justify-between gap-3 text-white/75">
+                      <span className="font-mono">{stageItem.name}</span>
+                      <span className="text-emerald-300">
+                        {stageItem.status}
+                        {stageItem.durationMs != null ? ` · ${stageItem.durationMs}ms` : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+
             <button type="button" onClick={next} disabled={busy} className={buttonClass}>{index === questions.length - 1 ? 'See results' : 'Next question'}</button>
           </div>}
         </>}
@@ -380,7 +499,7 @@ function PracticeSession({ noteId }: { noteId: string }) {
           <h2 className="text-xl font-semibold text-white">You answered all {results.length} questions.</h2>
           <p className="mt-2 text-sm text-white/60">Average score: {(results.reduce((sum, item) => sum + item.result.lectorScore, 0) / Math.max(results.length, 1)).toFixed(1)}/10. Each answer and its feedback has been saved.</p>
           <ol className="mt-6 space-y-4">{results.map((item, i) => <li key={item.result.evaluationId} className="rounded-lg border border-white/10 p-4"><p className="text-sm font-semibold text-white">{i + 1}. {item.question}</p><p className="mt-2 text-sm text-[#e8c89b]">{item.result.lectorScore.toFixed(1)}/10</p><p className="mt-2 text-sm leading-6 text-white/60">{item.result.feedback.improvementTip}</p></li>)}</ol>
-          <div className="mt-6 flex flex-wrap gap-3"><Link to="/revisions" className={buttonClass}>Back to revisions</Link><button type="button" onClick={() => setStage('setup')} className="rounded-lg border border-white/15 px-5 py-3 text-sm text-white/75">Practice again</button></div>
+          <div className="mt-6 flex flex-wrap gap-3"><Link to="/revisions" className={buttonClass}>Back to revisions</Link><Link to="/graph" className="rounded-lg border border-[#e8c89b]/40 px-5 py-3 text-sm font-medium text-[#e8c89b] transition hover:bg-[#e8c89b]/10">View Knowledge Graph</Link><button type="button" onClick={() => setStage('setup')} className="rounded-lg border border-white/15 px-5 py-3 text-sm text-white/75">Practice again</button></div>
         </>}
         {error && <p role="alert" className="mt-4 text-sm text-rose-300">{error}</p>}
       </GlassCard>

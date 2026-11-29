@@ -1,4 +1,5 @@
 import { Types } from 'mongoose'
+import { env } from '../../config/env.js'
 import { Evaluation, type EvaluationDocument } from '../../models/Evaluation.js'
 import { ImportantDate } from '../../models/ImportantDate.js'
 import { Note, type NoteDocument } from '../../models/Note.js'
@@ -15,7 +16,12 @@ import { fromPublicEvalId, toPublicEvalId } from '../../shared/utils/eval-id.js'
 import { fromPublicNoteId, toPublicNoteId } from '../../shared/utils/note-id.js'
 import { fromPublicUserId } from '../../shared/utils/user-id.js'
 import { getLLMSettings } from '../../shared/ports/llm-settings.js'
-import { applyReviewAfterEvaluation, type CalendarContext } from '../analytics/spaced-repetition.service.js'
+import {
+  applyReviewAfterEvaluation,
+  buildRetentionImpact,
+  type CalendarContext,
+} from '../analytics/spaced-repetition.service.js'
+import { updateKnowledgeGraphAfterEvaluation } from '../analytics/knowledge-graph.service.js'
 import { scorePracticeQuestionOnNote } from '../notes/notes.service.js'
 import {
   assertCanEvaluate,
@@ -23,7 +29,10 @@ import {
 } from '../billing/usage-policy.service.js'
 import { domainEvents } from '../../shared/events/domain-events.js'
 import { serializeNote } from '../notes/notes.serializer.js'
-import type { FeynmanEvaluationResponse } from './evaluations.schemas.js'
+import type {
+  EvaluationPipelineResponse,
+  FeynmanEvaluationResponse,
+} from './evaluations.schemas.js'
 import { serializeEvaluationDetail } from './evaluations.serializer.js'
 import { buildEvaluationEvidence } from './evaluation-evidence.service.js'
 
@@ -39,6 +48,10 @@ export interface SubmitFeynmanInput {
 
 function formatDateOnly(date: Date): string {
   return date.toISOString().slice(0, 10)
+}
+
+function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length
 }
 
 function configuredLlmModel(): string {
@@ -176,19 +189,49 @@ export async function submitFeynmanEvaluation(
         throw new ApiError(400, 'AUDIO_REQUIRED', 'Audio file is required for voice evaluations')
       }
 
-      const stt = createSTTProvider()
-      transcript = await runStage(pipelineRun._id, 'transcription', async () => {
-        try {
-          return await stt.transcribe(input.audioBuffer!, input.audioMimeType ?? 'audio/webm')
-        } catch (error) {
-          if (error instanceof SttError) {
-            throw convertSttError(error)
+      if (transcript) {
+        transcript = await runStage(pipelineRun._id, 'transcription', async (setMeta) => {
+          setMeta({
+            source: 'client_transcript',
+            charCount: transcript!.length,
+            wordCount: countWords(transcript!),
+          })
+          return transcript!
+        })
+      } else {
+        const stt = createSTTProvider()
+        transcript = await runStage(pipelineRun._id, 'transcription', async (setMeta) => {
+          try {
+            const text = await stt.transcribe(input.audioBuffer!, input.audioMimeType ?? 'audio/webm')
+            setMeta({
+              source: 'stt',
+              provider: env.STT_PROVIDER,
+              charCount: text.length,
+              wordCount: countWords(text),
+            })
+            return text
+          } catch (error) {
+            if (error instanceof SttError) {
+              throw convertSttError(error)
+            }
+            if (error instanceof SttProviderError) {
+              throw convertGroqSttError(error)
+            }
+            throw error
           }
-          if (error instanceof SttProviderError) {
-            throw convertGroqSttError(error)
-          }
-          throw error
+        })
+      }
+    } else {
+      transcript = await runStage(pipelineRun._id, 'input_normalization', async (setMeta) => {
+        if (!transcript) {
+          throw new ApiError(400, 'EXPLANATION_REQUIRED', 'An explanation transcript or text is required')
         }
+        setMeta({
+          source: 'text',
+          charCount: transcript.length,
+          wordCount: countWords(transcript),
+        })
+        return transcript
       })
     }
 
@@ -196,9 +239,32 @@ export async function submitFeynmanEvaluation(
       throw new ApiError(400, 'EXPLANATION_REQUIRED', 'An explanation transcript or text is required')
     }
 
-    const evidence = await runStage(pipelineRun._id, 'evidence_retrieval', async () =>
-      buildEvaluationEvidence(publicUserId, note, `${question?.question ?? ''}\n${transcript!}`),
-    )
+    const evidence = await runStage(pipelineRun._id, 'evidence_retrieval', async (setMeta) => {
+      const result = await buildEvaluationEvidence(
+        publicUserId,
+        note,
+        transcript!,
+        { question: question?.question },
+      )
+      setMeta({
+        noteId: toPublicNoteId(note._id),
+        subject: note.subject,
+        retrievalMode: result.retrievalMode,
+        ...(result.semanticAlignment != null ? { semanticAlignment: result.semanticAlignment } : {}),
+        matchedSubjectNotesCount: result.matchedSubjectNotesCount,
+        ...(result.embeddingWarning ? { embeddingWarning: result.embeddingWarning } : {}),
+        sourceCount: result.sourcesUsed.length,
+        sources: result.sourcesUsed.map((source) => ({
+          id: source.id,
+          title: source.title,
+          kind: source.kind,
+          scope: source.scope,
+          chunk: source.chunk,
+          ...(source.similarity != null ? { similarity: source.similarity } : {}),
+        })),
+      })
+      return result
+    })
 
     const llm = createLLMProvider()
     const result = await runStage(pipelineRun._id, 'llm_evaluation', async (setMeta) => {
@@ -208,12 +274,22 @@ export async function submitFeynmanEvaluation(
         topic: note.title,
         question: question?.question,
       })
-      const evalResult = applyLectorCalibration(assessment, transcript!)
+      const evalResult = applyLectorCalibration(assessment, transcript!, {
+        semanticAlignment: evidence.semanticAlignment,
+        retrievalMode: evidence.retrievalMode,
+      })
       setMeta({
+        provider: getLLMSettings().provider,
+        model: configuredLlmModel(),
         lectorScore: evalResult.lectorScore,
         correctness: evalResult.correctness,
         clarity: evalResult.clarity,
         completeness: evalResult.completeness,
+        subConceptCount: evalResult.subConcepts.length,
+        misconceptionCount: evalResult.misconceptions.length,
+        ...(evalResult.calibrationSignals?.length
+          ? { calibrationSignals: evalResult.calibrationSignals }
+          : {}),
       })
       return evalResult
     })
@@ -221,39 +297,54 @@ export async function submitFeynmanEvaluation(
     // Determine audio extension and save audio BEFORE creating the evaluation
     if (input.mode === 'voice' && input.audioBuffer) {
       const extension = audioExtensionForMime(input.audioMimeType ?? 'audio/webm')
-      audioUrl = await runStage(pipelineRun._id, 'audio_storage', async () => {
-        return await saveAudioFile(publicUserId, publicEvalId, input.audioBuffer!, extension)
+      audioUrl = await runStage(pipelineRun._id, 'audio_storage', async (setMeta) => {
+        const storedKey = await saveAudioFile(publicUserId, publicEvalId, input.audioBuffer!, extension)
+        setMeta({ stored: true, extension })
+        return storedKey
       })
     }
 
     const todayStr = formatDateOnly(new Date())
-    const calendarContext = await buildCalendarContext(publicUserId, user, note.subject)
-    const reviewUpdate = applyReviewAfterEvaluation(
-      {
-        easinessFactor: note.easinessFactor,
-        interval: note.interval,
-        repetition: note.repetition,
+    const { reviewUpdate, retentionImpact } = await runStage(
+      pipelineRun._id,
+      'schedule_revision',
+      async (setMeta) => {
+        const calendarContext = await buildCalendarContext(publicUserId, user, note.subject)
+        const nextReview = applyReviewAfterEvaluation(
+          {
+            easinessFactor: note.easinessFactor,
+            interval: note.interval,
+            repetition: note.repetition,
+          },
+          {
+            lectorScore: result.lectorScore,
+            correctness: result.correctness,
+            clarity: result.clarity,
+            completeness: result.completeness,
+          },
+          calendarContext,
+        )
+        const impact = buildRetentionImpact(nextReview, result.lectorScore, calendarContext)
+        setMeta({
+          studyMode: calendarContext.studyMode,
+          quality: nextReview.quality,
+          previousInterval: note.interval,
+          previousRepetition: note.repetition,
+          previousEasinessFactor: Number(note.easinessFactor.toFixed(2)),
+          baseInterval: nextReview.baseInterval,
+          compressedByExam: Boolean(nextReview.compressedByExam),
+          compressedByImportantDate: Boolean(nextReview.compressedByImportantDate),
+          intervalDays: nextReview.interval,
+          retentionHealth: nextReview.retentionHealth,
+          nextReviewDate: formatDateOnly(nextReview.nextReviewDate),
+          repetition: nextReview.repetition,
+          easinessFactor: Number(nextReview.easinessFactor.toFixed(2)),
+        })
+        return { reviewUpdate: nextReview, retentionImpact: impact }
       },
-      {
-        lectorScore: result.lectorScore,
-        correctness: result.correctness,
-        clarity: result.clarity,
-        completeness: result.completeness,
-      },
-      calendarContext,
     )
-    const relevantDates = [
-      ...(calendarContext.studyMode === 'exam' && calendarContext.examTargetDate ? ['exam date'] : []),
-      ...(calendarContext.importantDateDeadline ? ['important date'] : []),
-    ]
-    const retentionImpact = {
-      intervalDays: reviewUpdate.interval,
-      reason: `Calculated from your calibrated score and review history${
-        relevantDates.length ? `, with your ${relevantDates.join(' and ')} considered` : ''
-      }.`,
-    }
 
-    await runStage(pipelineRun._id, 'persistence', async () => {
+    await runStage(pipelineRun._id, 'persistence', async (setMeta) => {
       await Evaluation.create({
         _id: evaluationId,
         userId: fromPublicUserId(publicUserId),
@@ -270,6 +361,8 @@ export async function submitFeynmanEvaluation(
         misconceptions: result.misconceptions,
         nextPrompt: result.nextPrompt,
         sourcesUsed: evidence.sourcesUsed,
+        ...(evidence.semanticAlignment != null ? { semanticAlignment: evidence.semanticAlignment } : {}),
+        retrievalMode: evidence.retrievalMode,
         llmProvider: getLLMSettings().provider,
         llmModel: configuredLlmModel(),
         promptVersion: 'grounded-evaluation-v1',
@@ -301,6 +394,28 @@ export async function submitFeynmanEvaluation(
       }
 
       await recordEvaluationUsage(publicUserId)
+      setMeta({
+        evaluationId: publicEvalId,
+        noteId: toPublicNoteId(note._id),
+        practiceCount: note.practiceCount + 1,
+      })
+    })
+
+    await runStage(pipelineRun._id, 'graph_update', async (setMeta) => {
+      const graphSummary = await updateKnowledgeGraphAfterEvaluation({
+        publicUserId,
+        note,
+        lectorScore: result.lectorScore,
+        retentionHealth: reviewUpdate.retentionHealth,
+        nextReviewDate: reviewUpdate.nextReviewDate,
+        practiceCount: note.practiceCount + 1,
+        subConcepts: result.subConcepts,
+        misconceptions: result.misconceptions,
+        sourcesUsed: evidence.sourcesUsed,
+        semanticAlignment: evidence.semanticAlignment,
+      })
+      setMeta({ ...graphSummary })
+      return graphSummary
     })
 
     await PipelineRun.findByIdAndUpdate(pipelineRun._id, { status: 'succeeded' })
@@ -328,6 +443,8 @@ export async function submitFeynmanEvaluation(
       nextPrompt: result.nextPrompt,
       retentionImpact,
       sourcesUsed: evidence.sourcesUsed,
+      ...(evidence.semanticAlignment != null ? { semanticAlignment: evidence.semanticAlignment } : {}),
+      retrievalMode: evidence.retrievalMode,
       updatedNoteState: {
         practiceCount: note.practiceCount + 1,
         lastPracticed: todayStr,
@@ -361,6 +478,45 @@ export async function listEvaluations(publicUserId: string) {
 export async function getEvaluation(publicUserId: string, evaluationId: string) {
   const evaluation = await findOwnedEvaluation(publicUserId, evaluationId)
   return serializeEvaluationDetail(evaluation)
+}
+
+export async function getEvaluationPipeline(
+  publicUserId: string,
+  evaluationId: string,
+): Promise<EvaluationPipelineResponse> {
+  const evaluation = await findOwnedEvaluation(publicUserId, evaluationId)
+  const publicEvalId = toPublicEvalId(evaluation._id)
+
+  const run = await PipelineRun.findOne({
+    userId: fromPublicUserId(publicUserId),
+    kind: 'evaluation',
+    refId: publicEvalId,
+  }).sort({ createdAt: -1 })
+
+  if (!run) {
+    throw new ApiError(404, 'PIPELINE_RUN_NOT_FOUND', `Pipeline run for ${evaluationId} not found`)
+  }
+
+  return {
+    evaluationId: publicEvalId,
+    noteId: toPublicNoteId(evaluation.noteId),
+    runId: run._id.toString(),
+    kind: run.kind as EvaluationPipelineResponse['kind'],
+    status: run.status as EvaluationPipelineResponse['status'],
+    tokensIn: run.tokensIn,
+    tokensOut: run.tokensOut,
+    costUsd: run.costUsd,
+    createdAt: run.createdAt.toISOString(),
+    stages: run.stages.map((stage) => ({
+      name: stage.name,
+      status: stage.status,
+      startedAt: stage.startedAt.toISOString(),
+      ...(stage.endedAt ? { endedAt: stage.endedAt.toISOString() } : {}),
+      ...(stage.endedAt ? { durationMs: Math.max(0, stage.endedAt.getTime() - stage.startedAt.getTime()) } : {}),
+      ...(stage.error ? { error: stage.error } : {}),
+      ...(stage.meta && typeof stage.meta === 'object' ? { meta: stage.meta as Record<string, unknown> } : {}),
+    })),
+  }
 }
 
 export async function getEvaluationAudio(publicUserId: string, evaluationId: string) {

@@ -1,4 +1,5 @@
 import { Note } from '../../models/Note.js'
+import { applyDecayToKnowledgeGraph } from '../../modules/analytics/knowledge-graph.service.js'
 
 function startOfTodayUtc(referenceDate = new Date()): Date {
   return new Date(
@@ -27,8 +28,18 @@ export async function runRetentionDecayJob(referenceDate = new Date()): Promise<
     const nextHealth = Math.max(0, note.retentionHealth - daysOverdue * 5)
 
     if (nextHealth !== note.retentionHealth) {
+      const previousHealth = note.retentionHealth
       note.retentionHealth = nextHealth
       await note.save()
+      await applyDecayToKnowledgeGraph(
+        note.userId,
+        note._id,
+        note.subject,
+        previousHealth,
+        nextHealth,
+        note.nextReviewDate,
+        referenceDate,
+      )
       notesUpdated += 1
     }
   }

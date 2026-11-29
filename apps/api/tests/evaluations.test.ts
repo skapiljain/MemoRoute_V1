@@ -169,4 +169,97 @@ describe('Evaluations API (Phase 4)', () => {
     expect(response.statusCode).toBe(404)
     expect(response.json().error.code).toBe('NOTE_NOT_FOUND')
   })
+
+  it('exposes per-stage pipeline trace for an evaluation and enforces user scoping', async () => {
+    const owner = await registerTestUser(app, { email: 'pipeline-owner@test.com' })
+    const intruder = await registerTestUser(app, { email: 'pipeline-intruder@test.com' })
+    const note = await createTestNote(app, owner)
+
+    const created = await app.inject({
+      method: 'POST',
+      url: '/api/v1/evaluations/feynman',
+      headers: { authorization: `Bearer ${owner.token}` },
+      payload: {
+        noteId: note.id,
+        explanationText:
+          'A binary search tree orders smaller keys to the left subtree and larger keys to the right subtree.',
+      },
+    })
+
+    expect(created.statusCode).toBe(200)
+    const evaluationId = created.json().evaluationId as string
+
+    const traceRes = await app.inject({
+      method: 'GET',
+      url: `/api/v1/evaluations/${evaluationId}/pipeline`,
+      headers: { authorization: `Bearer ${owner.token}` },
+    })
+
+    expect(traceRes.statusCode).toBe(200)
+    const trace = traceRes.json()
+    expect(trace.evaluationId).toBe(evaluationId)
+    expect(trace.noteId).toBe(note.id)
+    expect(trace.status).toBe('succeeded')
+    expect(trace.stages.map((stage: { name: string }) => stage.name)).toEqual([
+      'input_normalization',
+      'evidence_retrieval',
+      'llm_evaluation',
+      'schedule_revision',
+      'persistence',
+      'graph_update',
+    ])
+    expect(trace.stages[0].meta.source).toBe('text')
+    expect(trace.stages[1].meta.subject).toBe(note.subject)
+    expect(trace.stages[2].meta.lectorScore).toBe(created.json().lectorScore)
+    expect(trace.stages[3].meta.intervalDays).toBe(created.json().retentionImpact.intervalDays)
+
+    const forbiddenRes = await app.inject({
+      method: 'GET',
+      url: `/api/v1/evaluations/${evaluationId}/pipeline`,
+      headers: { authorization: `Bearer ${intruder.token}` },
+    })
+    expect(forbiddenRes.statusCode).toBe(404)
+  })
+
+  it('reuses a client-provided transcript on voice evaluations without calling STT twice', async () => {
+    const session = await registerTestUser(app, { email: 'voice-client-transcript@test.com' })
+    const note = await createTestNote(app, session)
+
+    await app.inject({
+      method: 'POST',
+      url: '/api/v1/subscriptions/checkout',
+      headers: { authorization: `Bearer ${session.token}` },
+      payload: {
+        planId: 'pro',
+        billingCycle: 'monthly',
+        paymentToken: 'tok_mock_card_1234',
+      },
+    })
+
+    const sttSpy = vi.fn(async () => 'Fallback STT transcript should not be used')
+    vi.spyOn(ports, 'createSTTProvider').mockReturnValue({ transcribe: sttSpy })
+
+    const result = await submitFeynmanEvaluation(session.user.id, {
+      noteId: note.id,
+      mode: 'voice',
+      explanationText: 'Binary search trees store smaller keys left and larger keys right.',
+      audioBuffer: Buffer.from('mock-audio-bytes-for-storage'),
+      audioMimeType: 'audio/webm',
+    })
+
+    expect(sttSpy).not.toHaveBeenCalled()
+    expect(result.transcript).toBe(
+      'Binary search trees store smaller keys left and larger keys right.',
+    )
+
+    const traceRes = await app.inject({
+      method: 'GET',
+      url: `/api/v1/evaluations/${result.evaluationId}/pipeline`,
+      headers: { authorization: `Bearer ${session.token}` },
+    })
+    expect(traceRes.statusCode).toBe(200)
+    const trace = traceRes.json()
+    expect(trace.stages[0].name).toBe('transcription')
+    expect(trace.stages[0].meta.source).toBe('client_transcript')
+  })
 })

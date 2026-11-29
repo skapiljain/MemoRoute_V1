@@ -47,6 +47,10 @@ export interface EvaluationScores {
 export interface ReviewUpdateResult extends NoteSpacedRepetitionState {
   retentionHealth: number
   nextReviewDate: Date
+  quality?: number
+  baseInterval?: number
+  compressedByExam?: boolean
+  compressedByImportantDate?: boolean
 }
 
 const MIN_EASINESS_FACTOR = 1.3
@@ -111,8 +115,16 @@ export function calculateNextReview(
     repetition += 1
   }
 
-  interval = applyExamModeCompression(interval, calendar, referenceDate)
-  interval = applyImportantDateCompression(interval, calendar.importantDateDeadline, referenceDate)
+  const baseInterval = interval
+  const afterExam = applyExamModeCompression(interval, calendar, referenceDate)
+  const compressedByExam = afterExam < interval
+  const afterImportantDate = applyImportantDateCompression(
+    afterExam,
+    calendar.importantDateDeadline,
+    referenceDate,
+  )
+  const compressedByImportantDate = afterImportantDate < afterExam
+  interval = afterImportantDate
 
   const nextReviewDate = new Date(
     Date.UTC(
@@ -128,6 +140,42 @@ export function calculateNextReview(
     repetition,
     nextReviewDate,
     retentionHealth: 0,
+    quality,
+    baseInterval,
+    compressedByExam,
+    compressedByImportantDate,
+  }
+}
+
+export function buildRetentionImpact(
+  review: ReviewUpdateResult,
+  lectorScore: number,
+  calendar: CalendarContext,
+): { intervalDays: number; reason: string } {
+  const relevantDates = [
+    ...(review.compressedByExam || (calendar.studyMode === 'exam' && calendar.examTargetDate)
+      ? ['exam date']
+      : []),
+    ...(review.compressedByImportantDate || calendar.importantDateDeadline
+      ? ['important date']
+      : []),
+  ]
+  const dayUnit = review.interval === 1 ? 'day' : 'days'
+
+  if ((review.quality ?? mapLectorScoreToQuality(lectorScore)) < 3) {
+    return {
+      intervalDays: review.interval,
+      reason: `Reset to ${review.interval} ${dayUnit} from your calibrated score (${lectorScore}/10) and review history to reinforce recall${
+        relevantDates.length ? `, with your ${relevantDates.join(' and ')} considered` : ''
+      }.`,
+    }
+  }
+
+  return {
+    intervalDays: review.interval,
+    reason: `Scheduled in ${review.interval} ${dayUnit} from your calibrated score (${lectorScore}/10) and review history${
+      relevantDates.length ? `, with your ${relevantDates.join(' and ')} considered` : ''
+    }.`,
   }
 }
 

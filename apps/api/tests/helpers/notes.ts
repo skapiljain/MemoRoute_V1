@@ -29,5 +29,5 @@ export async function createTestNote(
     throw new Error(`Failed to create test note: ${response.body}`)
   }
 
-  return response.json() as { id: string; title: string }
+  return response.json() as { id: string; title: string; subject: string }
 }

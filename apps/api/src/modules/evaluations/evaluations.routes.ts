@@ -5,7 +5,13 @@ import { usageLimitGuard } from '../../shared/middleware/usage-limit-guard.js'
 import { validateBody } from '../../shared/middleware/validate-body.js'
 import { ApiError } from '../../shared/utils/api-error.js'
 import { feynmanJsonBodySchema, type FeynmanJsonBody } from './evaluations.schemas.js'
-import { getEvaluation, getEvaluationAudio, listEvaluations, submitFeynmanEvaluation } from './evaluations.service.js'
+import {
+  getEvaluation,
+  getEvaluationAudio,
+  getEvaluationPipeline,
+  listEvaluations,
+  submitFeynmanEvaluation,
+} from './evaluations.service.js'
 
 interface MultipartFields {
   noteId?: string
@@ -101,6 +107,12 @@ export async function evaluationsRoutes(app: FastifyInstance): Promise<void> {
     const { id } = request.params as { id: string }
     const audio = await getEvaluationAudio(request.user!.id, id)
     return reply.type(audio.mimeType).send(audio.buffer)
+  })
+
+  app.get('/:id/pipeline', { preHandler: authGuard }, async (request, reply) => {
+    const { id } = request.params as { id: string }
+    const pipeline = await getEvaluationPipeline(request.user!.id, id)
+    return reply.send(pipeline)
   })
 
   app.get('/:id', { preHandler: authGuard }, async (request, reply) => {

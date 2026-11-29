@@ -20,9 +20,11 @@ export interface EvaluationSource {
   id: string
   title: string
   kind: 'note' | 'resource'
+  scope?: 'target_note' | 'subject_note' | 'resource'
   excerpt: string
   chunk: number
   version: string
+  similarity?: number
 }
 
 export interface PracticeQuestion {
@@ -60,6 +62,8 @@ export interface FeynmanEvaluationResponse {
     nextReviewDate: string
   }
   sourcesUsed: EvaluationSource[]
+  semanticAlignment?: number
+  retrievalMode?: 'openai_semantic' | 'lexical_fallback'
 }
 
 export interface EvaluationDetail {
@@ -78,7 +82,32 @@ export interface EvaluationDetail {
   retentionImpact?: RetentionImpact
   audioUrl?: string
   sourcesUsed: EvaluationSource[]
+  semanticAlignment?: number
+  retrievalMode?: 'openai_semantic' | 'lexical_fallback'
   createdAt: string
+}
+
+export interface PipelineStage {
+  name: string
+  status: 'running' | 'succeeded' | 'failed'
+  startedAt: string
+  endedAt?: string
+  durationMs?: number
+  error?: string
+  meta?: Record<string, unknown>
+}
+
+export interface EvaluationPipeline {
+  evaluationId: string
+  noteId: string
+  runId: string
+  kind: 'evaluation' | 'note_index'
+  status: 'queued' | 'running' | 'succeeded' | 'failed'
+  tokensIn: number
+  tokensOut: number
+  costUsd: number
+  createdAt: string
+  stages: PipelineStage[]
 }
 
 export async function submitTextEvaluation(input: {
@@ -97,12 +126,14 @@ export async function submitVoiceEvaluation(input: {
   noteId: string
   audioBlob: Blob
   filename?: string
+  explanationText?: string
   selfRating?: number
   questionId?: string
 }): Promise<FeynmanEvaluationResponse> {
   const formData = new FormData()
   formData.append('noteId', input.noteId)
   if (input.questionId) formData.append('questionId', input.questionId)
+  if (input.explanationText?.trim()) formData.append('explanationText', input.explanationText.trim())
   const ext = extensionForBlob(input.audioBlob)
   const baseName = input.filename ? input.filename.replace(/\.[^/.]+$/, '') : 'explanation'
   const uploadFilename = `${baseName}.${ext}`
@@ -130,6 +161,10 @@ export async function submitVoiceEvaluation(input: {
 
 export async function listEvaluations(): Promise<EvaluationDetail[]> {
   return api<EvaluationDetail[]>('/evaluations')
+}
+
+export async function getEvaluationPipeline(evaluationId: string): Promise<EvaluationPipeline> {
+  return api<EvaluationPipeline>(`/evaluations/${evaluationId}/pipeline`)
 }
 
 export function getEvaluationAudioUrl(evaluationId: string): string {

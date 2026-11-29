@@ -6,8 +6,13 @@ import { Note, type NoteDocument, type PracticeQuestion } from '../../models/Not
 import { User } from '../../models/User.js'
 import { applyReviewAfterEvaluation, type CalendarContext } from '../analytics/spaced-repetition.service.js'
 import {
+  removeNoteFromKnowledgeGraph,
+  syncNoteToKnowledgeGraph,
+} from '../analytics/knowledge-graph.service.js'
+import {
   buildNoteEmbeddingText,
   embedText,
+  hasOpenAiEmbeddingConfig,
   rankBySimilarity,
 } from '../../shared/ai/embedding.service.js'
 import {
@@ -85,7 +90,7 @@ async function savePracticeQuestions(
 async function syncNoteEmbedding(note: NoteDocument): Promise<void> {
   // Search embeddings are optional; a missing evaluation key must not turn a
   // successfully saved topic into an HTTP 500 response.
-  if (!env.EMBEDDING_ENABLED || !(env.OPENAI_API_KEY || process.env.OPENAI_API_KEY)?.trim()) {
+  if (!hasOpenAiEmbeddingConfig()) {
     return
   }
 
@@ -171,6 +176,7 @@ export async function createNote(publicUserId: string, input: CreateNoteBody) {
   })
 
   await syncNoteEmbedding(note)
+  await syncNoteToKnowledgeGraph(note)
 
   return serializeNote(note)
 }
@@ -207,8 +213,12 @@ export async function updateNote(publicUserId: string, noteId: string, input: Up
     input.title !== undefined || input.subject !== undefined || input.content !== undefined
 
   if (contentChanged) {
+    note.chunkEmbeddings = undefined
+    await note.save()
     await syncNoteEmbedding(note)
   }
+
+  await syncNoteToKnowledgeGraph(note)
 
   return serializeNote(note)
 }
@@ -282,6 +292,8 @@ export async function recalculateNoteSchedule(publicUserId: string, noteId: stri
     throw new ApiError(404, 'NOTE_NOT_FOUND', `Note with id ${noteId} not found`)
   }
 
+  await syncNoteToKnowledgeGraph(updated)
+
   return serializeNote(updated)
 }
 
@@ -290,6 +302,7 @@ export async function deleteNote(publicUserId: string, noteId: string) {
     _id: fromPublicNoteId(noteId),
     userId: fromPublicUserId(publicUserId),
   }
+  const existingNote = await Note.findOne(filter)
   const materials = await StudyMaterial.find({ noteId: filter._id, userId: filter.userId })
   const result = await Note.deleteOne(filter)
 
@@ -299,6 +312,9 @@ export async function deleteNote(publicUserId: string, noteId: string) {
 
   await StudyMaterial.deleteMany({ noteId: filter._id, userId: filter.userId })
   await Promise.all(materials.flatMap((material) => material.storageKey ? [deleteAudioFile(material.storageKey)] : []))
+  if (existingNote) {
+    await removeNoteFromKnowledgeGraph(filter.userId, filter._id, existingNote.subject)
+  }
 
   return {
     success: true,

@@ -39,10 +39,16 @@ export function serializeEvaluationDetail(evaluation: EvaluationDocument): Evalu
       id: source.id,
       title: source.title,
       kind: source.kind as 'note' | 'resource',
+      ...(source.scope ? { scope: source.scope as 'target_note' | 'subject_note' | 'resource' } : {}),
       excerpt: source.excerpt,
       chunk: source.chunk,
       version: source.version,
+      ...(source.similarity != null ? { similarity: source.similarity } : {}),
     })),
+    ...(evaluation.semanticAlignment != null ? { semanticAlignment: evaluation.semanticAlignment } : {}),
+    ...(evaluation.retrievalMode
+      ? { retrievalMode: evaluation.retrievalMode as 'openai_semantic' | 'lexical_fallback' }
+      : {}),
     createdAt: evaluation.createdAt.toISOString(),
   }
 }
