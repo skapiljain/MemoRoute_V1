@@ -1,6 +1,9 @@
 import { ArrowRight, GitBranch, Network, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
+import { useNotes, type NoteItem } from '../../context/NotesContext'
+import { useApi } from '../../lib/api/client'
 import {
   fetchKnowledgeGraph,
   type KnowledgeGraphEdge,
@@ -152,6 +155,82 @@ function truncateLabel(value: string, maxLength = 20): string {
   return value.length > maxLength ? `${value.slice(0, maxLength - 1)}…` : value
 }
 
+function buildLocalKnowledgeGraph(notes: NoteItem[], subject?: string): KnowledgeGraphResponse {
+  const filtered = subject ? notes.filter((n) => n.subject === subject) : notes
+  const subjects = Array.from(new Set(filtered.map((n) => n.subject)))
+  const nodes: KnowledgeGraphNode[] = []
+  const edges: KnowledgeGraphEdge[] = []
+
+  const masteryFor = (score: number): KnowledgeGraphNode['masteryState'] =>
+    score >= 80 ? 'strong' : score < 55 ? 'weak' : 'learning'
+
+  for (const subj of subjects) {
+    const subjNotes = filtered.filter((n) => n.subject === subj)
+    const avg = subjNotes.length
+      ? Math.round(subjNotes.reduce((s, n) => s + (n.retentionHealth ?? 70), 0) / subjNotes.length)
+      : 0
+    const subjId = `subject:${subj.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+    nodes.push({
+      id: subjId,
+      kind: 'subject',
+      label: subj,
+      subject: subj,
+      retentionScore: avg,
+      masteryState: masteryFor(avg),
+      practiceCount: subjNotes.reduce((s, n) => s + n.practiceCount, 0),
+      misconceptions: [],
+    })
+
+    for (const note of subjNotes) {
+      const score = note.retentionHealth ?? 70
+      const noteNodeId = `note:${note.id}`
+      nodes.push({
+        id: noteNodeId,
+        kind: 'note',
+        label: note.title,
+        subject: note.subject,
+        noteId: note.id,
+        retentionScore: score,
+        lastLectorScore: note.lectorScore,
+        masteryState: masteryFor(score),
+        practiceCount: note.practiceCount,
+        misconceptions: [],
+        nextReviewDate: note.nextReviewDate,
+      })
+      edges.push({
+        id: `${subjId}->${noteNodeId}:contains`,
+        from: subjId,
+        to: noteNodeId,
+        subject: note.subject,
+        kind: 'contains',
+        weight: 1,
+      })
+    }
+  }
+
+  const noteNodes = nodes.filter((n) => n.kind === 'note')
+  const avgRetention = noteNodes.length
+    ? Math.round(noteNodes.reduce((s, n) => s + n.retentionScore, 0) / noteNodes.length)
+    : 0
+
+  return {
+    summary: {
+      totalNodes: nodes.length,
+      totalEdges: edges.length,
+      subjectCount: subjects.length,
+      noteCount: noteNodes.length,
+      conceptCount: 0,
+      strongCount: noteNodes.filter((n) => n.masteryState === 'strong').length,
+      learningCount: noteNodes.filter((n) => n.masteryState === 'learning').length,
+      weakCount: noteNodes.filter((n) => n.masteryState === 'weak').length,
+      overdueCount: 0,
+      averageRetentionScore: avgRetention,
+    },
+    nodes,
+    edges,
+  }
+}
+
 export function KnowledgeGraphPanel({
   compact = false,
   refreshKey,
@@ -159,6 +238,8 @@ export function KnowledgeGraphPanel({
   compact?: boolean
   refreshKey?: string | number
 }) {
+  const { isAuthenticated, isLoading: authLoading } = useAuth()
+  const { notes } = useNotes()
   const [graph, setGraph] = useState<KnowledgeGraphResponse | null>(null)
   const [subjectFilter, setSubjectFilter] = useState<string>('')
   const [allSubjects, setAllSubjects] = useState<string[]>([])
@@ -167,6 +248,25 @@ export function KnowledgeGraphPanel({
   const [error, setError] = useState('')
 
   const loadGraph = useCallback(async (subject?: string) => {
+    if (!useApi) {
+      const local = buildLocalKnowledgeGraph(notes, subject || undefined)
+      setGraph(local)
+      if (!subject) {
+        setAllSubjects(Array.from(new Set(notes.map((n) => n.subject))).sort())
+      }
+      setSelectedId((prev) =>
+        prev && local.nodes.some((n) => n.id === prev)
+          ? prev
+          : local.nodes.find((n) => n.kind === 'note')?.id ?? local.nodes[0]?.id ?? null,
+      )
+      setLoading(false)
+      return
+    }
+
+    if (authLoading || !isAuthenticated) {
+      return
+    }
+
     setLoading(true)
     setError('')
     try {
@@ -191,7 +291,7 @@ export function KnowledgeGraphPanel({
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [authLoading, isAuthenticated, notes])
 
   useEffect(() => {
     void loadGraph(subjectFilter)

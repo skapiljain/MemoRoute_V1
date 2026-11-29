@@ -24,10 +24,19 @@ interface AuthResponse {
 
 let refreshPromise: Promise<string | null> | null = null
 
+export const SESSION_EXPIRED_EVENT = 'memoroute:session-expired'
+
 function clearStoredSession(): void {
   localStorage.removeItem(TOKEN_KEY)
   localStorage.removeItem(REFRESH_KEY)
   localStorage.removeItem(AUTH_STORAGE_KEY)
+}
+
+function notifySessionExpired(): void {
+  clearStoredSession()
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT))
+  }
 }
 
 async function refreshAccessToken(): Promise<string | null> {
@@ -142,6 +151,7 @@ async function requestWithAuth<T>(
         return requestWithAuth<T>(path, options, true)
       }
 
+      notifySessionExpired()
       throw new ApiError(
         401,
         'SESSION_EXPIRED',
@@ -186,6 +196,7 @@ export async function authenticatedFetch(
         return authenticatedFetch(path, options, true)
       }
 
+      notifySessionExpired()
       throw new ApiError(
         401,
         'SESSION_EXPIRED',

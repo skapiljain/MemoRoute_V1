@@ -14,7 +14,7 @@ import {
   logoutRequest,
   registerRequest,
 } from '../lib/api/auth.api'
-import { useApi } from '../lib/api/client'
+import { SESSION_EXPIRED_EVENT, useApi } from '../lib/api/client'
 
 interface User {
   id?: string
@@ -90,6 +90,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null)
       })
       .finally(() => setIsLoading(false))
+  }, [])
+
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      clearSession()
+      setIsDemo(false)
+      setUser(null)
+    }
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired)
+    return () => {
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired)
+    }
   }, [])
 
   const login = useCallback(async (email: string, password: string) => {
