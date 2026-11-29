@@ -9,6 +9,7 @@ export function serializeStudyMaterial(material: StudyMaterialDocument): StudyMa
     originalName: material.originalName,
     mimeType: material.mimeType,
     fileSizeBytes: material.fileSizeBytes,
+    hasOriginalFile: Boolean(material.storageKey),
     contentLength: material.content.length,
     isTruncated: material.contentTruncated ?? false,
     preview: material.content.slice(0, 1200),

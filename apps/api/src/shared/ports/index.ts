@@ -1,4 +1,5 @@
 import { env } from '../../config/env.js'
+import { ApiError } from '../utils/api-error.js'
 import { OpenAILLMProvider } from './openai-llm-provider.js'
 import { GeminiLLMProvider } from './gemini-llm-provider.js'
 import { GroqLLMProvider } from './groq-llm-provider.js'
@@ -19,8 +20,8 @@ export function createLLMProvider(): LLMProvider {
 
   if (provider === 'openai') {
     const apiKey = env.OPENAI_API_KEY || process.env.OPENAI_API_KEY
-    if (!apiKey) {
-      throw new Error('OPENAI_API_KEY is required for OpenAI LLM provider')
+    if (!apiKey?.trim()) {
+      throw new ApiError(503, 'EVALUATION_NOT_CONFIGURED', 'Answer evaluation is unavailable because OpenAI has not been configured. Ask the app administrator to configure it, then retry.')
     }
     return new OpenAILLMProvider(apiKey, env.OPENAI_BASE_URL, settings.model)
   }

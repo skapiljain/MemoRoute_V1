@@ -5,7 +5,7 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3'
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { env } from '../../config/env.js'
 import { mimeForExtension } from '../utils/audio-format.js'
@@ -19,6 +19,7 @@ export function getAudioDir(): string {
 
 export interface AudioStorage {
   save(userId: string, evaluationId: string, buffer: Buffer, extension?: string): Promise<string>
+  saveResource(userId: string, resourceId: string, buffer: Buffer, extension: string, mimeType: string): Promise<string>
   read(relativePath: string): Promise<{ buffer: Buffer; mimeType: string }>
   delete(relativePath: string): Promise<void>
 }
@@ -48,6 +49,22 @@ class LocalAudioStorage implements AudioStorage {
     await writeFile(fullPath, buffer)
 
     return `audio/${sanitized}/${filename}`
+  }
+
+  async saveResource(
+    userId: string,
+    resourceId: string,
+    buffer: Buffer,
+    extension: string,
+    _mimeType: string,
+  ): Promise<string> {
+    const sanitized = sanitizeUserId(userId)
+    const safeExtension = extension.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin'
+    const relativePath = `audio/resources/${sanitized}/${resourceId}.${safeExtension}`
+    const fullPath = join(getAudioDir(), relativePath)
+    await mkdir(dirname(fullPath), { recursive: true })
+    await writeFile(fullPath, buffer)
+    return relativePath
   }
 
   async read(relativePath: string): Promise<{ buffer: Buffer; mimeType: string }> {
@@ -112,6 +129,27 @@ class S3AudioStorage implements AudioStorage {
     return key
   }
 
+  async saveResource(
+    userId: string,
+    resourceId: string,
+    buffer: Buffer,
+    extension: string,
+    mimeType: string,
+  ): Promise<string> {
+    const sanitized = sanitizeUserId(userId)
+    const safeExtension = extension.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin'
+    const key = `audio/resources/${sanitized}/${resourceId}.${safeExtension}`
+    await this.client.send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        Body: buffer,
+        ContentType: mimeType,
+      }),
+    )
+    return key
+  }
+
   async read(relativePath: string): Promise<{ buffer: Buffer; mimeType: string }> {
     const response = await this.client.send(
       new GetObjectCommand({
@@ -163,6 +201,16 @@ export async function saveAudioFile(
   extension = 'webm',
 ): Promise<string> {
   return getAudioStorage().save(userId, evaluationId, buffer, extension)
+}
+
+export async function saveStudyResourceFile(
+  userId: string,
+  resourceId: string,
+  buffer: Buffer,
+  extension: string,
+  mimeType: string,
+): Promise<string> {
+  return getAudioStorage().saveResource(userId, resourceId, buffer, extension, mimeType)
 }
 
 export async function readAudioFile(relativePath: string): Promise<{ buffer: Buffer; mimeType: string }> {

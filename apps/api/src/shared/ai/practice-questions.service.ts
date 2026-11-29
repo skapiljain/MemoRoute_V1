@@ -10,7 +10,7 @@ export function createPracticeQuestionId(): string {
   return `pq_${Date.now()}_${randomBytes(3).toString('hex')}`
 }
 
-function buildMockQuestions(title: string, count: number): GeneratedPracticeQuestion[] {
+function buildFallbackQuestions(title: string, count: number): GeneratedPracticeQuestion[] {
   const templates = [
     `Explain "${title}" in simple words as if teaching a beginner.`,
     `What is the main idea behind "${title}" and why does it matter?`,
@@ -18,6 +18,8 @@ function buildMockQuestions(title: string, count: number): GeneratedPracticeQues
     `What are the most common mistakes students make about "${title}"?`,
     `How would you connect "${title}" to something you already know?`,
     `What would break or fail if you misunderstood "${title}"?`,
+    `Walk through the main steps or relationships involved in "${title}".`,
+    `What are the limitations of "${title}", and when would another approach be useful?`,
   ]
 
   return templates.slice(0, count).map((question) => ({ question }))
@@ -37,7 +39,7 @@ async function openAiGenerateQuestions(
       ? env.OPENAI_API_KEY
       : undefined
   if (!apiKey) {
-    return buildMockQuestions(title, count)
+    return buildFallbackQuestions(title, count)
   }
 
   const baseUrl = (settings.provider === 'groq'
@@ -54,6 +56,7 @@ async function openAiGenerateQuestions(
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
     },
+    signal: AbortSignal.timeout(30_000),
     body: JSON.stringify({
       model: settings.model,
       temperature: 0.4,
@@ -73,7 +76,7 @@ async function openAiGenerateQuestions(
   })
 
   if (!response.ok) {
-    return buildMockQuestions(title, count)
+    return buildFallbackQuestions(title, count)
   }
 
   const payload = (await response.json()) as {
@@ -88,7 +91,7 @@ async function openAiGenerateQuestions(
     .filter((item) => item.question.length > 0)
 
   if (questions.length === 0) {
-    return buildMockQuestions(title, count)
+    return buildFallbackQuestions(title, count)
   }
 
   return questions.slice(0, count)
@@ -100,12 +103,33 @@ export async function generatePracticeQuestionsFromContent(
   content: string,
   options?: { count?: number; existingQuestions?: string[] },
 ): Promise<GeneratedPracticeQuestion[]> {
-  const count = options?.count ?? 4
+  const count = Math.max(1, Math.min(8, options?.count ?? 3))
   const existingQuestions = options?.existingQuestions ?? []
 
-  if (env.NODE_ENV === 'test') {
-    return buildMockQuestions(title, count)
+  let generated: GeneratedPracticeQuestion[] = []
+  if (env.NODE_ENV !== 'test') {
+    try {
+      generated = await openAiGenerateQuestions(title, subject, content, count, existingQuestions)
+    } catch {
+      // Basic recall questions remain available if question generation is unavailable.
+    }
   }
-
-  return openAiGenerateQuestions(title, subject, content, count, existingQuestions)
+  const seen = new Set(existingQuestions.map((question) => question.trim().toLowerCase()))
+  const result: GeneratedPracticeQuestion[] = []
+  for (const item of [...generated, ...buildFallbackQuestions(title, 8)]) {
+    const key = item.question.trim().toLowerCase()
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    result.push(item)
+    if (result.length === count) return result
+  }
+  // Appending to a large existing bank still needs unique questions.
+  let variation = 1
+  while (result.length < count) {
+    const question = `For example ${variation++}, apply "${title}" to a new situation and explain your reasoning.`
+    if (seen.has(question.toLowerCase())) continue
+    seen.add(question.toLowerCase())
+    result.push({ question })
+  }
+  return result
 }

@@ -73,8 +73,11 @@ export async function buildEvaluationEvidence(
 ): Promise<{ sourceContent: string; sourcesUsed: EvaluationSourceUsed[] }> {
   const materials = await StudyMaterial.find({
     userId: fromPublicUserId(publicUserId),
-    noteId: note._id,
     included: true,
+    $or: [
+      { noteId: note._id },
+      { noteId: { $exists: false }, subject: note.subject },
+    ],
   }).sort({ createdAt: 1 })
 
   const candidates: EvidenceCandidate[] = []

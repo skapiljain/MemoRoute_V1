@@ -13,6 +13,14 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(8).default('dev-secret-change-in-production'),
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
+  DEMO_ACCOUNT_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  DEMO_ACCOUNT_PASSWORD: z.preprocess(
+    (value) => value === '' ? undefined : value,
+    z.string().min(12).optional(),
+  ),
   REDIS_URL: z.string().default('redis://localhost:6379'),
   S3_ENDPOINT: z.string().optional(),
   S3_ACCESS_KEY: z.string().optional(),

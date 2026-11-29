@@ -12,6 +12,7 @@ export function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [demoSubmitting, setDemoSubmitting] = useState(false)
   const { login, loginDemo, register } = useAuth()
   const navigate = useNavigate()
 
@@ -35,6 +36,15 @@ export function Login() {
     } else {
       setError(result.error ?? 'Something went wrong. Please try again.')
     }
+  }
+
+  const handleDemoLogin = async () => {
+    setError('')
+    setDemoSubmitting(true)
+    const result = await loginDemo()
+    setDemoSubmitting(false)
+    if (result.ok) navigate('/student', { replace: true })
+    else setError(result.error ?? 'Could not sign in to the demo account.')
   }
 
   return (
@@ -63,10 +73,8 @@ export function Login() {
           <div className="mb-6">
             <button
               type="button"
-              onClick={() => {
-                loginDemo()
-                navigate('/student', { replace: true })
-              }}
+              onClick={() => void handleDemoLogin()}
+              disabled={demoSubmitting || submitting}
               className="group flex w-full items-center justify-between rounded-lg border border-[#e8c89b]/25 bg-[#e8c89b]/[0.06] px-4 py-3.5 text-left transition hover:border-[#e8c89b]/50 hover:bg-[#e8c89b]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8c89b]"
             >
               <span className="flex items-center gap-3">
@@ -74,8 +82,8 @@ export function Login() {
                   <Sparkles className="h-5 w-5" />
                 </span>
                 <span>
-                  <span className="block text-sm font-semibold text-white">Demo login</span>
-                  <span className="mt-0.5 block text-xs text-white/55">Continue as Alex Morgan · no account needed</span>
+                  <span className="block text-sm font-semibold text-white">{demoSubmitting ? 'Signing in…' : 'Demo login'}</span>
+                  <span className="mt-0.5 block text-xs text-white/55">Continue as Alex Morgan · saved to a persistent account</span>
                 </span>
               </span>
               <ArrowRight className="h-4 w-4 text-[#e8c89b] transition-transform group-hover:translate-x-1" />

@@ -3,10 +3,11 @@ import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mong
 const studyMaterialSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    noteId: { type: Schema.Types.ObjectId, ref: 'Note', required: true, index: true },
+    noteId: { type: Schema.Types.ObjectId, ref: 'Note', index: true },
     subject: { type: String, required: true, trim: true, index: true },
     title: { type: String, required: true, trim: true, maxlength: 200 },
     originalName: { type: String, required: true, trim: true, maxlength: 255 },
+    storageKey: { type: String, trim: true },
     mimeType: { type: String, required: true, trim: true },
     fileSizeBytes: { type: Number, required: true, min: 0 },
     content: { type: String, required: true },
@@ -24,6 +25,7 @@ const studyMaterialSchema = new Schema(
 
 studyMaterialSchema.index({ userId: 1, noteId: 1, createdAt: -1 })
 studyMaterialSchema.index({ userId: 1, noteId: 1, sha256: 1 }, { unique: true })
+studyMaterialSchema.index({ userId: 1, subject: 1, createdAt: -1 })
 
 export type StudyMaterialFields = InferSchemaType<typeof studyMaterialSchema>
 export type StudyMaterialDocument = HydratedDocument<StudyMaterialFields>

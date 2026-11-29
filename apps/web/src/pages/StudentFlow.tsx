@@ -18,7 +18,8 @@ import { GlassCard } from '../components/GlassCard'
 import { StudentCalendar } from '../components/dashboard/StudentCalendar'
 import { VoiceExplanationRecorder, type RecordedExplanation } from '../components/explanation/VoiceExplanationRecorder'
 import { ApiError } from '../lib/api/client'
-import { submitTextEvaluation, submitVoiceEvaluation } from '../lib/api/evaluations.api'
+import { preparePracticeSession, type PracticeQuestion } from '../lib/api/notes.api'
+import { submitTextEvaluation, submitVoiceEvaluation, type FeynmanEvaluationResponse } from '../lib/api/evaluations.api'
 
 const today = () => {
   const now = new Date()
@@ -45,6 +46,8 @@ function StudentHeader() {
         <nav className="flex items-center gap-3 sm:gap-6" aria-label="Student navigation">
           <Link to="/student" className="text-xs text-white/65 transition hover:text-white sm:text-sm">Home</Link>
           <Link to="/revisions" className="text-xs text-white/65 transition hover:text-white sm:text-sm">Revisions</Link>
+          <Link to="/subjects" className="hidden text-sm text-white/65 transition hover:text-white sm:block">Subjects</Link>
+          <Link to="/resources" className="hidden text-sm text-white/65 transition hover:text-white md:block">Resources</Link>
           <Link to="/topics/new" className="hidden text-sm text-white/65 transition hover:text-white sm:block">Add topic</Link>
           <span className="hidden text-sm text-white/45 md:block">{user?.name}</span>
           <button type="button" onClick={() => void logout()} className="rounded-md border border-white/10 px-3 py-2 text-xs font-medium text-white/65 transition hover:bg-white/5 hover:text-white">Sign out</button>
@@ -265,61 +268,122 @@ export function NewTopicPage() {
 }
 
 export function PracticeQuestionPage() {
-  const { isAuthenticated, isDemo } = useAuth()
-  const { notes, recordPracticeSession, applyEvaluationResult } = useNotes()
   const { noteId = '' } = useParams()
+  return <PracticeSession key={noteId} noteId={noteId} />
+}
+
+function PracticeSession({ noteId }: { noteId: string }) {
+  const { isAuthenticated, isLoading: authLoading } = useAuth()
+  const { notes, isLoading, applyEvaluationResult } = useNotes()
   const note = notes.find((item) => item.id === noteId)
+  const [count, setCount] = useState(3)
+  const [questions, setQuestions] = useState<PracticeQuestion[]>([])
+  const [index, setIndex] = useState(0)
+  const [stage, setStage] = useState<'setup' | 'practice' | 'complete'>('setup')
+  const [results, setResults] = useState<Array<{ question: string; result: FeynmanEvaluationResponse }>>([])
   const [mode, setMode] = useState<'text' | 'voice'>('text')
   const [answer, setAnswer] = useState('')
   const [recordedAudio, setRecordedAudio] = useState<RecordedExplanation | null>(null)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
   const [transcript, setTranscript] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const question = note?.practiceQuestions?.[0]?.question ?? `Explain ${note?.title ?? 'this topic'} in your own words.`
+  const question = questions[index]
+  const currentResult = results[index]?.result
 
+  if (authLoading) return <StudentPage eyebrow="Daily recall" title="Loading your session…"><p className="text-white/60">Restoring your account.</p></StudentPage>
   if (!isAuthenticated) return <Navigate to="/login" replace />
-  if (!note) return <StudentPage eyebrow="Daily recall" title="Topic not found" description="Return to your revision list or add this topic again."><Link to="/revisions" className="inline-flex items-center gap-2 rounded-full bg-[#e8c89b] px-5 py-3 text-xs font-bold text-[#211b18]">Back to revisions <ArrowRight className="h-4 w-4" /></Link></StudentPage>
+  if (!note && isLoading) return <StudentPage eyebrow="Daily recall" title="Loading topic…"><p className="text-white/60">Loading your saved study notes.</p></StudentPage>
+  if (!note) return <StudentPage eyebrow="Daily recall" title="Topic not found"><Link to="/subjects" className="text-[#e8c89b]">Back to subjects</Link></StudentPage>
 
-  const submitAnswer = async () => {
-    if (mode === 'text' && !answer.trim()) { setError('Write a short answer before continuing.'); return }
-    if (mode === 'voice' && !recordedAudio) { setError('Record your answer and wait for its transcript before continuing.'); return }
-    setSubmitting(true)
+  const start = async () => {
+    setBusy(true)
     setError('')
     try {
-      if (isDemo) {
-        recordPracticeSession(note.id, 8.8, 88, 86, 84, mode)
-      } else if (mode === 'text') {
-        const result = await submitTextEvaluation({ noteId: note.id, explanationText: answer, questionId: note.practiceQuestions?.[0]?.id })
-        await applyEvaluationResult(result, 'text')
-      } else {
-        const result = await submitVoiceEvaluation({ noteId: note.id, audioBlob: recordedAudio!.blob, filename: recordedAudio!.filename, questionId: note.practiceQuestions?.[0]?.id })
-        setTranscript(result.transcript ?? transcript)
-        await applyEvaluationResult(result, 'voice')
-      }
-      setSubmitted(true)
+      const session = await preparePracticeSession(noteId, count)
+      if (session.questions.length !== count) throw new Error('Could not prepare the requested number of questions. Please try again.')
+      setQuestions(session.questions)
+      setResults([])
+      setIndex(0)
+      setAnswer('')
+      setTranscript(null)
+      setRecordedAudio(null)
+      setStage('practice')
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : caught instanceof Error ? caught.message : 'Could not save your answer.')
-    } finally {
-      setSubmitting(false)
-    }
+      setError(caught instanceof Error ? caught.message : 'Could not prepare questions.')
+    } finally { setBusy(false) }
   }
 
+  const submitAnswer = async () => {
+    if (!question || currentResult || busy) return
+    if (mode === 'text' && !answer.trim()) { setError('Write an answer before continuing.'); return }
+    if (mode === 'voice' && (!recordedAudio || !transcript)) { setError('Record your answer and wait for its transcript.'); return }
+    setBusy(true)
+    setError('')
+    try {
+      const result = mode === 'text'
+        ? await submitTextEvaluation({ noteId, explanationText: answer.trim(), questionId: question.id })
+        : await submitVoiceEvaluation({ noteId, audioBlob: recordedAudio!.blob, filename: recordedAudio!.filename, questionId: question.id })
+      setResults((previous) => [...previous, { question: question.question, result }])
+      await applyEvaluationResult(result, mode)
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : caught instanceof Error ? caught.message : 'Could not evaluate your answer.')
+    } finally { setBusy(false) }
+  }
+
+  const next = () => {
+    if (!currentResult || busy) return
+    if (index === questions.length - 1) { setStage('complete'); return }
+    setIndex((value) => value + 1)
+    setAnswer('')
+    setTranscript(null)
+    setRecordedAudio(null)
+    setError('')
+  }
+
+  const buttonClass = 'rounded-lg bg-[#e8c89b] px-5 py-3 text-sm font-semibold text-[#211b18] transition hover:bg-[#f0d8b6] disabled:cursor-not-allowed disabled:opacity-60'
   return (
-    <StudentPage eyebrow={`${note.subject} · ${note.title}`} title={submitted ? 'Nice work. Revision complete.' : 'Your recall question'} description={submitted ? 'You’ve finished this topic for today. It will return when it is ready for review.' : 'Say or write the answer from memory. You can keep it simple and explain it in your own words.'}>
-      {submitted ? <GlassCard dark className="max-w-3xl border border-emerald-300/20 p-7 sm:p-9"><div className="flex items-start gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-400/10 text-emerald-300"><Check className="h-5 w-5" /></span><div><h2 className="text-xl font-bold text-white">Answer saved</h2><p className="mt-2 text-sm text-white/55">{note.title} is back in your spaced revision plan.</p></div></div>{transcript && <div className="mt-6 rounded-lg border border-white/10 bg-black/20 p-4"><p className="text-xs font-bold uppercase tracking-wider text-[#e8c89b]">Transcript of your answer</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-white/80">{transcript}</p></div>}<div className="mt-6 flex flex-wrap gap-3"><Link to="/revisions" className="inline-flex items-center gap-2 rounded-lg bg-[#e8c89b] px-5 py-3 text-xs font-bold text-[#211b18]">Next topic <ArrowRight className="h-4 w-4" /></Link><Link to="/student" className="rounded-lg border border-white/15 px-5 py-3 text-xs font-semibold text-white/75">Back to home</Link></div></GlassCard> : <div className="max-w-3xl">
-        <GlassCard dark className="border border-[#e8c89b]/20 p-6 sm:p-8">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#e8c89b]">Question 1</p>
-          <h2 className="mt-3 text-xl font-semibold leading-8 text-white sm:text-2xl">{question}</h2>
-          <div className="mt-7 flex gap-2 rounded-lg border border-white/8 bg-black/15 p-1.5">
-            <button type="button" onClick={() => setMode('text')} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'text' ? 'bg-white/10 text-white' : 'text-white/45 hover:text-white'}`}><Type className="h-4 w-4" /> Type answer</button>
-            <button type="button" onClick={() => setMode('voice')} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'voice' ? 'bg-white/10 text-white' : 'text-white/45 hover:text-white'}`}><Mic className="h-4 w-4" /> Speak answer</button>
-          </div>
-          {mode === 'text' ? <textarea rows={8} value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Start with what you remember…" className="mt-4 w-full resize-y rounded-lg border border-white/10 bg-black/20 px-4 py-4 text-sm leading-6 text-white outline-none placeholder:text-white/35 focus:border-[#e8c89b]/50 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /> : <div className="mt-4"><VoiceExplanationRecorder topic={note.title} demoMode={isDemo} onAudioChange={setRecordedAudio} onTranscriptChange={setTranscript} /></div>}
-          {error && <p className="mt-3 text-xs text-rose-300">{error}</p>}
-          <div className="mt-5 flex justify-end"><button type="button" onClick={() => void submitAnswer()} disabled={submitting || (mode === 'voice' && !transcript)} className="rounded-lg bg-[#e8c89b] px-5 py-3 text-sm font-semibold text-[#211b18] transition hover:bg-[#f0d8b6] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8c89b]">{submitting ? 'Saving…' : 'Save answer'}</button></div>
-        </GlassCard>
-      </div>}
+    <StudentPage eyebrow={`${note.subject} · ${note.title}`} title={stage === 'complete' ? 'Practice complete' : 'Practice this topic'} description="Answer each question from memory. You’ll see feedback after every answer.">
+      <GlassCard dark className="max-w-3xl border border-[#e8c89b]/20 p-6 sm:p-8">
+        {stage === 'setup' && <>
+          <h2 className="text-xl font-semibold text-white">How many questions would you like?</h2>
+          <p className="mt-2 text-sm leading-6 text-white/55">Each topic has at least three questions. Choose a longer set for more practice.</p>
+          <label className="mt-6 block text-sm text-white/80">Number of questions
+            <select value={count} disabled={busy} onChange={(event) => setCount(Number(event.target.value))} className="mt-2 block w-full rounded-lg border border-white/15 bg-[#191b1c] px-4 py-3 text-white sm:w-48">
+              {[3, 4, 5, 6, 7, 8].map((number) => <option key={number} value={number}>{number} questions</option>)}
+            </select>
+          </label>
+          <button type="button" onClick={() => void start()} disabled={busy} className={`mt-6 ${buttonClass}`}>{busy ? 'Preparing questions…' : `Start ${count} questions`}</button>
+        </>}
+
+        {stage === 'practice' && question && <>
+          <div className="flex items-center justify-between text-xs text-white/50"><p className="font-bold uppercase tracking-[0.15em] text-[#e8c89b]">Question {index + 1} of {questions.length}</p><span>{results.length} answered</span></div>
+          <progress aria-label="Questions answered" value={results.length} max={questions.length} className="mt-3 h-1.5 w-full accent-[#e8c89b]" />
+          <h2 className="mt-5 text-xl font-semibold leading-8 text-white sm:text-2xl">{question.question}</h2>
+          {!currentResult ? <>
+            <div className="mt-7 flex gap-2 rounded-lg border border-white/8 bg-black/15 p-1.5">
+              <button type="button" disabled={busy} onClick={() => setMode('text')} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'text' ? 'bg-white/10 text-white' : 'text-white/45 hover:text-white'}`}><Type className="h-4 w-4" /> Type answer</button>
+              <button type="button" disabled={busy} onClick={() => setMode('voice')} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'voice' ? 'bg-white/10 text-white' : 'text-white/45 hover:text-white'}`}><Mic className="h-4 w-4" /> Speak answer</button>
+            </div>
+            {mode === 'text' ? <textarea aria-label="Your answer" rows={8} disabled={busy} value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Start with what you remember…" className="mt-4 w-full resize-y rounded-lg border border-white/10 bg-black/20 px-4 py-4 text-sm leading-6 text-white outline-none placeholder:text-white/35 focus:border-[#e8c89b]/50" /> : <fieldset disabled={busy} className="mt-4"><VoiceExplanationRecorder key={`${noteId}-${index}`} topic={note.title} onAudioChange={setRecordedAudio} onTranscriptChange={setTranscript} /></fieldset>}
+            <div className="mt-5 flex justify-end"><button type="button" onClick={() => void submitAnswer()} disabled={busy || (mode === 'voice' && (!transcript || !recordedAudio))} className={buttonClass}>{busy ? 'Evaluating…' : 'Evaluate answer'}</button></div>
+          </> : <div className="mt-6 space-y-4">
+            <div className="flex items-center gap-3 text-emerald-300"><Check className="h-5 w-5" /><h3 className="font-semibold">Answer saved · {currentResult.lectorScore.toFixed(1)}/10</h3></div>
+            <div className="rounded-lg border border-white/10 bg-black/20 p-4"><p className="text-xs font-bold uppercase tracking-wider text-[#e8c89b]">Your answer</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-white/80">{currentResult.transcript || (mode === 'text' ? answer : transcript)}</p></div>
+            {currentResult.feedback.strengths.length > 0 && <div><h4 className="text-sm font-semibold text-emerald-200">What you explained well</h4><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-white/65">{currentResult.feedback.strengths.map((text, i) => <li key={i}>{text}</li>)}</ul></div>}
+            {currentResult.feedback.missingConcepts.length > 0 && <div><h4 className="text-sm font-semibold text-amber-200">What to add</h4><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-white/65">{currentResult.feedback.missingConcepts.map((text, i) => <li key={i}>{text}</li>)}</ul></div>}
+            <p className="text-sm leading-6 text-white/75">{currentResult.feedback.improvementTip}</p>
+            <button type="button" onClick={next} disabled={busy} className={buttonClass}>{index === questions.length - 1 ? 'See results' : 'Next question'}</button>
+          </div>}
+        </>}
+
+        {stage === 'complete' && <>
+          <h2 className="text-xl font-semibold text-white">You answered all {results.length} questions.</h2>
+          <p className="mt-2 text-sm text-white/60">Average score: {(results.reduce((sum, item) => sum + item.result.lectorScore, 0) / Math.max(results.length, 1)).toFixed(1)}/10. Each answer and its feedback has been saved.</p>
+          <ol className="mt-6 space-y-4">{results.map((item, i) => <li key={item.result.evaluationId} className="rounded-lg border border-white/10 p-4"><p className="text-sm font-semibold text-white">{i + 1}. {item.question}</p><p className="mt-2 text-sm text-[#e8c89b]">{item.result.lectorScore.toFixed(1)}/10</p><p className="mt-2 text-sm leading-6 text-white/60">{item.result.feedback.improvementTip}</p></li>)}</ol>
+          <div className="mt-6 flex flex-wrap gap-3"><Link to="/revisions" className={buttonClass}>Back to revisions</Link><button type="button" onClick={() => setStage('setup')} className="rounded-lg border border-white/15 px-5 py-3 text-sm text-white/75">Practice again</button></div>
+        </>}
+        {error && <p role="alert" className="mt-4 text-sm text-rose-300">{error}</p>}
+      </GlassCard>
     </StudentPage>
   )
 }

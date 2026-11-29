@@ -49,6 +49,10 @@ export type PracticeQuestion = {
   lastAnsweredAt?: string
 }
 
+export function preparePracticeSession(noteId: string, count: number): Promise<{ questions: PracticeQuestion[] }> {
+  return api(`/notes/${noteId}/practice-session`, { method: 'POST', body: JSON.stringify({ count }) })
+}
+
 export async function generatePracticeQuestions(
   noteId: string,
   options?: { count?: number; append?: boolean },
@@ -109,6 +113,7 @@ export interface StudyMaterial {
   originalName: string
   mimeType: string
   fileSizeBytes: number
+  hasOriginalFile: boolean
   contentLength: number
   isTruncated: boolean
   preview: string

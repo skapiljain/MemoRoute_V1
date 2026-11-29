@@ -5,6 +5,7 @@ import { validateQuery } from '../../shared/middleware/validate-query.js'
 import { ApiError } from '../../shared/utils/api-error.js'
 import {
   createNoteBodySchema,
+  practiceSessionBodySchema,
   generatePracticeQuestionsBodySchema,
   addPracticeQuestionBodySchema,
   updatePracticeQuestionBodySchema,
@@ -16,6 +17,7 @@ import {
 } from './notes.schemas.js'
 import {
   addPracticeQuestionToNote,
+  preparePracticeSession,
   createNote,
   deleteNote,
   generatePracticeQuestionsForNote,
@@ -89,6 +91,14 @@ export async function notesRoutes(app: FastifyInstance): Promise<void> {
   app.post('/reindex-embeddings', guard, async (request, reply) => {
     const result = await reindexNoteEmbeddings(request.user!.id)
     return reply.send(result)
+  })
+
+  app.post('/:id/practice-session', {
+    preHandler: [authGuard, validateBody(practiceSessionBodySchema)],
+  }, async (request, reply) => {
+    const { id } = request.params as { id: string }
+    const { count } = request.body as { count: number }
+    return reply.send(await preparePracticeSession(request.user!.id, id, count))
   })
 
   app.post(

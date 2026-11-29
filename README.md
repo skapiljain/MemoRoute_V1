@@ -288,12 +288,16 @@ JWT_SECRET=dev-secret-change-in-production-min-32-chars
 JWT_ACCESS_EXPIRES_IN=15m
 JWT_REFRESH_EXPIRES_IN=7d
 
-# LLM & Speech AI Evaluation Providers
-LLM_PROVIDER=mock          # Options: 'mock' | 'openai' | 'gemini' | 'claude'
+# Evaluation and question generation use OpenAI (no fallback to the speech provider)
+LLM_PROVIDER=openai
+OPENAI_MODEL=gpt-4o-mini
 OPENAI_API_KEY=your_openai_api_key_here
 GEMINI_API_KEY=your_gemini_api_key_here
 
-STT_PROVIDER=mock          # Options: 'mock' | 'whisper'
+# A configured Groq key selects Groq for audio/voice transcription only.
+GROQ_API_KEY=your_groq_api_key_here
+GROQ_STT_MODEL=whisper-large-v3-turbo
+STT_PROVIDER=whisper
 WHISPER_MODEL=whisper-1
 STT_TIMEOUT_MS=30000
 STT_LANGUAGE=

@@ -3,6 +3,7 @@ import { env } from './config/env.js'
 import { connectDatabase } from './db/connection.js'
 import { createSTTProvider } from './shared/ports/index.js'
 import { startWorkerScheduler } from './workers/scheduler.js'
+import { ensureDemoAccount } from './modules/auth/demo-account.js'
 
 async function start(): Promise<void> {
   // Validate STT config early; transcription must be available independently
@@ -10,6 +11,7 @@ async function start(): Promise<void> {
   createSTTProvider()
 
   await connectDatabase()
+  await ensureDemoAccount()
 
   const app = await buildApp()
 

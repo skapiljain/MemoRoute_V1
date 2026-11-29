@@ -18,6 +18,7 @@ export interface StudyMaterialResponse {
   originalName: string
   mimeType: string
   fileSizeBytes: number
+  hasOriginalFile: boolean
   contentLength: number
   isTruncated: boolean
   preview: string

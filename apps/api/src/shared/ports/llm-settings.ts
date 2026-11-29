@@ -8,17 +8,7 @@ export interface LLMSettings {
 }
 
 export function getLLMSettings(): LLMSettings {
-  let provider = env.LLM_PROVIDER
-
-  // The existing project has historically defaulted to OpenAI. If a user has
-  // configured only the Groq key (commonly for voice), use Groq for evaluation too.
-  if (
-    provider === 'openai' &&
-    !(env.OPENAI_API_KEY || process.env.OPENAI_API_KEY)?.trim() &&
-    env.GROQ_API_KEY?.trim()
-  ) {
-    provider = 'groq'
-  }
+  const provider = env.LLM_PROVIDER
 
   switch (provider) {
     case 'openai': return { provider, model: env.OPENAI_MODEL || 'gpt-4o-mini' }

@@ -56,7 +56,13 @@ export function Dashboard() {
               to="/subjects"
               className="glass rounded-full px-5 py-2.5 text-sm text-white/90 transition hover:bg-[#e8c89b]/20 hover:border-[#e8c89b] hover:text-[#e8c89b] font-semibold"
             >
-              Subjects &amp; Notes
+              View Subjects
+            </Link>
+            <Link
+              to="/resources"
+              className="glass rounded-full px-5 py-2.5 text-sm text-white/90 transition hover:bg-[#e8c89b]/20 hover:border-[#e8c89b] hover:text-[#e8c89b] font-semibold"
+            >
+              View Resources
             </Link>
           </div>
         </motion.div>

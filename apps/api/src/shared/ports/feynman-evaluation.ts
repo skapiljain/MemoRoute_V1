@@ -6,7 +6,7 @@ const feynmanAssessmentSchema = z.object({
   clarity: z.number().int().min(0).max(100),
   completeness: z.number().int().min(0).max(100),
   feedback: z.object({
-    strengths: z.array(z.string().min(1)).min(1).max(3),
+    strengths: z.array(z.string().min(1)).max(3),
     missingConcepts: z.array(z.string().min(1)).max(3),
     improvementTip: z.string().min(1),
   }),
@@ -19,10 +19,41 @@ const feynmanAssessmentSchema = z.object({
   nextPrompt: z.string().min(1),
 })
 
+const scoreSchema = { type: 'integer', minimum: 0, maximum: 100 }
+const textSchema = { type: 'string', minLength: 1 }
+const feedbackListSchema = { type: 'array', items: textSchema, maxItems: 3 }
+
+export const feynmanResponseSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['correctness', 'clarity', 'completeness', 'feedback', 'subConcepts', 'misconceptions', 'nextPrompt'],
+  properties: {
+    correctness: scoreSchema,
+    clarity: scoreSchema,
+    completeness: scoreSchema,
+    feedback: {
+      type: 'object', additionalProperties: false,
+      required: ['strengths', 'missingConcepts', 'improvementTip'],
+      properties: { strengths: feedbackListSchema, missingConcepts: feedbackListSchema, improvementTip: textSchema },
+    },
+    subConcepts: {
+      type: 'array', minItems: 1, maxItems: 6,
+      items: {
+        type: 'object', additionalProperties: false,
+        required: ['name', 'covered', 'score'],
+        properties: { name: textSchema, covered: { type: 'boolean' }, score: scoreSchema },
+      },
+    },
+    misconceptions: feedbackListSchema,
+    nextPrompt: textSchema,
+  },
+}
+
 export function buildFeynmanEvaluationPrompt(input: FeynmanEvaluationInput): string {
   return `You are LECTOR AI, an expert evaluator using the Feynman Technique. Evaluate only what the student explains, comparing it with the supplied source notes. Do not reward unsupported claims as correct.
 
 TOPIC: ${input.topic}
+${input.question ? `\nQUESTION BEING ANSWERED: ${input.question}\nEvaluate relevance and completeness for this question only. Do not penalize omissions of unrelated parts of the topic.` : ''}
 
 SOURCE NOTES:
 ${input.sourceContent}
@@ -38,6 +69,7 @@ Score each dimension as an integer from 0 to 100:
 - completeness: coverage and explanation of the important concepts in the source; short or vague answers should score lower.
 
 Identify 1-6 essential sub-concepts from the source notes, and score how well each is explained. Mark covered true only when the explanation demonstrates understanding, not merely mentions a term. List specific factual misconceptions, missing concepts, concise strengths, one actionable improvement tip, and one follow-up question for the largest gap.
+For irrelevant or nonsensical answers, assign low scores and return an empty strengths array if there are no genuine strengths. Still return the complete JSON structure.
 
 Return only a JSON object with this exact shape. Do not include an overall score or a review interval; the application derives both from validated scores and the student's review history.
 {

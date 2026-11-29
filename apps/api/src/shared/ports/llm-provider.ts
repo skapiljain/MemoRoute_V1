@@ -27,6 +27,7 @@ export interface FeynmanEvaluationInput {
   sourceContent: string
   userExplanation: string
   topic: string
+  question?: string
 }
 
 export interface LLMProvider {

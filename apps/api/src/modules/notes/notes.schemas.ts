@@ -46,6 +46,10 @@ export interface PracticeQuestionResponse {
   lastAnsweredAt?: string
 }
 
+export const practiceSessionBodySchema = z.object({
+  count: z.number().int().min(3).max(8).default(3),
+})
+
 export const generatePracticeQuestionsBodySchema = z.object({
   count: z.number().int().min(1).max(8).default(4),
   append: z.boolean().default(false),

@@ -139,6 +139,12 @@ export async function submitFeynmanEvaluation(
   await assertCanEvaluate(publicUserId, input.mode)
 
   const note = await findOwnedNote(publicUserId, input.noteId)
+  const question = input.questionId
+    ? note.practiceQuestions.find((item) => item.id === input.questionId)
+    : undefined
+  if (input.questionId && !question) {
+    throw new ApiError(404, 'QUESTION_NOT_FOUND', 'This practice question no longer exists. Start a new practice session.')
+  }
   const user = await User.findById(fromPublicUserId(publicUserId))
 
   if (!user) {
@@ -191,7 +197,7 @@ export async function submitFeynmanEvaluation(
     }
 
     const evidence = await runStage(pipelineRun._id, 'evidence_retrieval', async () =>
-      buildEvaluationEvidence(publicUserId, note, transcript!),
+      buildEvaluationEvidence(publicUserId, note, `${question?.question ?? ''}\n${transcript!}`),
     )
 
     const llm = createLLMProvider()
@@ -200,6 +206,7 @@ export async function submitFeynmanEvaluation(
         sourceContent: evidence.sourceContent,
         userExplanation: transcript!,
         topic: note.title,
+        question: question?.question,
       })
       const evalResult = applyLectorCalibration(assessment, transcript!)
       setMeta({
