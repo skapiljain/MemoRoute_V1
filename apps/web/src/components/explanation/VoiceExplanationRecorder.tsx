@@ -18,7 +18,9 @@ export interface RecordedExplanation {
 
 interface VoiceExplanationRecorderProps {
   topic?: string
+  demoMode?: boolean
   onAudioChange?: (audio: RecordedExplanation | null) => void
+  onTranscriptChange?: (transcript: string | null) => void
 }
 
 interface RecorderError {
@@ -26,7 +28,7 @@ interface RecorderError {
   retryable: boolean
 }
 
-export function VoiceExplanationRecorder({ topic, onAudioChange }: VoiceExplanationRecorderProps) {
+export function VoiceExplanationRecorder({ topic, demoMode = false, onAudioChange, onTranscriptChange }: VoiceExplanationRecorderProps) {
   const [phase, setPhase] = useState<'idle' | 'recording' | 'transcribing' | 'error'>('idle')
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [transcript, setTranscript] = useState<string | null>(null)
@@ -146,9 +148,11 @@ export function VoiceExplanationRecorder({ topic, onAudioChange }: VoiceExplanat
         filename: audio.filename,
         topic,
         durationSeconds,
+        demoMode,
       })
       if (!mountedRef.current) return
       setTranscript(result.transcript)
+      onTranscriptChange?.(result.transcript)
       setPhase('idle')
     } catch (caught) {
       if (!mountedRef.current) return
@@ -284,6 +288,7 @@ export function VoiceExplanationRecorder({ topic, onAudioChange }: VoiceExplanat
 
   const discardTranscript = () => {
     setTranscript(null)
+    onTranscriptChange?.(null)
     setError(null)
     setPhase('idle')
     setElapsedSeconds(0)
@@ -357,6 +362,7 @@ export function VoiceExplanationRecorder({ topic, onAudioChange }: VoiceExplanat
           <p className="font-mono text-3xl font-bold text-white" aria-label="Recording timer">
             {formatTime(elapsedSeconds)}
           </p>
+          <p className="mt-2 text-xs text-white/65">Your transcript will appear here after you stop recording.</p>
           <p className="mt-1 text-xs text-white/50">Stops automatically at {formatTime(MAX_RECORDING_SECONDS)}.</p>
           <button
             type="button"
@@ -439,7 +445,10 @@ export function VoiceExplanationRecorder({ topic, onAudioChange }: VoiceExplanat
           <textarea
             id="explanation-transcript"
             value={transcript ?? ''}
-            onChange={(event) => setTranscript(event.target.value)}
+            onChange={(event) => {
+              setTranscript(event.target.value)
+              onTranscriptChange?.(event.target.value)
+            }}
             rows={8}
             className="glass w-full rounded-2xl border border-white/15 px-4 py-3 text-sm text-white outline-none focus:border-[#e8c89b]"
           />

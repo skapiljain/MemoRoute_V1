@@ -37,7 +37,7 @@ import {
 import { getNoteDisplayTitle } from '../lib/note-title'
 
 export function NewConcept() {
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, isDemo } = useAuth()
   const { notes, addNote, applyEvaluationResult } = useNotes()
   const { voiceEnabled } = useSubscription()
   const navigate = useNavigate()
@@ -790,6 +790,7 @@ export function NewConcept() {
               {inputMode === 'voice' && (
                 <VoiceExplanationRecorder
                   topic={topicName}
+                  demoMode={isDemo}
                   onAudioChange={(audio) => {
                     setRecordedAudio(audio)
                     if (audio?.mimeType) {
