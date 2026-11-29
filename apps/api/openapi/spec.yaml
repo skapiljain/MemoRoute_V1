@@ -270,7 +270,42 @@ paths:
               properties:
                 title: { type: string, maxLength: 200 }
                 content: { type: string, maxLength: 100000 }
+  /api/v1/analytics/retention:
+    get:
+      tags: [Dashboard]
+      summary: Recorded retention history and current subject scores
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: range
+          schema: { type: string, enum: ['7', '30', '90', 'all'], default: '30' }
+        - in: query
+          name: subject
+          schema: { type: string }
+      responses:
+        '200':
+          description: Current overall retention and coverage, subjects with changes, opening value, timestamped points with reasons, completed test count, and UTC range boundaries. Scores are nullable for untested subjects.
+        '400':
+          description: Invalid range or subject
   /api/v1/subjects:
+    post:
+      tags: [Subjects]
+      summary: Create an empty subject
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 120 }
+      responses:
+        '201':
+          description: Subject summary with zero topics and unrated retention
+        '409':
+          description: Subject already exists in this account
     get:
       description: Each subject includes name, topicCount, resourceCount, retentionScore (0–100 or null if untested), ratedTopicCount, and dueTodayCount.
       tags: [Subjects]

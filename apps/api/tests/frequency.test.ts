@@ -1,3 +1,4 @@
+import { RetentionSnapshot } from '../src/models/RetentionSnapshot.js'
 import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app.js'
@@ -34,6 +35,7 @@ describe('Revision frequency', () => {
     expect(first.statusCode).toBe(200)
     const partial = await Note.findById(before._id).orFail()
     expect(partial.practiceCount).toBe(0)
+    expect(await RetentionSnapshot.countDocuments({ eventKey: session.sessionId })).toBe(0)
     expect(partial.nextReviewDate).toEqual(before.nextReviewDate)
     const active = await app.inject({ method: 'GET', url: `/api/v1/notes/${topic.id}/practice-session/active`, headers })
     expect(Object.keys(active.json().responses)).toHaveLength(1)
@@ -60,6 +62,7 @@ describe('Revision frequency', () => {
     await send(session.questions[0].id)
     expect((await Note.findById(before._id))!.repetition).toBe(2)
     expect((await PracticeSession.findById(session.sessionId))!.active).toBe(false)
+    expect(await RetentionSnapshot.countDocuments({ eventKey: session.sessionId })).toBe(1)
   })
   it('keeps failed answers and foreign sessions from changing revision state', async () => {
     const owner = await registerTestUser(app)

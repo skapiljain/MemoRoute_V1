@@ -1,3 +1,4 @@
+import { ensureRetentionBaseline } from '../analytics/retention-history.service.js'
 import { RefreshToken } from '../../models/RefreshToken.js'
 import { User, type UserDocument } from '../../models/User.js'
 import { ApiError } from '../../shared/utils/api-error.js'
@@ -57,6 +58,7 @@ export async function registerUser(input: RegisterBody): Promise<AuthResponse> {
   })
 
   await createStarterSubscription(toPublicUserId(user._id))
+  await ensureRetentionBaseline(user._id.toString())
 
   return issueAuthResponse(user)
 }

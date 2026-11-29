@@ -1,3 +1,4 @@
+import { Subject } from '../../models/Subject.js'
 import { subjectRetention } from '../analytics/frequency.service.js'
 import { Note } from '../../models/Note.js'
 import { StudyMaterial } from '../../models/StudyMaterial.js'
@@ -33,7 +34,8 @@ export async function listSubjects(publicUserId: string): Promise<SubjectSummary
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
   const topicsBySubject = new Map(topicCounts.map((item) => [item._id, item.count]))
   const resourcesBySubject = new Map(resourceCounts.map((item) => [item._id, item.count]))
-  const names = new Set<string>([...noteSubjects, ...resourceSubjects])
+  const registered = await Subject.find({ userId })
+  const names = new Set<string>([...registered.map(s => s.name), ...noteSubjects, ...resourceSubjects])
   return [...names]
     .filter((name) => typeof name === 'string' && name.trim().length > 0)
     .sort((left, right) => left.localeCompare(right))
@@ -58,7 +60,18 @@ export async function listSubjectTopics(publicUserId: string, subject: string) {
       userId: fromPublicUserId(publicUserId),
       subject: normalized,
     })
-    if (!hasResources) throw new ApiError(404, 'SUBJECT_NOT_FOUND', 'Subject not found.')
+    const registered = await Subject.exists({ userId: fromPublicUserId(publicUserId), name: normalized })
+    if (!hasResources && !registered) throw new ApiError(404, 'SUBJECT_NOT_FOUND', 'Subject not found.')
   }
   return notes.map(serializeNote)
+}
+
+export async function createSubject(publicUserId: string, name: string) {
+  const userId = fromPublicUserId(publicUserId)
+  if (await Note.exists({ userId, subject: name }) || await StudyMaterial.exists({ userId, subject: name })) throw new ApiError(409, 'SUBJECT_EXISTS', 'This subject already exists.')
+  try { await Subject.create({ userId, name }) } catch (error) {
+    if ((error as { code?: number }).code === 11000) throw new ApiError(409, 'SUBJECT_EXISTS', 'This subject already exists.')
+    throw error
+  }
+  return (await listSubjects(publicUserId)).find(s => s.name === name)!
 }

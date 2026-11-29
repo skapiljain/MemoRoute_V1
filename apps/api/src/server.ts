@@ -1,3 +1,4 @@
+import { initializeAnalytics } from './modules/analytics/retention-history.service.js'
 import { buildApp } from './app.js'
 import { env } from './config/env.js'
 import { connectDatabase } from './db/connection.js'
@@ -12,6 +13,7 @@ async function start(): Promise<void> {
 
   await connectDatabase()
   await ensureDemoAccount()
+  await initializeAnalytics()
 
   const app = await buildApp()
 

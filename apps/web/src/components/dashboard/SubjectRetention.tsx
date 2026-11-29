@@ -1,3 +1,4 @@
+import { AddSubjectButton } from '../AddSubjectButton'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchSubjects, type SubjectSummary } from '../../lib/api/subjects.api'
@@ -19,6 +20,7 @@ export function SubjectRetention() {
   }, [notes, retry])
   return <section className="my-6 rounded-xl border border-white/10 bg-white/[0.03] p-5" aria-label="Subject retention">
     <h2 className="text-xl font-semibold text-white">Subject retention</h2>
+    <AddSubjectButton /> <Link to="/analytics" className="ml-4 text-sm text-[#e8c89b]">View analytics →</Link>
     <p className="mt-2 text-sm text-white/55">Based on completed tests. Lower scores bring revisions closer together.</p>
     {loading ? <p className="mt-4 text-white/60">Loading subject scores…</p> : error ? <p role="alert" className="mt-4 text-rose-300">{error} <button onClick={() => setRetry(v => v + 1)} className="underline">Retry</button></p> : subjects.length === 0 ? <p className="mt-4 text-white/60">Add a topic to start tracking retention.</p> :
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">{subjects.map(subject => <li key={subject.name} className="rounded-lg border border-white/10 p-4">

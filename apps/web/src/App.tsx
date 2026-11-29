@@ -8,6 +8,7 @@ import { PageLoader } from './components/ui/page-loader'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
 
+const Analytics = lazy(() => import('./pages/Analytics').then(m => ({ default: m.Analytics })))
 const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })))
 
 const StudentDashboard = lazy(() =>
@@ -62,6 +63,7 @@ function AppRoutes() {
       <Route path="/practice/:noteId" element={<LazyPage><PracticeQuestionPage /></LazyPage>} />
       <Route path="/subjects" element={<LazyPage><SubjectsPage /></LazyPage>} />
       <Route path="/resources" element={<LazyPage><ResourcesPage /></LazyPage>} />
+      <Route path="/analytics" element={<LazyPage><Analytics /></LazyPage>} />
       <Route path="/dashboard" element={<LazyPage><Dashboard /></LazyPage>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

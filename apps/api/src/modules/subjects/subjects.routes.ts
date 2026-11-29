@@ -1,3 +1,5 @@
+import { z } from 'zod'
+import { validateBody } from '../../shared/middleware/validate-body.js'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { authGuard } from '../../shared/middleware/auth-guard.js'
 import { ApiError } from '../../shared/utils/api-error.js'
@@ -7,7 +9,7 @@ import {
   readSubjectStudyMaterialFile,
   uploadSubjectStudyMaterial,
 } from '../notes/study-materials.service.js'
-import { listSubjectTopics, listSubjects } from './subjects.service.js'
+import { createSubject, listSubjectTopics, listSubjects } from './subjects.service.js'
 
 async function readUpload(request: FastifyRequest) {
   if (!request.isMultipart()) {
@@ -46,6 +48,8 @@ function encodeFileName(name: string): string {
 
 export async function subjectsRoutes(app: FastifyInstance): Promise<void> {
   app.addHook('preHandler', authGuard)
+
+  app.post('/', { preHandler: validateBody(z.object({ name: z.string().trim().min(1).max(120) })) }, async (request, reply) => reply.status(201).send(await createSubject(request.user!.id, (request.body as { name: string }).name)))
 
   app.get('/', async (request, reply) => reply.send(await listSubjects(request.user!.id)))
 

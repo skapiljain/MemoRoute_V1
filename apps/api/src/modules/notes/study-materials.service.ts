@@ -1,3 +1,4 @@
+import { Subject } from '../../models/Subject.js'
 import { createHash } from 'node:crypto'
 import { Types } from 'mongoose'
 import { Note } from '../../models/Note.js'
@@ -140,7 +141,8 @@ async function assertSubjectExists(userId: string, subject: string): Promise<str
     Note.exists({ userId: owner, subject: normalized }),
     StudyMaterial.exists({ userId: owner, subject: normalized }),
   ])
-  if (!note && !material) throw new ApiError(404, 'SUBJECT_NOT_FOUND', 'Subject not found.')
+  const registered = await Subject.exists({ userId: owner, name: normalized })
+  if (!note && !material && !registered) throw new ApiError(404, 'SUBJECT_NOT_FOUND', 'Subject not found.')
   return normalized
 }
 

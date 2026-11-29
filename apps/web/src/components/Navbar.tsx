@@ -1,3 +1,4 @@
+import { StudentNavigation } from './StudentNavigation'
 import { BookOpen, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -19,6 +20,8 @@ export function Navbar() {
     }
     document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })
   }
+
+  if (isAuthenticated) return <StudentNavigation />
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/8 bg-[#151719]/95 px-4 backdrop-blur-sm sm:px-6">

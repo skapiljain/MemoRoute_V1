@@ -1,3 +1,4 @@
+import { ensureRetentionBaseline, recordRetention } from '../../modules/analytics/retention-history.service.js'
 import { rescheduleSubject } from '../../modules/analytics/frequency.service.js'
 import { Note } from '../../models/Note.js'
 
@@ -31,6 +32,7 @@ export async function runRetentionDecayJob(referenceDate = new Date()): Promise<
     const nextHealth = Math.max(0, note.retentionHealth - daysOverdue * 5)
 
     if (nextHealth !== note.retentionHealth) {
+      await ensureRetentionBaseline(note.userId.toString())
       note.retentionHealth = nextHealth
       await note.save()
       notesUpdated += 1
@@ -39,5 +41,6 @@ export async function runRetentionDecayJob(referenceDate = new Date()): Promise<
   }
 
   for (const item of changedSubjects.values()) await rescheduleSubject(item.userId, item.noteId, referenceDate)
+  for (const userId of new Set([...changedSubjects.values()].map(item => item.userId))) await recordRetention(userId, 'System retention adjustment')
   return { notesUpdated }
 }

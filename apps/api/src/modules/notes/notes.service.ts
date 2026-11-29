@@ -1,3 +1,5 @@
+import { Subject } from '../../models/Subject.js'
+import { ensureRetentionBaseline, recordRetention } from '../analytics/retention-history.service.js'
 import { rescheduleSubject } from '../analytics/frequency.service.js'
 import { PracticeSession } from '../../models/PracticeSession.js'
 import { Evaluation } from '../../models/Evaluation.js'
@@ -157,6 +159,7 @@ export async function getNote(publicUserId: string, noteId: string) {
 }
 
 export async function createNote(publicUserId: string, input: CreateNoteBody) {
+  await ensureRetentionBaseline(fromPublicUserId(publicUserId).toString())
   const tomorrow = new Date()
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
   tomorrow.setUTCHours(0, 0, 0, 0)
@@ -173,11 +176,13 @@ export async function createNote(publicUserId: string, input: CreateNoteBody) {
   })
 
   await syncNoteEmbedding(note)
-
+  await Subject.updateOne({ userId: note.userId, name: note.subject }, { $setOnInsert: { name: note.subject } }, { upsert: true })
+  await recordRetention(note.userId.toString(), 'Topic added')
   return serializeNote(note)
 }
 
 export async function updateNote(publicUserId: string, noteId: string, input: UpdateNoteBody) {
+  await ensureRetentionBaseline(fromPublicUserId(publicUserId).toString())
   await findOwnedNote(publicUserId, noteId)
 
   const updates: Record<string, unknown> = {}
@@ -212,6 +217,8 @@ export async function updateNote(publicUserId: string, noteId: string, input: Up
     await syncNoteEmbedding(note)
   }
 
+  await Subject.updateOne({ userId: note.userId, name: note.subject }, { $setOnInsert: { name: note.subject } }, { upsert: true })
+  if (input.subject !== undefined || input.retentionHealth !== undefined || input.practiceCount !== undefined) await recordRetention(note.userId.toString(), 'Topic updated')
   return serializeNote(note)
 }
 
@@ -286,10 +293,12 @@ export async function recalculateNoteSchedule(publicUserId: string, noteId: stri
     throw new ApiError(404, 'NOTE_NOT_FOUND', `Note with id ${noteId} not found`)
   }
 
+  await recordRetention(note.userId.toString(), 'Schedule recalculated')
   return serializeNote(updated)
 }
 
 export async function deleteNote(publicUserId: string, noteId: string) {
+  await ensureRetentionBaseline(fromPublicUserId(publicUserId).toString())
   const filter = {
     _id: fromPublicNoteId(noteId),
     userId: fromPublicUserId(publicUserId),
@@ -305,6 +314,7 @@ export async function deleteNote(publicUserId: string, noteId: string) {
   await StudyMaterial.deleteMany({ noteId: filter._id, userId: filter.userId })
   await Promise.all(materials.flatMap((material) => material.storageKey ? [deleteAudioFile(material.storageKey)] : []))
 
+  await recordRetention(filter.userId.toString(), 'Topic removed')
   return {
     success: true,
     deletedId: toPublicNoteId(fromPublicNoteId(noteId)),

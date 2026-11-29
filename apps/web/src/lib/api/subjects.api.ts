@@ -71,3 +71,5 @@ export async function fetchSubjectResourceFile(
   }
   return { blob: await response.blob(), fileName }
 }
+
+export function createSubject(name: string): Promise<SubjectSummary> { return api('/subjects', { method: 'POST', body: JSON.stringify({ name }) }) }

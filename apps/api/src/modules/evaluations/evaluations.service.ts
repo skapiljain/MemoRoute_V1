@@ -1,3 +1,4 @@
+import { ensureRetentionBaseline, recordRetention } from '../analytics/retention-history.service.js'
 import { PracticeSession } from '../../models/PracticeSession.js'
 import { completeRevision, rescheduleSubject } from '../analytics/frequency.service.js'
 import { Types } from 'mongoose'
@@ -136,6 +137,7 @@ function convertGroqSttError(error: SttProviderError): ApiError {
 }
 
 export async function submitFeynmanEvaluation(publicUserId: string, input: SubmitFeynmanInput): Promise<FeynmanEvaluationResponse> {
+  await ensureRetentionBaseline(fromPublicUserId(publicUserId).toString())
   if (!input.sessionId) return evaluateAnswer(publicUserId, input)
   if (!Types.ObjectId.isValid(input.sessionId)) throw new ApiError(400, 'INVALID_SESSION', 'Invalid practice session.')
   const filter = { _id: input.sessionId, userId: fromPublicUserId(publicUserId), noteId: fromPublicNoteId(input.noteId) }
@@ -171,6 +173,7 @@ export async function submitFeynmanEvaluation(publicUserId: string, input: Submi
       result.retentionImpact = { intervalDays: note.interval, reason: 'Scheduled from your completed test and subject retention.' }
       responses[input.questionId] = result
       await Evaluation.updateMany({ sessionId: acquired.id }, { $set: { retentionImpact: result.retentionImpact } })
+      await recordRetention(acquired.userId.toString(), 'Completed test', acquired.id)
       await PracticeSession.updateOne(filter, { $set: { active: false, completedAt: new Date(), responses } })
     }
     return result
@@ -353,6 +356,7 @@ async function evaluateAnswer(
     await PipelineRun.findByIdAndUpdate(pipelineRun._id, { status: 'succeeded' })
 
     if (!input.sessionId) await rescheduleSubject(note.userId.toString(), note.id)
+    if (!input.sessionId) await recordRetention(note.userId.toString(), 'Completed test', publicEvalId)
     const updatedNote = await Note.findById(note._id)
 
     domainEvents.emit('EvaluationCompleted', {

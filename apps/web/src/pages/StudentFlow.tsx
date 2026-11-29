@@ -1,8 +1,9 @@
+import { fetchSubjects } from '../lib/api/subjects.api'
+import { StudentNavigation as StudentHeader } from '../components/StudentNavigation'
 import { motion } from 'framer-motion'
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Check,
   Clock3,
   FileUp,
@@ -23,30 +24,6 @@ import { fetchActivePracticeSession, preparePracticeSession, type SavedPracticeS
 import { submitTextEvaluation, submitVoiceEvaluation, type FeynmanEvaluationResponse } from '../lib/api/evaluations.api'
 
 const today = () => new Date().toISOString().slice(0, 10)
-
-function StudentHeader() {
-  const { user, logout } = useAuth()
-  return (
-    <header className="border-b border-white/10 bg-[#151719]">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link to="/student" className="flex items-center gap-2 text-sm font-semibold tracking-tight text-white">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#e8c89b]/10 text-[#e8c89b]"><BookOpen className="h-4 w-4" /></span>
-          MemoRoute
-        </Link>
-        <nav className="flex items-center gap-3 sm:gap-6" aria-label="Student navigation">
-          <Link to="/student" className="text-xs text-white/65 transition hover:text-white sm:text-sm">Home</Link>
-          <Link to="/revisions" className="text-xs text-white/65 transition hover:text-white sm:text-sm">Revisions</Link>
-          <Link to="/subjects" className="hidden text-sm text-white/65 transition hover:text-white sm:block">Subjects</Link>
-          <Link to="/resources" className="hidden text-sm text-white/65 transition hover:text-white md:block">Resources</Link>
-          <Link to="/topics/new" className="hidden text-sm text-white/65 transition hover:text-white sm:block">Add topic</Link>
-          <span className="hidden text-sm text-white/45 md:block">{user?.name}</span>
-          <button type="button" onClick={() => void logout()} className="rounded-md border border-white/10 px-3 py-2 text-xs font-medium text-white/65 transition hover:bg-white/5 hover:text-white">Sign out</button>
-        </nav>
-      </div>
-    </header>
-  )
-}
-
 
 function dateLabel(value: string): string {
   const date = new Date(`${value}T00:00:00`)
@@ -201,9 +178,11 @@ export function NewTopicPage() {
   const { isAuthenticated } = useAuth()
   const { notes, addNote } = useNotes()
   const navigate = useNavigate()
-  const subjects = Array.from(new Set([...notes.map((note) => note.subject), 'Computer Science', 'Biology', 'Mathematics'])).filter(Boolean)
+  const [registeredSubjects, setRegisteredSubjects] = useState<string[]>([])
+  useEffect(() => { void fetchSubjects().then(items => setRegisteredSubjects(items.map(s => s.name))).catch(() => {}) }, [])
+  const subjects = Array.from(new Set([...registeredSubjects, ...notes.map(note => note.subject), 'Computer Science', 'Biology', 'Mathematics'])).filter(Boolean)
   const [topic, setTopic] = useState('')
-  const [subject, setSubject] = useState(subjects[0] ?? 'Computer Science')
+  const [subject, setSubject] = useState(() => new URLSearchParams(window.location.search).get('subject') ?? subjects[0] ?? 'Computer Science')
   const [notesText, setNotesText] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
