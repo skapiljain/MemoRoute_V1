@@ -5,6 +5,7 @@ import { MockNotificationProvider } from './mock-notification-provider.js'
 import { MockPaymentProvider } from './mock-payment-provider.js'
 import { StripePaymentProvider } from './stripe-payment-provider.js'
 import { createWhisperProvider } from './whisper-stt-provider.js'
+import { createGroqSttProvider } from './groq-stt-provider.js'
 import type { LLMProvider } from './llm-provider.js'
 import type { NotificationProvider } from './notification-provider.js'
 import type { PaymentProvider } from './payment-provider.js'
@@ -33,6 +34,10 @@ export function createLLMProvider(): LLMProvider {
 }
 
 export function createSTTProvider(): STTProvider {
+  if (env.GROQ_API_KEY?.trim()) {
+    return createGroqSttProvider()
+  }
+
   switch (env.STT_PROVIDER) {
     case 'whisper':
       return createWhisperProvider()

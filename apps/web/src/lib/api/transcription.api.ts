@@ -16,6 +16,7 @@ export async function transcribeExplanation(input: {
   filename: string
   topic?: string
   durationSeconds?: number
+  demoMode?: boolean
 }): Promise<TranscriptionResult> {
   const formData = new FormData()
   formData.append('audioFile', input.audio, input.filename)
@@ -28,7 +29,7 @@ export async function transcribeExplanation(input: {
 
   let response: Response
   try {
-    response = await authenticatedFetch('/transcription', {
+    response = await authenticatedFetch(input.demoMode ? '/transcription/demo' : '/transcription', {
       method: 'POST',
       body: formData,
     })

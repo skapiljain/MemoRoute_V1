@@ -10,12 +10,13 @@ import {
   Plus,
   Type,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useNotes } from '../context/NotesContext'
 import { GlassCard } from '../components/GlassCard'
 import { StudentCalendar } from '../components/dashboard/StudentCalendar'
+import { VoiceExplanationRecorder, type RecordedExplanation } from '../components/explanation/VoiceExplanationRecorder'
 import { ApiError } from '../lib/api/client'
 import { submitTextEvaluation, submitVoiceEvaluation } from '../lib/api/evaluations.api'
 
@@ -270,46 +271,19 @@ export function PracticeQuestionPage() {
   const note = notes.find((item) => item.id === noteId)
   const [mode, setMode] = useState<'text' | 'voice'>('text')
   const [answer, setAnswer] = useState('')
-  const [audioBlob, setAudioBlob] = useState<Blob | null>(null)
-  const [recording, setRecording] = useState(false)
+  const [recordedAudio, setRecordedAudio] = useState<RecordedExplanation | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [transcript, setTranscript] = useState<string | null>(null)
   const [error, setError] = useState('')
-  const recorderRef = useRef<MediaRecorder | null>(null)
-  const streamRef = useRef<MediaStream | null>(null)
-  const chunksRef = useRef<Blob[]>([])
   const question = note?.practiceQuestions?.[0]?.question ?? `Explain ${note?.title ?? 'this topic'} in your own words.`
 
-  useEffect(() => () => streamRef.current?.getTracks().forEach((track) => track.stop()), [])
   if (!isAuthenticated) return <Navigate to="/login" replace />
   if (!note) return <StudentPage eyebrow="Daily recall" title="Topic not found" description="Return to your revision list or add this topic again."><Link to="/revisions" className="inline-flex items-center gap-2 rounded-full bg-[#e8c89b] px-5 py-3 text-xs font-bold text-[#211b18]">Back to revisions <ArrowRight className="h-4 w-4" /></Link></StudentPage>
 
-  const startRecording = async () => {
-    setError('')
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const recorder = new MediaRecorder(stream)
-      chunksRef.current = []
-      streamRef.current = stream
-      recorderRef.current = recorder
-      recorder.ondataavailable = (event) => { if (event.data.size) chunksRef.current.push(event.data) }
-      recorder.onstop = () => {
-        setAudioBlob(new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' }))
-        stream.getTracks().forEach((track) => track.stop())
-        streamRef.current = null
-        setRecording(false)
-      }
-      recorder.start()
-      setRecording(true)
-    } catch {
-      setError('Microphone access is unavailable. Allow microphone access or switch to typing.')
-    }
-  }
-
-  const stopRecording = () => recorderRef.current?.stop()
   const submitAnswer = async () => {
     if (mode === 'text' && !answer.trim()) { setError('Write a short answer before continuing.'); return }
-    if (mode === 'voice' && !audioBlob) { setError('Record your answer before continuing.'); return }
+    if (mode === 'voice' && !recordedAudio) { setError('Record your answer and wait for its transcript before continuing.'); return }
     setSubmitting(true)
     setError('')
     try {
@@ -319,7 +293,8 @@ export function PracticeQuestionPage() {
         const result = await submitTextEvaluation({ noteId: note.id, explanationText: answer, questionId: note.practiceQuestions?.[0]?.id })
         await applyEvaluationResult(result, 'text')
       } else {
-        const result = await submitVoiceEvaluation({ noteId: note.id, audioBlob: audioBlob!, filename: `answer.${audioBlob!.type.includes('mp4') ? 'mp4' : 'webm'}`, questionId: note.practiceQuestions?.[0]?.id })
+        const result = await submitVoiceEvaluation({ noteId: note.id, audioBlob: recordedAudio!.blob, filename: recordedAudio!.filename, questionId: note.practiceQuestions?.[0]?.id })
+        setTranscript(result.transcript ?? transcript)
         await applyEvaluationResult(result, 'voice')
       }
       setSubmitted(true)
@@ -332,7 +307,7 @@ export function PracticeQuestionPage() {
 
   return (
     <StudentPage eyebrow={`${note.subject} · ${note.title}`} title={submitted ? 'Nice work. Revision complete.' : 'Your recall question'} description={submitted ? 'You’ve finished this topic for today. It will return when it is ready for review.' : 'Say or write the answer from memory. You can keep it simple and explain it in your own words.'}>
-      {submitted ? <GlassCard dark className="max-w-3xl border border-emerald-300/20 p-7 sm:p-9"><div className="flex items-start gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-400/10 text-emerald-300"><Check className="h-5 w-5" /></span><div><h2 className="text-xl font-bold text-white">Answer saved</h2><p className="mt-2 text-sm text-white/55">{note.title} is back in your spaced revision plan.</p></div></div><div className="mt-6 flex flex-wrap gap-3"><Link to="/revisions" className="inline-flex items-center gap-2 rounded-lg bg-[#e8c89b] px-5 py-3 text-xs font-bold text-[#211b18]">Next topic <ArrowRight className="h-4 w-4" /></Link><Link to="/student" className="rounded-lg border border-white/15 px-5 py-3 text-xs font-semibold text-white/75">Back to home</Link></div></GlassCard> : <div className="max-w-3xl">
+      {submitted ? <GlassCard dark className="max-w-3xl border border-emerald-300/20 p-7 sm:p-9"><div className="flex items-start gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-400/10 text-emerald-300"><Check className="h-5 w-5" /></span><div><h2 className="text-xl font-bold text-white">Answer saved</h2><p className="mt-2 text-sm text-white/55">{note.title} is back in your spaced revision plan.</p></div></div>{transcript && <div className="mt-6 rounded-lg border border-white/10 bg-black/20 p-4"><p className="text-xs font-bold uppercase tracking-wider text-[#e8c89b]">Transcript of your answer</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-white/80">{transcript}</p></div>}<div className="mt-6 flex flex-wrap gap-3"><Link to="/revisions" className="inline-flex items-center gap-2 rounded-lg bg-[#e8c89b] px-5 py-3 text-xs font-bold text-[#211b18]">Next topic <ArrowRight className="h-4 w-4" /></Link><Link to="/student" className="rounded-lg border border-white/15 px-5 py-3 text-xs font-semibold text-white/75">Back to home</Link></div></GlassCard> : <div className="max-w-3xl">
         <GlassCard dark className="border border-[#e8c89b]/20 p-6 sm:p-8">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#e8c89b]">Question 1</p>
           <h2 className="mt-3 text-xl font-semibold leading-8 text-white sm:text-2xl">{question}</h2>
@@ -340,9 +315,9 @@ export function PracticeQuestionPage() {
             <button type="button" onClick={() => setMode('text')} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'text' ? 'bg-white/10 text-white' : 'text-white/45 hover:text-white'}`}><Type className="h-4 w-4" /> Type answer</button>
             <button type="button" onClick={() => setMode('voice')} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'voice' ? 'bg-white/10 text-white' : 'text-white/45 hover:text-white'}`}><Mic className="h-4 w-4" /> Speak answer</button>
           </div>
-          {mode === 'text' ? <textarea rows={8} value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Start with what you remember…" className="mt-4 w-full resize-y rounded-lg border border-white/10 bg-black/20 px-4 py-4 text-sm leading-6 text-white outline-none placeholder:text-white/35 focus:border-[#e8c89b]/50 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /> : <div className="mt-4 flex min-h-52 flex-col items-center justify-center rounded-lg border border-white/10 bg-black/20 p-6 text-center"><span className={`mb-4 flex h-14 w-14 items-center justify-center rounded-lg ${recording ? 'bg-rose-400/10 text-rose-300' : 'bg-[#e8c89b]/10 text-[#e8c89b]'}`}><Mic className="h-6 w-6" /></span><p className="text-sm font-semibold text-white">{recording ? 'Recording your answer…' : audioBlob ? 'Voice answer recorded' : 'Explain it out loud'}</p><p className="mt-1 text-xs text-white/45">{audioBlob ? 'Ready to save your revision.' : 'Use your microphone to answer from memory.'}</p>{recording ? <button type="button" onClick={stopRecording} className="mt-5 rounded-md bg-rose-500/15 px-5 py-2.5 text-xs font-bold text-rose-200">Stop recording</button> : <button type="button" onClick={() => void startRecording()} className="mt-5 inline-flex items-center gap-2 rounded-md bg-[#e8c89b] px-5 py-2.5 text-xs font-bold text-[#211b18]"><Mic className="h-3.5 w-3.5" />{audioBlob ? 'Record again' : 'Start recording'}</button>}</div>}
+          {mode === 'text' ? <textarea rows={8} value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Start with what you remember…" className="mt-4 w-full resize-y rounded-lg border border-white/10 bg-black/20 px-4 py-4 text-sm leading-6 text-white outline-none placeholder:text-white/35 focus:border-[#e8c89b]/50 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /> : <div className="mt-4"><VoiceExplanationRecorder topic={note.title} demoMode={isDemo} onAudioChange={setRecordedAudio} onTranscriptChange={setTranscript} /></div>}
           {error && <p className="mt-3 text-xs text-rose-300">{error}</p>}
-          <div className="mt-5 flex justify-end"><button type="button" onClick={() => void submitAnswer()} disabled={submitting || recording} className="rounded-lg bg-[#e8c89b] px-5 py-3 text-sm font-semibold text-[#211b18] transition hover:bg-[#f0d8b6] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8c89b]">{submitting ? 'Saving…' : 'Save answer'}</button></div>
+          <div className="mt-5 flex justify-end"><button type="button" onClick={() => void submitAnswer()} disabled={submitting || (mode === 'voice' && !transcript)} className="rounded-lg bg-[#e8c89b] px-5 py-3 text-sm font-semibold text-[#211b18] transition hover:bg-[#f0d8b6] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8c89b]">{submitting ? 'Saving…' : 'Save answer'}</button></div>
         </GlassCard>
       </div>}
     </StudentPage>

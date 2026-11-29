@@ -5,6 +5,7 @@ import { Note, type NoteDocument } from '../../models/Note.js'
 import { PipelineRun, runStage } from '../../models/PipelineRun.js'
 import { User, type UserDocument } from '../../models/User.js'
 import { createLLMProvider, createSTTProvider } from '../../shared/ports/index.js'
+import { SttProviderError } from '../../shared/ports/groq-stt-provider.js'
 import { SttError } from '../../shared/ports/whisper-stt-provider.js'
 import { deleteAudioFile, readAudioFile, saveAudioFile } from '../../shared/storage/audio-storage.js'
 import { ApiError } from '../../shared/utils/api-error.js'
@@ -107,6 +108,23 @@ function convertSttError(error: SttError): ApiError {
   }
 }
 
+function convertGroqSttError(error: SttProviderError): ApiError {
+  switch (error.code) {
+    case 'SILENT':
+      return new ApiError(422, 'NO_SPEECH_DETECTED', "We couldn't hear any speech, please try again")
+    case 'RATE_LIMIT':
+      return new ApiError(429, 'STT_UPSTREAM_ERROR', 'Speech-to-text service is temporarily unavailable')
+    case 'TIMEOUT':
+      return new ApiError(504, 'STT_TIMEOUT', 'Speech-to-text request timed out')
+    case 'REJECTED':
+      return new ApiError(422, 'AUDIO_UNPROCESSABLE', 'The audio could not be processed by the transcription service')
+    case 'PROVIDER_AUTH':
+    case 'UNAVAILABLE':
+    case 'UNEXPECTED':
+      return new ApiError(502, 'STT_UPSTREAM_ERROR', 'Speech-to-text service is temporarily unavailable')
+  }
+}
+
 export async function submitFeynmanEvaluation(
   publicUserId: string,
   input: SubmitFeynmanInput,
@@ -152,6 +170,9 @@ export async function submitFeynmanEvaluation(
         } catch (error) {
           if (error instanceof SttError) {
             throw convertSttError(error)
+          }
+          if (error instanceof SttProviderError) {
+            throw convertGroqSttError(error)
           }
           throw error
         }

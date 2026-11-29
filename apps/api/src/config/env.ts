@@ -44,6 +44,10 @@ const envSchema = z.object({
   GROQ_STT_MAX_BYTES: z.coerce.number().int().positive().default(24 * 1024 * 1024),
   GROQ_STT_MAX_DURATION_SECONDS: z.coerce.number().int().positive().default(600),
   TRANSCRIPTION_RPM: z.coerce.number().int().positive().default(8),
+  TRANSCRIPTION_DEMO_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   PAYMENT_PROVIDER: z.enum(['mock', 'stripe', 'razorpay']).default('mock'),
   FEATURE_VOICE_EVAL: z
     .enum(['true', 'false'])

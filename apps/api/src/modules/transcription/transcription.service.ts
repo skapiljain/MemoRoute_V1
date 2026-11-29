@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { env } from '../../config/env.js'
 import { AudioValidationError, validateAudioFile, type ValidatedAudioFile } from '../../shared/audio/audio-file.js'
 import { createGroqSttProvider, SttProviderError } from '../../shared/ports/groq-stt-provider.js'
+import { createWhisperProvider, SttError } from '../../shared/ports/whisper-stt-provider.js'
 import { ApiError } from '../../shared/utils/api-error.js'
 import type { TranscriptionFields, TranscriptionResponse } from './transcription.schemas.js'
 
@@ -84,15 +85,37 @@ async function completeTranscription(
   audio: ValidatedAudioFile,
   fields: TranscriptionFields,
 ): Promise<TranscriptionResponse> {
-  let provider
-  try {
-    if (!env.GROQ_API_KEY?.trim()) {
+  // The app's established STT configuration uses OpenAI Whisper. Keep Groq as
+  // the preferred provider when configured, but don't make the recorder's
+  // standalone transcription route depend on a Groq-only secret.
+  if (!env.GROQ_API_KEY?.trim()) {
+    if (!env.OPENAI_API_KEY?.trim()) {
       throw new ApiError(
         503,
         'TRANSCRIPTION_NOT_CONFIGURED',
-        'Speech-to-text is not configured on the server. Set GROQ_API_KEY in apps/api/.env and restart the API.',
+        'Speech-to-text is not configured on the server. Set GROQ_API_KEY or OPENAI_API_KEY and restart the API.',
       )
     }
+
+    try {
+      const transcript = await createWhisperProvider().transcribe(audioBuffer, audio.mimeType)
+      return {
+        transcript,
+        metadata: {
+          model: env.WHISPER_MODEL,
+          mimeType: audio.mimeType,
+          sizeBytes: audio.sizeBytes,
+          ...(env.STT_LANGUAGE ? { language: env.STT_LANGUAGE } : {}),
+        },
+      }
+    } catch (error) {
+      if (error instanceof SttError) throw toWhisperApiError(error)
+      throw new ApiError(502, 'TRANSCRIPTION_FAILED', 'Transcription failed. Please try again.')
+    }
+  }
+
+  let provider
+  try {
     provider = createGroqSttProvider()
   } catch (error) {
     if (error instanceof ApiError) throw error
@@ -128,6 +151,23 @@ async function completeTranscription(
       throw toApiError(error)
     }
     throw new ApiError(502, 'TRANSCRIPTION_FAILED', 'Transcription failed. Please try again.')
+  }
+}
+
+function toWhisperApiError(error: SttError): ApiError {
+  switch (error.kind) {
+    case 'auth':
+    case 'rate_limit':
+    case 'upstream':
+      return new ApiError(503, 'TRANSCRIPTION_UNAVAILABLE', 'Transcription is temporarily unavailable.')
+    case 'timeout':
+      return new ApiError(504, 'TRANSCRIPTION_TIMEOUT', 'Transcription timed out. Please try again.')
+    case 'bad_audio':
+      return new ApiError(400, 'INVALID_AUDIO', 'The recording could not be processed. Record again and try.')
+    case 'empty':
+      return new ApiError(422, 'EMPTY_AUDIO', 'No speech was detected in the recording. Try again.')
+    case 'not_configured':
+      return new ApiError(503, 'TRANSCRIPTION_NOT_CONFIGURED', 'Speech-to-text is not configured on the server.')
   }
 }
 
