@@ -1,3 +1,4 @@
+import { subjectRetention } from '../analytics/frequency.service.js'
 import { Note } from '../../models/Note.js'
 import { StudyMaterial } from '../../models/StudyMaterial.js'
 import { ApiError } from '../../shared/utils/api-error.js'
@@ -8,6 +9,9 @@ export interface SubjectSummary {
   name: string
   topicCount: number
   resourceCount: number
+  retentionScore: number | null
+  ratedTopicCount: number
+  dueTodayCount: number
 }
 
 export async function listSubjects(publicUserId: string): Promise<SubjectSummary[]> {
@@ -24,6 +28,9 @@ export async function listSubjects(publicUserId: string): Promise<SubjectSummary
       { $group: { _id: '$subject', count: { $sum: 1 } } },
     ]),
   ])
+  const notes = await Note.find({ userId })
+  const tomorrow = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z')
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
   const topicsBySubject = new Map(topicCounts.map((item) => [item._id, item.count]))
   const resourcesBySubject = new Map(resourceCounts.map((item) => [item._id, item.count]))
   const names = new Set<string>([...noteSubjects, ...resourceSubjects])
@@ -32,6 +39,9 @@ export async function listSubjects(publicUserId: string): Promise<SubjectSummary
     .sort((left, right) => left.localeCompare(right))
     .map((name) => ({
       name,
+      retentionScore: subjectRetention(notes.filter(n => n.subject === name)),
+      ratedTopicCount: notes.filter(n => n.subject === name && n.practiceCount > 0).length,
+      dueTodayCount: notes.filter(n => n.subject === name && n.nextReviewDate && n.nextReviewDate < tomorrow).length,
       topicCount: topicsBySubject.get(name) ?? 0,
       resourceCount: resourcesBySubject.get(name) ?? 0,
     }))

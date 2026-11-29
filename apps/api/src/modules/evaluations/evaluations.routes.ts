@@ -10,6 +10,7 @@ import { getEvaluation, getEvaluationAudio, listEvaluations, submitFeynmanEvalua
 interface MultipartFields {
   noteId?: string
   questionId?: string
+  sessionId?: string
   explanationText?: string
   selfRating?: number
   audioBuffer?: Buffer
@@ -31,6 +32,7 @@ async function parseMultipart(request: FastifyRequest): Promise<MultipartFields>
     const value = String(part.value)
 
     if (part.fieldname === 'noteId') fields.noteId = value
+    if (part.fieldname === 'sessionId') fields.sessionId = value
     if (part.fieldname === 'questionId') fields.questionId = value
     if (part.fieldname === 'explanationText') fields.explanationText = value
     if (part.fieldname === 'selfRating') fields.selfRating = Number.parseInt(value, 10)
@@ -52,6 +54,7 @@ async function handleFeynmanEvaluation(request: FastifyRequest, reply: FastifyRe
     const result = await submitFeynmanEvaluation(request.user!.id, {
       noteId: fields.noteId,
       questionId: fields.questionId,
+      sessionId: fields.sessionId,
       explanationText: fields.explanationText,
       audioBuffer: fields.audioBuffer,
       audioMimeType: fields.audioMimeType,
@@ -66,6 +69,7 @@ async function handleFeynmanEvaluation(request: FastifyRequest, reply: FastifyRe
   const result = await submitFeynmanEvaluation(request.user!.id, {
     noteId: body.noteId,
     questionId: body.questionId,
+    sessionId: body.sessionId,
     explanationText: body.explanationText,
     selfRating: body.selfRating,
     mode: 'text',

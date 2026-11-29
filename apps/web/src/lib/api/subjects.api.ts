@@ -6,6 +6,9 @@ export interface SubjectSummary {
   name: string
   topicCount: number
   resourceCount: number
+  retentionScore: number | null
+  ratedTopicCount: number
+  dueTodayCount: number
 }
 
 export function fetchSubjects(): Promise<SubjectSummary[]> {

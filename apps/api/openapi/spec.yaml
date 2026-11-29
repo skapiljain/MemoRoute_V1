@@ -159,11 +159,26 @@ paths:
       responses:
         '200':
           description: Deleted
+  /api/v1/notes/{id}/practice-session/active:
+    get:
+      tags: [Notes]
+      summary: Resume an unfinished test with its saved answers
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Session with sessionId, questions and responses, or null when no test is active
+        '404':
+          description: Topic does not belong to this user
   /api/v1/notes/{id}/practice-session:
     post:
       tags: [Notes]
       summary: Prepare a topic practice set of 3 to 8 questions
-      description: Reuses adopted questions and persists additional questions when needed. Existing scores are preserved.
+      description: Creates or resumes a durable test. Active tests retain their original question count. Answers are saved individually; revision scheduling updates once all questions are answered.
       security: [{ bearerAuth: [] }]
       parameters:
         - in: path
@@ -180,7 +195,16 @@ paths:
                 count: { type: integer, minimum: 3, maximum: 8, default: 3 }
       responses:
         '200':
-          description: Questions for the requested practice set
+          description: Session with sessionId, questions and a responses object keyed by question ID. Responses contain saved evaluation results.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessionId, questions, responses]
+                properties:
+                  sessionId: { type: string }
+                  questions: { type: array, items: { type: object } }
+                  responses: { type: object, additionalProperties: { type: object } }
         '400':
           description: Invalid question count
         '404':
@@ -248,6 +272,7 @@ paths:
                 content: { type: string, maxLength: 100000 }
   /api/v1/subjects:
     get:
+      description: Each subject includes name, topicCount, resourceCount, retentionScore (0–100 or null if untested), ratedTopicCount, and dueTodayCount.
       tags: [Subjects]
       summary: List the authenticated user's subjects
       description: Subject names and topic/resource counts are derived from that user's database records.
@@ -455,6 +480,8 @@ paths:
               properties:
                 noteId: { type: string }
                 explanationText: { type: string }
+                sessionId: { type: string, description: Optional durable practice session ID. Scheduling is deferred until all session questions are answered. }
+                questionId: { type: string }
                 selfRating: { type: number }
           multipart/form-data:
             schema:
@@ -463,6 +490,8 @@ paths:
               properties:
                 noteId: { type: string }
                 explanationText: { type: string }
+                sessionId: { type: string, description: Optional durable practice session ID. Scheduling is deferred until all session questions are answered. }
+                questionId: { type: string }
                 selfRating: { type: number }
                 audioFile: { type: string, format: binary }
       responses:

@@ -1,3 +1,4 @@
+import type { FeynmanEvaluationResponse } from './evaluations.api'
 import type { NoteItem } from '../../context/NotesContext'
 import { api, authenticatedFetch, ApiError } from './client'
 
@@ -49,7 +50,15 @@ export type PracticeQuestion = {
   lastAnsweredAt?: string
 }
 
-export function preparePracticeSession(noteId: string, count: number): Promise<{ questions: PracticeQuestion[] }> {
+export interface SavedPracticeSession {
+  sessionId: string
+  questions: PracticeQuestion[]
+  responses: Record<string, FeynmanEvaluationResponse>
+}
+export function fetchActivePracticeSession(noteId: string): Promise<SavedPracticeSession | null> {
+  return api(`/notes/${noteId}/practice-session/active`)
+}
+export function preparePracticeSession(noteId: string, count: number): Promise<SavedPracticeSession> {
   return api(`/notes/${noteId}/practice-session`, { method: 'POST', body: JSON.stringify({ count }) })
 }
 

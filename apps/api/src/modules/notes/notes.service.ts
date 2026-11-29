@@ -1,3 +1,5 @@
+import { rescheduleSubject } from '../analytics/frequency.service.js'
+import { PracticeSession } from '../../models/PracticeSession.js'
 import { Evaluation } from '../../models/Evaluation.js'
 import { StudyMaterial } from '../../models/StudyMaterial.js'
 import { deleteAudioFile } from '../../shared/storage/audio-storage.js'
@@ -215,6 +217,8 @@ export async function updateNote(publicUserId: string, noteId: string, input: Up
 
 export async function recalculateNoteSchedule(publicUserId: string, noteId: string) {
   const note = await findOwnedNote(publicUserId, noteId)
+  if (note.lastCompletedSessionId) return serializeNote(await rescheduleSubject(note.userId.toString(), note.id))
+  if (await PracticeSession.exists({ userId: note.userId, noteId: note._id, active: true })) return serializeNote(note)
   const user = await User.findById(fromPublicUserId(publicUserId))
 
   if (!user) {
@@ -297,6 +301,7 @@ export async function deleteNote(publicUserId: string, noteId: string) {
     throw new ApiError(404, 'NOTE_NOT_FOUND', `Note with id ${noteId} not found`)
   }
 
+  await PracticeSession.deleteMany({ noteId: filter._id, userId: filter.userId })
   await StudyMaterial.deleteMany({ noteId: filter._id, userId: filter.userId })
   await Promise.all(materials.flatMap((material) => material.storageKey ? [deleteAudioFile(material.storageKey)] : []))
 
@@ -363,6 +368,8 @@ export async function generatePracticeQuestionsForNote(
 
 export async function preparePracticeSession(publicUserId: string, noteId: string, count: number) {
   const note = await findOwnedNote(publicUserId, noteId)
+  const existingSession = await PracticeSession.findOne({ userId: note.userId, noteId: note._id, active: true })
+  if (existingSession) return { sessionId: existingSession.id, questions: existingSession.questions, responses: existingSession.responses }
   const seen = new Set<string>()
   const active: PracticeQuestion[] = (note.practiceQuestions ?? []).filter((item) => {
     const key = item.question.trim().toLowerCase()
@@ -385,7 +392,15 @@ export async function preparePracticeSession(publicUserId: string, noteId: strin
     await Note.updateOne({ _id: note._id, userId: note.userId }, { $push: { practiceQuestions: { $each: additions } } })
     active.push(...additions)
   }
-  return { questions: active.slice(0, count).map((item) => ({ ...toPracticeQuestionRecord(item), lastAnsweredAt: item.lastAnsweredAt?.toISOString() })) }
+  const questions = active.slice(0, count).map((item) => ({ ...toPracticeQuestionRecord(item), lastAnsweredAt: item.lastAnsweredAt?.toISOString() }))
+  const session = await PracticeSession.findOneAndUpdate({ userId: note.userId, noteId: note._id, active: true }, { $setOnInsert: { questions, responses: {} } }, { upsert: true, new: true })
+  return { sessionId: session.id, questions: session.questions, responses: session.responses }
+}
+
+export async function getActivePracticeSession(publicUserId: string, noteId: string) {
+  const note = await findOwnedNote(publicUserId, noteId)
+  const session = await PracticeSession.findOne({ userId: note.userId, noteId: note._id, active: true })
+  return session ? { sessionId: session.id, questions: session.questions, responses: session.responses } : null
 }
 
 export async function addPracticeQuestionToNote(

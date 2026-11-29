@@ -105,7 +105,7 @@ export function StudentCalendar({
   })
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [hoveredDate, setHoveredDate] = useState<string | null>(null)
-  const todayKey = localDateKey(new Date())
+  const todayKey = new Date().toISOString().slice(0, 10)
   const [showAddForm, setShowAddForm] = useState(false)
   const [newTitle, setNewTitle] = useState('')
   const [newDate, setNewDate] = useState(todayKey)

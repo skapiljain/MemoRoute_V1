@@ -1,3 +1,4 @@
+import { rescheduleSubject } from '../../modules/analytics/frequency.service.js'
 import { Note } from '../../models/Note.js'
 
 function startOfTodayUtc(referenceDate = new Date()): Date {
@@ -15,9 +16,12 @@ export async function runRetentionDecayJob(referenceDate = new Date()): Promise<
   const overdueNotes = await Note.find({
     nextReviewDate: { $lt: todayStart },
     retentionHealth: { $gt: 0 },
+    // Completed-test scores are snapshots; only legacy notes use daily decay.
+    lastCompletedSessionId: { $exists: false },
   })
 
   let notesUpdated = 0
+  const changedSubjects = new Map<string, { userId: string; noteId: string }>()
 
   for (const note of overdueNotes) {
     if (!note.nextReviewDate) continue
@@ -30,8 +34,10 @@ export async function runRetentionDecayJob(referenceDate = new Date()): Promise<
       note.retentionHealth = nextHealth
       await note.save()
       notesUpdated += 1
+      changedSubjects.set(`${note.userId}:${note.subject}`, { userId: note.userId.toString(), noteId: note.id })
     }
   }
 
+  for (const item of changedSubjects.values()) await rescheduleSubject(item.userId, item.noteId, referenceDate)
   return { notesUpdated }
 }

@@ -14,6 +14,7 @@ import {
   type SubjectSummary,
 } from '../lib/api/subjects.api'
 
+
 function StudentHeader() {
   const { user, logout } = useAuth()
   return (
@@ -35,6 +36,7 @@ function StudentHeader() {
     </header>
   )
 }
+
 
 function SubjectPageFrame({ eyebrow, title, description, children }: {
   eyebrow: string
@@ -65,7 +67,7 @@ function PageMessage({ children }: { children: ReactNode }) {
 export function SubjectsPage() {
   const { isAuthenticated } = useAuth()
   const [subjects, setSubjects] = useState<SubjectSummary[]>([])
-  const [selected, setSelected] = useState('')
+  const [selected, setSelected] = useState(() => new URLSearchParams(window.location.search).get('subject') ?? '')
   const [topics, setTopics] = useState<NoteItem[]>([])
   const [loading, setLoading] = useState(true)
   const [topicsLoading, setTopicsLoading] = useState(false)

@@ -29,7 +29,8 @@ describe('Multi-question practice', () => {
     expect(new Set(questions.map((q: { question: string }) => q.question.toLowerCase())).size).toBe(8)
     expect(questions[0]).toMatchObject({ id: first.id, score: 7 })
     const again = await app.inject({ method: 'POST', url: `/api/v1/notes/${topic.id}/practice-session`, headers, payload: { count: 3 } })
-    expect(again.json().questions).toHaveLength(3)
+    expect(again.json().questions).toHaveLength(8)
+    expect(again.json().sessionId).toBe(response.json().sessionId)
     expect((await Note.findById(note!._id))!.practiceQuestions).toHaveLength(8)
     for (const count of [1, 2, 9]) {
       const invalid = await app.inject({ method: 'POST', url: `/api/v1/notes/${topic.id}/practice-session`, headers, payload: { count } })

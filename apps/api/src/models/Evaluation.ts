@@ -54,6 +54,7 @@ const evaluationSchema = new Schema(
     misconceptions: { type: [String], default: [] },
     nextPrompt: { type: String },
     questionId: { type: String },
+    sessionId: { type: String },
     retentionImpact: { type: retentionImpactSchema },
     audioUrl: { type: String },
     sourcesUsed: { type: [evaluationSourceSchema], default: [] },
@@ -65,6 +66,7 @@ const evaluationSchema = new Schema(
 )
 
 evaluationSchema.index({ userId: 1, createdAt: -1 })
+evaluationSchema.index({ sessionId: 1, questionId: 1 }, { unique: true, partialFilterExpression: { sessionId: { $type: 'string' } } })
 
 export type EvaluationDocument = InferSchemaType<typeof evaluationSchema> & {
   _id: Types.ObjectId

@@ -10,29 +10,19 @@ import {
   Plus,
   Type,
 } from 'lucide-react'
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useNotes } from '../context/NotesContext'
 import { GlassCard } from '../components/GlassCard'
+import { SubjectRetention } from '../components/dashboard/SubjectRetention'
 import { StudentCalendar } from '../components/dashboard/StudentCalendar'
 import { VoiceExplanationRecorder, type RecordedExplanation } from '../components/explanation/VoiceExplanationRecorder'
 import { ApiError } from '../lib/api/client'
-import { preparePracticeSession, type PracticeQuestion } from '../lib/api/notes.api'
+import { fetchActivePracticeSession, preparePracticeSession, type SavedPracticeSession, type PracticeQuestion } from '../lib/api/notes.api'
 import { submitTextEvaluation, submitVoiceEvaluation, type FeynmanEvaluationResponse } from '../lib/api/evaluations.api'
 
-const today = () => {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear()}-${month}-${day}`
-}
-
-function dateLabel(value: string): string {
-  const date = new Date(`${value}T00:00:00`)
-  if (value === today()) return 'Today'
-  return new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric' }).format(date)
-}
+const today = () => new Date().toISOString().slice(0, 10)
 
 function StudentHeader() {
   const { user, logout } = useAuth()
@@ -56,6 +46,14 @@ function StudentHeader() {
     </header>
   )
 }
+
+
+function dateLabel(value: string): string {
+  const date = new Date(`${value}T00:00:00`)
+  if (value === today()) return 'Today'
+  return new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric' }).format(date)
+}
+
 
 function StudentPage({ children, eyebrow, title, description }: { children: ReactNode; eyebrow: string; title: string; description?: string }) {
   return (
@@ -158,6 +156,7 @@ export function StudentDashboard() {
 
         <p className="mt-5 text-xs text-white/40">{activity.currentStreak} day study streak · {activity.studyDays} total study days</p>
 
+        <SubjectRetention />
         <StudentCalendar
           notes={notes}
           importantDates={importantDates}
@@ -277,6 +276,9 @@ function PracticeSession({ noteId }: { noteId: string }) {
   const { notes, isLoading, applyEvaluationResult } = useNotes()
   const note = notes.find((item) => item.id === noteId)
   const [count, setCount] = useState(3)
+  const [sessionId, setSessionId] = useState('')
+  const [resuming, setResuming] = useState(true)
+  const [completionPending, setCompletionPending] = useState(false)
   const [questions, setQuestions] = useState<PracticeQuestion[]>([])
   const [index, setIndex] = useState(0)
   const [stage, setStage] = useState<'setup' | 'practice' | 'complete'>('setup')
@@ -289,6 +291,24 @@ function PracticeSession({ noteId }: { noteId: string }) {
   const [error, setError] = useState('')
   const question = questions[index]
   const currentResult = results[index]?.result
+  const restore = (session: SavedPracticeSession) => {
+    setSessionId(session.sessionId)
+    setQuestions(session.questions)
+    setCount(session.questions.length)
+    const answered = session.questions.flatMap(q => session.responses[q.id] ? [{ question: q.question, result: session.responses[q.id] }] : [])
+    setResults(answered)
+    setIndex(Math.min(answered.length, session.questions.length - 1))
+    setCompletionPending(answered.length === session.questions.length)
+    setStage('practice')
+  }
+  useEffect(() => {
+    if (!isAuthenticated) return
+    let cancelled = false
+    fetchActivePracticeSession(noteId).then(session => { if (!cancelled && session) restore(session) })
+      .catch(() => { if (!cancelled) setError('Could not restore your test. Starting will try to resume it.') })
+      .finally(() => { if (!cancelled) setResuming(false) })
+    return () => { cancelled = true }
+  }, [noteId, isAuthenticated])
 
   if (authLoading) return <StudentPage eyebrow="Daily recall" title="Loading your session…"><p className="text-white/60">Restoring your account.</p></StudentPage>
   if (!isAuthenticated) return <Navigate to="/login" replace />
@@ -300,10 +320,7 @@ function PracticeSession({ noteId }: { noteId: string }) {
     setError('')
     try {
       const session = await preparePracticeSession(noteId, count)
-      if (session.questions.length !== count) throw new Error('Could not prepare the requested number of questions. Please try again.')
-      setQuestions(session.questions)
-      setResults([])
-      setIndex(0)
+      restore(session)
       setAnswer('')
       setTranscript(null)
       setRecordedAudio(null)
@@ -321,8 +338,8 @@ function PracticeSession({ noteId }: { noteId: string }) {
     setError('')
     try {
       const result = mode === 'text'
-        ? await submitTextEvaluation({ noteId, explanationText: answer.trim(), questionId: question.id })
-        : await submitVoiceEvaluation({ noteId, audioBlob: recordedAudio!.blob, filename: recordedAudio!.filename, questionId: question.id })
+        ? await submitTextEvaluation({ noteId, explanationText: answer.trim(), questionId: question.id, sessionId })
+        : await submitVoiceEvaluation({ noteId, audioBlob: recordedAudio!.blob, filename: recordedAudio!.filename, questionId: question.id, sessionId })
       setResults((previous) => [...previous, { question: question.question, result }])
       await applyEvaluationResult(result, mode)
     } catch (caught) {
@@ -330,9 +347,21 @@ function PracticeSession({ noteId }: { noteId: string }) {
     } finally { setBusy(false) }
   }
 
-  const next = () => {
+  const next = async () => {
     if (!currentResult || busy) return
-    if (index === questions.length - 1) { setStage('complete'); return }
+    if (index === questions.length - 1) {
+      if (completionPending) {
+        setBusy(true)
+        try {
+          const result = await submitTextEvaluation({ noteId, sessionId, questionId: question.id, explanationText: currentResult.transcript || 'Resume saved answer' })
+          setResults(previous => previous.map((item, i) => i === index ? { ...item, result } : item))
+          await applyEvaluationResult(result, mode)
+          setCompletionPending(false)
+        } catch (caught) { setError(caught instanceof Error ? caught.message : 'Could not finish this test. Retry to save the schedule.'); return }
+        finally { setBusy(false) }
+      }
+      setStage('complete'); return
+    }
     setIndex((value) => value + 1)
     setAnswer('')
     setTranscript(null)
@@ -352,7 +381,7 @@ function PracticeSession({ noteId }: { noteId: string }) {
               {[3, 4, 5, 6, 7, 8].map((number) => <option key={number} value={number}>{number} questions</option>)}
             </select>
           </label>
-          <button type="button" onClick={() => void start()} disabled={busy} className={`mt-6 ${buttonClass}`}>{busy ? 'Preparing questions…' : `Start ${count} questions`}</button>
+          <button type="button" onClick={() => void start()} disabled={busy || resuming} className={`mt-6 ${buttonClass}`}>{resuming ? 'Restoring test…' : busy ? 'Preparing questions…' : `Start ${count} questions`}</button>
         </>}
 
         {stage === 'practice' && question && <>
@@ -379,6 +408,7 @@ function PracticeSession({ noteId }: { noteId: string }) {
         {stage === 'complete' && <>
           <h2 className="text-xl font-semibold text-white">You answered all {results.length} questions.</h2>
           <p className="mt-2 text-sm text-white/60">Average score: {(results.reduce((sum, item) => sum + item.result.lectorScore, 0) / Math.max(results.length, 1)).toFixed(1)}/10. Each answer and its feedback has been saved.</p>
+          <p className="mt-3 text-sm text-[#e8c89b]">Next revision: {results.at(-1)?.result.updatedNoteState.nextReviewDate || 'Scheduled'}</p>
           <ol className="mt-6 space-y-4">{results.map((item, i) => <li key={item.result.evaluationId} className="rounded-lg border border-white/10 p-4"><p className="text-sm font-semibold text-white">{i + 1}. {item.question}</p><p className="mt-2 text-sm text-[#e8c89b]">{item.result.lectorScore.toFixed(1)}/10</p><p className="mt-2 text-sm leading-6 text-white/60">{item.result.feedback.improvementTip}</p></li>)}</ol>
           <div className="mt-6 flex flex-wrap gap-3"><Link to="/revisions" className={buttonClass}>Back to revisions</Link><button type="button" onClick={() => setStage('setup')} className="rounded-lg border border-white/15 px-5 py-3 text-sm text-white/75">Practice again</button></div>
         </>}

@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { SubjectRetention } from '../components/dashboard/SubjectRetention'
 import { LearningDashboardGrid } from '../components/dashboard/LearningDashboardGrid'
 import { EvaluationHistoryPanel } from '../components/dashboard/EvaluationHistoryPanel'
 import { Navbar } from '../components/Navbar'
@@ -67,6 +68,7 @@ export function Dashboard() {
           </div>
         </motion.div>
 
+        <SubjectRetention />
         <LearningDashboardGrid />
         <EvaluationHistoryPanel />
       </main>

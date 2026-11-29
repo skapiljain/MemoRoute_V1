@@ -1,3 +1,5 @@
+import { PracticeSession } from '../../models/PracticeSession.js'
+import { completeRevision, rescheduleSubject } from '../analytics/frequency.service.js'
 import { Types } from 'mongoose'
 import { Evaluation, type EvaluationDocument } from '../../models/Evaluation.js'
 import { ImportantDate } from '../../models/ImportantDate.js'
@@ -30,6 +32,7 @@ import { buildEvaluationEvidence } from './evaluation-evidence.service.js'
 export interface SubmitFeynmanInput {
   noteId: string
   questionId?: string
+  sessionId?: string
   explanationText?: string
   audioBuffer?: Buffer
   audioMimeType?: string
@@ -132,7 +135,49 @@ function convertGroqSttError(error: SttProviderError): ApiError {
   }
 }
 
-export async function submitFeynmanEvaluation(
+export async function submitFeynmanEvaluation(publicUserId: string, input: SubmitFeynmanInput): Promise<FeynmanEvaluationResponse> {
+  if (!input.sessionId) return evaluateAnswer(publicUserId, input)
+  if (!Types.ObjectId.isValid(input.sessionId)) throw new ApiError(400, 'INVALID_SESSION', 'Invalid practice session.')
+  const filter = { _id: input.sessionId, userId: fromPublicUserId(publicUserId), noteId: fromPublicNoteId(input.noteId) }
+  const session = await PracticeSession.findOne(filter)
+  if (!session || !input.questionId || !session.questions.some(q => q.id === input.questionId)) throw new ApiError(404, 'SESSION_NOT_FOUND', 'Question does not belong to this practice session.')
+  const acquired = await PracticeSession.findOneAndUpdate({ ...filter, $or: [{ lockedUntil: null }, { lockedUntil: { $lt: new Date() } }] }, { $set: { lockedUntil: new Date(Date.now() + 180_000) } }, { new: true })
+  if (!acquired) throw new ApiError(409, 'SESSION_BUSY', 'An answer is being processed. Please retry shortly.')
+  try {
+    const responses = acquired.responses as Record<string, FeynmanEvaluationResponse>
+    let result = responses[input.questionId]
+    if (!result) {
+      if (acquired.questions.find(q => !responses[q.id])?.id !== input.questionId) throw new ApiError(409, 'QUESTION_ORDER', 'Answer the current question first.')
+      if (!acquired.active) throw new ApiError(409, 'SESSION_COMPLETE', 'This test has already finished.')
+      const saved = await Evaluation.findOne({ sessionId: acquired.id, questionId: input.questionId, userId: acquired.userId })
+      if (saved) {
+        const note = await findOwnedNote(publicUserId, input.noteId)
+        result = {
+          evaluationId: toPublicEvalId(saved._id), noteId: input.noteId,
+          lectorScore: saved.lectorScore, correctness: saved.correctness, clarity: saved.clarity, completeness: saved.completeness,
+          transcript: saved.transcript ?? undefined, feedback: saved.feedback!, subConcepts: saved.subConcepts, misconceptions: saved.misconceptions,
+          nextPrompt: saved.nextPrompt ?? '', sourcesUsed: saved.sourcesUsed as FeynmanEvaluationResponse['sourcesUsed'],
+          retentionImpact: saved.retentionImpact!, answeredQuestionId: input.questionId, practiceQuestions: serializeNote(note).practiceQuestions,
+          updatedNoteState: { practiceCount: note.practiceCount, retentionHealth: note.retentionHealth, lastPracticed: note.lastPracticed ? formatDateOnly(note.lastPracticed) : '', nextReviewDate: note.nextReviewDate ? formatDateOnly(note.nextReviewDate) : '' },
+        }
+      } else result = await evaluateAnswer(publicUserId, input)
+      responses[input.questionId] = result
+      await PracticeSession.updateOne(filter, { $set: { responses } })
+    }
+    if (!acquired.active) return result
+    if (acquired.questions.every(q => responses[q.id])) {
+      const note = await completeRevision(acquired.userId.toString(), acquired.noteId.toString(), acquired.id, acquired.questions.map(q => responses[q.id]!))
+      result.updatedNoteState = { practiceCount: note.practiceCount, retentionHealth: note.retentionHealth, lastPracticed: formatDateOnly(note.lastPracticed!), nextReviewDate: formatDateOnly(note.nextReviewDate!) }
+      result.retentionImpact = { intervalDays: note.interval, reason: 'Scheduled from your completed test and subject retention.' }
+      responses[input.questionId] = result
+      await Evaluation.updateMany({ sessionId: acquired.id }, { $set: { retentionImpact: result.retentionImpact } })
+      await PracticeSession.updateOne(filter, { $set: { active: false, completedAt: new Date(), responses } })
+    }
+    return result
+  } finally { await PracticeSession.updateOne(filter, { $unset: { lockedUntil: 1 } }) }
+}
+
+async function evaluateAnswer(
   publicUserId: string,
   input: SubmitFeynmanInput,
 ): Promise<FeynmanEvaluationResponse> {
@@ -273,12 +318,14 @@ export async function submitFeynmanEvaluation(
         llmProvider: getLLMSettings().provider,
         llmModel: configuredLlmModel(),
         promptVersion: 'grounded-evaluation-v1',
-        retentionImpact,
+        ...(input.sessionId ? { sessionId: input.sessionId } : {}),
+        retentionImpact: input.sessionId ? { intervalDays: note.interval, reason: 'Complete all questions to update your revision schedule.' } : retentionImpact,
         ...(audioUrl ? { audioUrl } : {}),
         ...(input.questionId ? { questionId: input.questionId } : {}),
       })
 
-      await Note.findByIdAndUpdate(note._id, {
+      if (!input.sessionId) await Note.findByIdAndUpdate(note._id, {
+        $unset: { baseIntervalDays: 1, reviewCompletedAt: 1, lastCompletedSessionId: 1 },
         $set: {
           lectorScore: result.lectorScore,
           practiceCount: note.practiceCount + 1,
@@ -305,6 +352,7 @@ export async function submitFeynmanEvaluation(
 
     await PipelineRun.findByIdAndUpdate(pipelineRun._id, { status: 'succeeded' })
 
+    if (!input.sessionId) await rescheduleSubject(note.userId.toString(), note.id)
     const updatedNote = await Note.findById(note._id)
 
     domainEvents.emit('EvaluationCompleted', {
@@ -326,13 +374,13 @@ export async function submitFeynmanEvaluation(
       subConcepts: result.subConcepts,
       misconceptions: result.misconceptions,
       nextPrompt: result.nextPrompt,
-      retentionImpact,
+      retentionImpact: input.sessionId ? { intervalDays: note.interval, reason: 'Complete all questions to update your revision schedule.' } : retentionImpact,
       sourcesUsed: evidence.sourcesUsed,
       updatedNoteState: {
-        practiceCount: note.practiceCount + 1,
-        lastPracticed: todayStr,
-        retentionHealth: reviewUpdate.retentionHealth,
-        nextReviewDate: formatDateOnly(reviewUpdate.nextReviewDate),
+        practiceCount: note.practiceCount + (input.sessionId ? 0 : 1),
+        lastPracticed: input.sessionId ? (note.lastPracticed ? formatDateOnly(note.lastPracticed) : '') : todayStr,
+        retentionHealth: input.sessionId ? note.retentionHealth : reviewUpdate.retentionHealth,
+        nextReviewDate: formatDateOnly(input.sessionId ? (note.nextReviewDate ?? new Date()) : reviewUpdate.nextReviewDate),
       },
       ...(input.questionId ? { answeredQuestionId: input.questionId } : {}),
       practiceQuestions: updatedNote ? serializeNote(updatedNote).practiceQuestions : [],

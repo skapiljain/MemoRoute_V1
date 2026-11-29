@@ -5,6 +5,7 @@ export const feynmanJsonBodySchema = z.object({
   explanationText: z.string().min(1, 'Explanation text is required for text mode'),
   selfRating: z.number().min(1).max(10).optional(),
   questionId: z.string().min(1).optional(),
+  sessionId: z.string().regex(/^[a-f0-9]{24}$/).optional(),
 })
 
 export type FeynmanJsonBody = z.infer<typeof feynmanJsonBodySchema>

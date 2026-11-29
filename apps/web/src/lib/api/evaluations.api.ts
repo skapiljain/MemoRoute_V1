@@ -86,6 +86,7 @@ export async function submitTextEvaluation(input: {
   explanationText: string
   selfRating?: number
   questionId?: string
+  sessionId?: string
 }): Promise<FeynmanEvaluationResponse> {
   return api<FeynmanEvaluationResponse>('/evaluations/feynman', {
     method: 'POST',
@@ -99,10 +100,12 @@ export async function submitVoiceEvaluation(input: {
   filename?: string
   selfRating?: number
   questionId?: string
+  sessionId?: string
 }): Promise<FeynmanEvaluationResponse> {
   const formData = new FormData()
   formData.append('noteId', input.noteId)
   if (input.questionId) formData.append('questionId', input.questionId)
+  if (input.sessionId) formData.append('sessionId', input.sessionId)
   const ext = extensionForBlob(input.audioBlob)
   const baseName = input.filename ? input.filename.replace(/\.[^/.]+$/, '') : 'explanation'
   const uploadFilename = `${baseName}.${ext}`

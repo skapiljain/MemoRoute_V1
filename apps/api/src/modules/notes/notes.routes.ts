@@ -18,6 +18,7 @@ import {
 import {
   addPracticeQuestionToNote,
   preparePracticeSession,
+  getActivePracticeSession,
   createNote,
   deleteNote,
   generatePracticeQuestionsForNote,
@@ -91,6 +92,11 @@ export async function notesRoutes(app: FastifyInstance): Promise<void> {
   app.post('/reindex-embeddings', guard, async (request, reply) => {
     const result = await reindexNoteEmbeddings(request.user!.id)
     return reply.send(result)
+  })
+
+  app.get('/:id/practice-session/active', guard, async (request) => {
+    const { id } = request.params as { id: string }
+    return getActivePracticeSession(request.user!.id, id)
   })
 
   app.post('/:id/practice-session', {
