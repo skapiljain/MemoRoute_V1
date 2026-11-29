@@ -14,6 +14,7 @@ import { evaluationsModule } from './modules/evaluations/index.js'
 import { healthRoutes } from './modules/health/health.routes.js'
 import { notesModule } from './modules/notes/index.js'
 import { notificationsModule } from './modules/notifications/index.js'
+import { studyModule } from './modules/study/index.js'
 import { transcriptionModule } from './modules/transcription/index.js'
 import { usersModule } from './modules/users/index.js'
 import { webhooksModule } from './modules/webhooks/index.js'
@@ -62,6 +63,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(healthRoutes)
   await app.register(authModule)
   await app.register(notesModule)
+  await app.register(studyModule)
   await app.register(calendarModule)
   await app.register(evaluationsModule)
   await app.register(transcriptionModule)

@@ -11,6 +11,10 @@ function serializePracticeQuestions(note: NoteDocument): PracticeQuestionRespons
   return (note.practiceQuestions ?? []).map((item) => ({
     id: item.id,
     question: item.question,
+    ...(item.type ? { type: item.type as PracticeQuestionResponse['type'] } : {}),
+    ...(item.difficulty ? { difficulty: item.difficulty as PracticeQuestionResponse['difficulty'] } : {}),
+    ...(item.options?.length ? { options: item.options } : {}),
+    ...(item.sourceChunk != null ? { sourceChunk: item.sourceChunk } : {}),
     adopted: item.adopted ?? true,
     source: item.source === 'user' ? 'user' : 'ai',
     ...(item.score != null ? { score: item.score } : {}),

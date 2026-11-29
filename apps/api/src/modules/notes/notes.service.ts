@@ -40,6 +40,12 @@ function toPracticeQuestionRecord(item: PracticeQuestion): PracticeQuestion {
   return {
     id: item.id,
     question: item.question,
+    type: item.type ?? 'short_answer',
+    difficulty: item.difficulty ?? 'medium',
+    options: item.options ?? [],
+    ...(item.answer ? { answer: item.answer } : {}),
+    ...(item.explanation ? { explanation: item.explanation } : {}),
+    ...(item.sourceChunk != null ? { sourceChunk: item.sourceChunk } : {}),
     adopted: item.adopted ?? true,
     source: item.source === 'user' ? 'user' : 'ai',
     ...(item.score != null ? { score: item.score } : {}),
@@ -54,6 +60,9 @@ function buildPracticeQuestion(
   return {
     id: createPracticeQuestionId(),
     question,
+    type: 'short_answer',
+    difficulty: 'medium',
+    options: [],
     adopted: true,
     source,
   }

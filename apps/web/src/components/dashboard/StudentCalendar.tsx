@@ -1,5 +1,6 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import type { ImportantDateItem, NoteItem, StudyModeType } from '../../context/NotesContext'
 import { getCalendarNoteLabel } from '../../lib/note-title'
 
@@ -81,6 +82,7 @@ function DateItemsList({ items, compact = false }: { items: DateItems; compact?:
           <p className="text-[10px] font-semibold uppercase tracking-wide text-[#e8c89b]">Revision</p>
           <p className="mt-0.5 truncate text-xs font-medium text-white">{getCalendarNoteLabel(note)}</p>
           <p className="mt-0.5 truncate text-[11px] text-white/50">{note.subject}</p>
+          <Link to={`/practice/${note.id}`} className="mt-1 inline-flex text-[11px] font-semibold text-[#e8c89b] hover:text-white">Start revision</Link>
         </div>
       ))}
       {hiddenCount > 0 && <p className="text-[11px] text-white/45">And {hiddenCount} more</p>}

@@ -16,6 +16,7 @@
     "build:api": "npm run build --workspace=@lector/api",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspace=@lector/api",
+    "test:unit": "npm run test:unit --workspace=@lector/api",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
     "migrate:up": "npm run migrate:up --workspace=@lector/api"

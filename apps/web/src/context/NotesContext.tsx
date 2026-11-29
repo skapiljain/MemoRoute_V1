@@ -78,6 +78,12 @@ export interface NoteItem {
 export interface PracticeQuestion {
   id: string
   question: string
+  type?: 'mcq' | 'true_false' | 'fill_blank' | 'short_answer' | 'long_answer' | 'flashcard'
+  difficulty?: 'easy' | 'medium' | 'hard'
+  options?: string[]
+  answer?: string
+  explanation?: string
+  sourceChunk?: number
   score?: number
   adopted: boolean
   source: 'ai' | 'user'

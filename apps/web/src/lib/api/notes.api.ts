@@ -1,5 +1,5 @@
 import type { NoteItem } from '../../context/NotesContext'
-import { api } from './client'
+import { api, uploadWithProgress } from './client'
 
 export type CreateNoteInput = Omit<
   NoteItem,
@@ -43,10 +43,68 @@ export async function reindexNoteEmbeddings(): Promise<{ success: boolean; updat
 export type PracticeQuestion = {
   id: string
   question: string
+  type?: 'mcq' | 'true_false' | 'fill_blank' | 'short_answer' | 'long_answer' | 'flashcard'
+  difficulty?: 'easy' | 'medium' | 'hard'
+  options?: string[]
+  answer?: string
+  explanation?: string
+  sourceChunk?: number
   score?: number
   adopted: boolean
   source: 'ai' | 'user'
   lastAnsweredAt?: string
+}
+
+export async function uploadStudyMaterial(input: { title: string; subject: string; text?: string; file?: File }, onProgress: (percent: number) => void = () => {}): Promise<NoteItem> {
+  const form = new FormData()
+  form.append('title', input.title)
+  form.append('subject', input.subject)
+  if (input.text) form.append('text', input.text)
+  if (input.file) form.append('file', input.file)
+  return uploadWithProgress<NoteItem>('/study/materials', form, onProgress)
+}
+
+export type GeneratedQuizQuestion = Omit<PracticeQuestion, 'answer' | 'explanation'> & { type: NonNullable<PracticeQuestion['type']>; difficulty: NonNullable<PracticeQuestion['difficulty']>; options: string[] }
+
+export async function generateQuiz(noteId: string, input: { count: number; type: NonNullable<PracticeQuestion['type']>; difficulty: NonNullable<PracticeQuestion['difficulty']> }): Promise<GeneratedQuizQuestion[]> {
+  return api<GeneratedQuizQuestion[]>(`/study/${noteId}/questions`, { method: 'POST', body: JSON.stringify(input) })
+}
+
+export interface QuizAnswerResult {
+  attemptId: string
+  retentionScore: number
+  correctness: number
+  completeness: number
+  clarity: number
+  feedback: string
+  missingPoints: string[]
+  wrongPoints: string[]
+  suggestedImprovement: string
+  modelAnswer: string
+  explanation: string
+  nextReviewDate: string
+}
+
+export async function submitQuizAnswer(noteId: string, input: { questionId: string; answer: string; mode: 'text' | 'speech'; responseTimeMs?: number }): Promise<QuizAnswerResult> {
+  return api<QuizAnswerResult>(`/study/${noteId}/answer`, { method: 'POST', body: JSON.stringify(input) })
+}
+
+export interface TopicAttempt {
+  id: string
+  question: string
+  answer: string
+  questionType: string
+  difficulty: string
+  correctness: number
+  completeness: number
+  clarity: number
+  retentionScore: number
+  feedback: string
+  createdAt: string
+}
+
+export async function fetchTopicAttempts(noteId: string): Promise<TopicAttempt[]> {
+  return api<TopicAttempt[]>(`/study/${noteId}/attempts`)
 }
 
 export async function generatePracticeQuestions(

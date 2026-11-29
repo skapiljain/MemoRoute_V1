@@ -197,4 +197,32 @@ export async function authenticatedFetch(
   return response
 }
 
+export async function uploadWithProgress<T>(path: string, body: FormData, onProgress: (percent: number) => void): Promise<T> {
+  const send = (token: string | null) => new Promise<Response>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', `${API_BASE}${path}`)
+    const headers = buildAuthHeaders(token, { body })
+    for (const [name, value] of Object.entries(headers)) xhr.setRequestHeader(name, value)
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100))
+    }
+    xhr.onerror = () => reject(new ApiError(0, 'NETWORK_ERROR', 'Upload interrupted. Check your connection and try again.'))
+    xhr.onabort = () => reject(new ApiError(0, 'UPLOAD_ABORTED', 'Upload was cancelled.'))
+    xhr.onload = () => resolve(new Response(xhr.responseText, { status: xhr.status, statusText: xhr.statusText }))
+    xhr.send(body)
+  })
+
+  let response = await send(localStorage.getItem(TOKEN_KEY))
+  if (response.status === 401) {
+    const bodyData = await response.clone().json().catch(() => ({}))
+    const code = typeof bodyData?.error?.code === 'string' ? bodyData.error.code : 'UNAUTHORIZED'
+    if (code === 'INVALID_TOKEN' || code === 'UNAUTHORIZED') {
+      const newToken = await refreshAccessToken()
+      if (newToken) response = await send(newToken)
+      else throw new ApiError(401, 'SESSION_EXPIRED', 'Your session has expired. Please sign in again.')
+    }
+  }
+  return parseApiResponse<T>(response)
+}
+
 export const useApi = import.meta.env.VITE_USE_API === 'true'

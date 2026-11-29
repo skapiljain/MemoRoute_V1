@@ -102,43 +102,46 @@ ${input.userExplanation}
 Evaluate the student's explanation against the source notes.
 ${LEVEL2_PROMPT_SUFFIX}`
 
-    const response = await fetch(`${this.baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: this.model,
-        messages: [
-          {
-            role: 'system',
-            content:
-              'You are LECTOR AI, an expert cognitive evaluator using the Feynman Technique. Always return strict valid JSON without markdown wrapping.',
+    let lastError: unknown
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const response = await fetch(`${this.baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${this.apiKey}`,
           },
-          { role: 'user', content: prompt },
-        ],
-        temperature: 0.3,
-        response_format: { type: 'json_object' },
-      }),
-    })
+          body: JSON.stringify({
+            model: this.model,
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'You are LECTOR AI, an expert cognitive evaluator using the Feynman Technique. Always return strict valid JSON without markdown wrapping.',
+              },
+              { role: 'user', content: prompt },
+            ],
+            temperature: 0.2,
+            response_format: { type: 'json_object' },
+          }),
+        })
 
-    if (!response.ok) {
-      const errText = await response.text()
-      throw new Error(`OpenAI API error (${response.status}): ${errText}`)
-    }
+        if (!response.ok) {
+          const errText = await response.text()
+          throw new Error(`OpenAI API error (${response.status}): ${errText}`)
+        }
 
-    const data = (await response.json()) as {
-      choices?: Array<{ message?: { content?: string } }>
-    }
-
-    const rawContent = data.choices?.[0]?.message?.content ?? ''
-
-    try {
+        const data = (await response.json()) as {
+          choices?: Array<{ message?: { content?: string } }>
+        }
+        const rawContent = data.choices?.[0]?.message?.content ?? ''
       const parsed = parseLevel2Result(rawContent, input.topic)
       return applyLectorCalibration(parsed, input.userExplanation)
-    } catch {
-      throw new Error(`Failed to parse LLM evaluation JSON response: ${rawContent}`)
+      } catch (error) {
+        lastError = error
+      }
     }
+
+    throw new Error(`LLM evaluation failed after one retry: ${lastError instanceof Error ? lastError.message : 'Unknown provider error'}`)
   }
 }

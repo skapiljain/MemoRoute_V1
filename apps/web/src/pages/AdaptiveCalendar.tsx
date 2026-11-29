@@ -25,7 +25,6 @@ import { useNotes } from '../context/NotesContext'
 import { formatReviewIntervalLabel } from '../lib/dashboard-stats'
 import {
   getCalendarNoteLabel,
-  getNoteDisplayTitle,
   normalizeReviewDate,
   noteMatchesReviewDate,
 } from '../lib/note-title'
@@ -602,7 +601,7 @@ export function AdaptiveCalendar() {
                         label="Start Feynman Practice Test"
                         onClick={() =>
                           navigate(
-                            `/concept/new?noteId=${note.id}&topic=${encodeURIComponent(getNoteDisplayTitle(note))}`,
+                            `/practice/${note.id}`,
                           )
                         }
                         accentColor="#e8c89b"
