@@ -5,8 +5,8 @@ pipeline {
         NODE_ENV = 'test'
         CI = 'true'
         DOCKER_REGISTRY = 'docker.io'
-        DOCKER_IMAGE_API = 'your-dockerhub-user/mindecho-api'
-        DOCKER_IMAGE_WEB = 'your-dockerhub-user/mindecho-web'
+        DOCKER_IMAGE_API = 'captainkj12/mindecho-api'
+        DOCKER_IMAGE_WEB = 'captainkj12/mindecho-web'
         IMAGE_TAG = "${BUILD_NUMBER}"
     }
 
@@ -25,6 +25,7 @@ pipeline {
             steps {
                 echo 'Installing monorepo dependencies...'
                 sh 'npm ci'
+                sh 'npm install --os=linux --cpu=x64 @rolldown/binding-linux-x64-gnu --no-save'
             }
         }
 
@@ -38,8 +39,13 @@ pipeline {
 
         stage('Unit & Integration Tests') {
             steps {
-                echo 'Executing Vitest test suite...'
-                sh 'npm test'
+                echo 'Executing Vitest test suite (in-memory MongoDB)...'
+                sh 'npm test -- --reporter=default --reporter=junit --outputFile=test-results/junit.xml'
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: '**/test-results/*.xml'
+                }
             }
         }
 
@@ -52,6 +58,12 @@ pipeline {
         }
 
         stage('Build Docker Images') {
+            when {
+                anyOf {
+                    branch 'develop'
+                    branch 'main'
+                }
+            }
             steps {
                 script {
                     echo "Building Docker images with tag ${IMAGE_TAG}..."
@@ -63,10 +75,10 @@ pipeline {
 
         stage('Push Docker Images') {
             when {
-                branch 'main'
+                branch 'develop'
             }
             steps {
-                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub_creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                     sh 'echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin'
                     sh "docker push ${DOCKER_IMAGE_API}:${IMAGE_TAG}"
                     sh "docker push ${DOCKER_IMAGE_API}:latest"
@@ -84,7 +96,6 @@ pipeline {
                 echo 'Applying Kubernetes manifests...'
                 sh 'kubectl apply -f k8s/namespace.yaml'
                 sh 'kubectl apply -f k8s/configmap.yaml'
-                sh 'kubectl apply -f k8s/secrets.yaml'
                 sh "kubectl set image deployment/mindecho-api api=${DOCKER_IMAGE_API}:${IMAGE_TAG} -n mindecho"
                 sh "kubectl set image deployment/mindecho-web web=${DOCKER_IMAGE_WEB}:${IMAGE_TAG} -n mindecho"
                 sh 'kubectl apply -f k8s/ingress.yaml'

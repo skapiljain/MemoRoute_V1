@@ -16,6 +16,15 @@ export interface RetentionImpact {
   reason: string
 }
 
+export interface EvaluationSource {
+  id: string
+  title: string
+  kind: 'note' | 'resource'
+  excerpt: string
+  chunk: number
+  version: string
+}
+
 export interface PracticeQuestion {
   id: string
   question: string
@@ -50,6 +59,7 @@ export interface FeynmanEvaluationResponse {
     retentionHealth: number
     nextReviewDate: string
   }
+  sourcesUsed: EvaluationSource[]
 }
 
 export interface EvaluationDetail {
@@ -67,6 +77,7 @@ export interface EvaluationDetail {
   nextPrompt?: string
   retentionImpact?: RetentionImpact
   audioUrl?: string
+  sourcesUsed: EvaluationSource[]
   createdAt: string
 }
 
@@ -75,6 +86,7 @@ export async function submitTextEvaluation(input: {
   explanationText: string
   selfRating?: number
   questionId?: string
+  sessionId?: string
 }): Promise<FeynmanEvaluationResponse> {
   return api<FeynmanEvaluationResponse>('/evaluations/feynman', {
     method: 'POST',
@@ -88,10 +100,12 @@ export async function submitVoiceEvaluation(input: {
   filename?: string
   selfRating?: number
   questionId?: string
+  sessionId?: string
 }): Promise<FeynmanEvaluationResponse> {
   const formData = new FormData()
   formData.append('noteId', input.noteId)
   if (input.questionId) formData.append('questionId', input.questionId)
+  if (input.sessionId) formData.append('sessionId', input.sessionId)
   const ext = extensionForBlob(input.audioBlob)
   const baseName = input.filename ? input.filename.replace(/\.[^/.]+$/, '') : 'explanation'
   const uploadFilename = `${baseName}.${ext}`

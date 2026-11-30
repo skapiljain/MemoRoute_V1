@@ -1,9 +1,11 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { authGuard } from '../../shared/middleware/auth-guard.js'
 import { validateBody } from '../../shared/middleware/validate-body.js'
 import { validateQuery } from '../../shared/middleware/validate-query.js'
+import { ApiError } from '../../shared/utils/api-error.js'
 import {
   createNoteBodySchema,
+  practiceSessionBodySchema,
   generatePracticeQuestionsBodySchema,
   addPracticeQuestionBodySchema,
   updatePracticeQuestionBodySchema,
@@ -15,6 +17,8 @@ import {
 } from './notes.schemas.js'
 import {
   addPracticeQuestionToNote,
+  preparePracticeSession,
+  getActivePracticeSession,
   createNote,
   deleteNote,
   generatePracticeQuestionsForNote,
@@ -25,6 +29,50 @@ import {
   updateNote,
   updatePracticeQuestionOnNote,
 } from './notes.service.js'
+import {
+  createTextMaterialSchema,
+  updateMaterialSchema,
+  type CreateTextMaterialBody,
+  type UpdateMaterialBody,
+} from './study-materials.schemas.js'
+import {
+  createTextStudyMaterial,
+  deleteStudyMaterial,
+  getStudyMaterial,
+  listStudyMaterials,
+  updateStudyMaterial,
+  uploadStudyMaterial,
+} from './study-materials.service.js'
+
+async function readStudyMaterialUpload(request: FastifyRequest) {
+  if (!request.isMultipart()) {
+    throw new ApiError(400, 'RESOURCE_FILE_REQUIRED', 'Upload a study material as multipart form data.')
+  }
+
+  try {
+    for await (const part of request.parts()) {
+      if (part.type !== 'file') continue
+      if (part.fieldname !== 'file') {
+        await part.toBuffer()
+        continue
+      }
+      const buffer = await part.toBuffer()
+      if (part.file.truncated) {
+        throw new ApiError(413, 'RESOURCE_TOO_LARGE', 'Study materials must be 10 MB or smaller.')
+      }
+      return { originalName: part.filename, mimeType: part.mimetype, buffer }
+    }
+  } catch (error) {
+    if (error instanceof ApiError) throw error
+    const multipartError = error as { code?: string; statusCode?: number }
+    if (multipartError.code === 'FST_REQ_FILE_TOO_LARGE' || multipartError.statusCode === 413) {
+      throw new ApiError(413, 'RESOURCE_TOO_LARGE', 'Study materials must be 10 MB or smaller.')
+    }
+    throw error
+  }
+
+  throw new ApiError(400, 'RESOURCE_FILE_REQUIRED', 'Choose a study material file to upload.')
+}
 
 export async function notesRoutes(app: FastifyInstance): Promise<void> {
   const guard = { preHandler: authGuard }
@@ -44,6 +92,19 @@ export async function notesRoutes(app: FastifyInstance): Promise<void> {
   app.post('/reindex-embeddings', guard, async (request, reply) => {
     const result = await reindexNoteEmbeddings(request.user!.id)
     return reply.send(result)
+  })
+
+  app.get('/:id/practice-session/active', guard, async (request) => {
+    const { id } = request.params as { id: string }
+    return getActivePracticeSession(request.user!.id, id)
+  })
+
+  app.post('/:id/practice-session', {
+    preHandler: [authGuard, validateBody(practiceSessionBodySchema)],
+  }, async (request, reply) => {
+    const { id } = request.params as { id: string }
+    const { count } = request.body as { count: number }
+    return reply.send(await preparePracticeSession(request.user!.id, id, count))
   })
 
   app.post(
@@ -78,6 +139,54 @@ export async function notesRoutes(app: FastifyInstance): Promise<void> {
       return reply.send(note)
     },
   )
+
+  app.get('/:id/materials', guard, async (request, reply) => {
+    const { id } = request.params as { id: string }
+    return reply.send(await listStudyMaterials(request.user!.id, id))
+  })
+
+  app.post('/:id/materials', guard, async (request, reply) => {
+    const { id } = request.params as { id: string }
+    const file = await readStudyMaterialUpload(request)
+    const material = await uploadStudyMaterial(
+      request.user!.id,
+      id,
+      file.originalName,
+      file.mimeType,
+      file.buffer,
+    )
+    return reply.status(201).send(material)
+  })
+
+  app.post(
+    '/:id/materials/text',
+    { preHandler: [authGuard, validateBody(createTextMaterialSchema)] },
+    async (request, reply) => {
+      const { id } = request.params as { id: string }
+      const body = request.body as CreateTextMaterialBody
+      return reply.status(201).send(await createTextStudyMaterial(request.user!.id, id, body))
+    },
+  )
+
+  app.get('/:id/materials/:resourceId', guard, async (request, reply) => {
+    const { id, resourceId } = request.params as { id: string; resourceId: string }
+    return reply.send(await getStudyMaterial(request.user!.id, id, resourceId))
+  })
+
+  app.patch(
+    '/:id/materials/:resourceId',
+    { preHandler: [authGuard, validateBody(updateMaterialSchema)] },
+    async (request, reply) => {
+      const { id, resourceId } = request.params as { id: string; resourceId: string }
+      const body = request.body as UpdateMaterialBody
+      return reply.send(await updateStudyMaterial(request.user!.id, id, resourceId, body))
+    },
+  )
+
+  app.delete('/:id/materials/:resourceId', guard, async (request, reply) => {
+    const { id, resourceId } = request.params as { id: string; resourceId: string }
+    return reply.send(await deleteStudyMaterial(request.user!.id, id, resourceId))
+  })
 
   app.get('/:id', guard, async (request, reply) => {
     const { id } = request.params as { id: string }

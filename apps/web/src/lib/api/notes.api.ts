@@ -1,5 +1,6 @@
+import type { FeynmanEvaluationResponse } from './evaluations.api'
 import type { NoteItem } from '../../context/NotesContext'
-import { api } from './client'
+import { api, authenticatedFetch, ApiError } from './client'
 
 export type CreateNoteInput = Omit<
   NoteItem,
@@ -47,6 +48,18 @@ export type PracticeQuestion = {
   adopted: boolean
   source: 'ai' | 'user'
   lastAnsweredAt?: string
+}
+
+export interface SavedPracticeSession {
+  sessionId: string
+  questions: PracticeQuestion[]
+  responses: Record<string, FeynmanEvaluationResponse>
+}
+export function fetchActivePracticeSession(noteId: string): Promise<SavedPracticeSession | null> {
+  return api(`/notes/${noteId}/practice-session/active`)
+}
+export function preparePracticeSession(noteId: string, count: number): Promise<SavedPracticeSession> {
+  return api(`/notes/${noteId}/practice-session`, { method: 'POST', body: JSON.stringify({ count }) })
 }
 
 export async function generatePracticeQuestions(
@@ -99,6 +112,61 @@ export async function updateNote(id: string, input: UpdateNoteInput): Promise<No
 
 export async function deleteNote(id: string): Promise<{ success: boolean; deletedId: string }> {
   return api<{ success: boolean; deletedId: string }>(`/notes/${id}`, {
+    method: 'DELETE',
+  })
+}
+
+export interface StudyMaterial {
+  id: string
+  title: string
+  originalName: string
+  mimeType: string
+  fileSizeBytes: number
+  hasOriginalFile: boolean
+  contentLength: number
+  isTruncated: boolean
+  preview: string
+  included: boolean
+  extractionMethod: 'text' | 'docx' | 'pdf-text' | 'vision'
+  createdAt: string
+}
+
+export async function listStudyMaterials(noteId: string): Promise<StudyMaterial[]> {
+  return api<StudyMaterial[]>(`/notes/${noteId}/materials`)
+}
+
+export async function uploadStudyMaterial(noteId: string, file: File): Promise<StudyMaterial> {
+  const formData = new FormData()
+  formData.append('file', file, file.name)
+  const response = await authenticatedFetch(`/notes/${noteId}/materials`, {
+    method: 'POST',
+    body: formData,
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    const message = typeof data?.error?.message === 'string' ? data.error.message : 'Study material upload failed'
+    const code = typeof data?.error?.code === 'string' ? data.error.code : 'API_ERROR'
+    throw new ApiError(response.status, code, message)
+  }
+  return data as StudyMaterial
+}
+
+export async function updateStudyMaterial(
+  noteId: string,
+  resourceId: string,
+  included: boolean,
+): Promise<StudyMaterial> {
+  return api<StudyMaterial>(`/notes/${noteId}/materials/${resourceId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ included }),
+  })
+}
+
+export async function deleteStudyMaterial(
+  noteId: string,
+  resourceId: string,
+): Promise<{ success: boolean; deletedId: string }> {
+  return api<{ success: boolean; deletedId: string }>(`/notes/${noteId}/materials/${resourceId}`, {
     method: 'DELETE',
   })
 }

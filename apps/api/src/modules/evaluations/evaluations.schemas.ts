@@ -5,6 +5,7 @@ export const feynmanJsonBodySchema = z.object({
   explanationText: z.string().min(1, 'Explanation text is required for text mode'),
   selfRating: z.number().min(1).max(10).optional(),
   questionId: z.string().min(1).optional(),
+  sessionId: z.string().regex(/^[a-f0-9]{24}$/).optional(),
 })
 
 export type FeynmanJsonBody = z.infer<typeof feynmanJsonBodySchema>
@@ -18,6 +19,15 @@ export interface SubConceptResponse {
 export interface RetentionImpactResponse {
   intervalDays: number
   reason: string
+}
+
+export interface EvaluationSourceResponse {
+  id: string
+  title: string
+  kind: 'note' | 'resource'
+  excerpt: string
+  chunk: number
+  version: string
 }
 
 export interface PracticeQuestionResponse {
@@ -54,6 +64,7 @@ export interface FeynmanEvaluationResponse {
     retentionHealth: number
     nextReviewDate: string
   }
+  sourcesUsed: EvaluationSourceResponse[]
 }
 
 export interface EvaluationDetailResponse {
@@ -76,5 +87,6 @@ export interface EvaluationDetailResponse {
   nextPrompt?: string
   retentionImpact?: RetentionImpactResponse
   audioUrl?: string
+  sourcesUsed: EvaluationSourceResponse[]
   createdAt: string
 }

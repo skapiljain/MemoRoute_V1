@@ -13,5 +13,8 @@ export async function usageLimitGuard(
     return
   }
 
+  // Session retries return a saved answer; fresh answers are checked in the service.
+  if ((request.body as { sessionId?: unknown } | undefined)?.sessionId) return
+
   await assertCanEvaluate(request.user.id, 'text')
 }
