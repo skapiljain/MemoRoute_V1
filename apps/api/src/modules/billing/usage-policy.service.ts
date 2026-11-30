@@ -21,13 +21,28 @@ export async function getOrCreateSubscription(userId: string): Promise<Subscript
   const periodEnd = new Date()
   periodEnd.setUTCMonth(periodEnd.getUTCMonth() + 1)
 
-  return Subscription.create({
-    userId: objectId,
-    planId: 'starter',
-    status: 'active',
-    billingCycle: 'monthly',
-    currentPeriodEnd: periodEnd,
-  })
+  try {
+    const subscription = await Subscription.findOneAndUpdate(
+      { userId: objectId },
+      {
+        $setOnInsert: {
+          userId: objectId,
+          planId: 'starter',
+          status: 'active',
+          billingCycle: 'monthly',
+          currentPeriodEnd: periodEnd,
+        },
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    )
+    if (subscription) return subscription
+  } catch (error) {
+    if ((error as { code?: number }).code !== 11000) throw error
+  }
+
+  const racedSubscription = await Subscription.findOne({ userId: objectId })
+  if (!racedSubscription) throw new ApiError(500, 'SUBSCRIPTION_CREATE_FAILED', 'Failed to initialize the starter subscription')
+  return racedSubscription
 }
 
 export async function getTodayEvaluationCount(publicUserId: string, referenceDate = new Date()): Promise<number> {

@@ -9,6 +9,7 @@ import {
 } from 'react'
 import {
   fetchCurrentUser,
+  demoLoginRequest,
   loginRequest,
   logoutRequest,
   registerRequest,
@@ -27,7 +28,7 @@ interface AuthContextValue {
   isDemo: boolean
   isLoading: boolean
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>
-  loginDemo: () => void
+  loginDemo: () => Promise<{ ok: boolean; error?: string }>
   register: (name: string, email: string, password: string) => Promise<{ ok: boolean; error?: string }>
   logout: () => Promise<void>
 }
@@ -61,19 +62,14 @@ function clearSession() {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [isDemo, setIsDemo] = useState(() => localStorage.getItem(DEMO_KEY) === 'true')
-  const [user, setUser] = useState<User | null>(() => (useApi && localStorage.getItem(DEMO_KEY) !== 'true' ? null : loadUser()))
+  const [isDemo, setIsDemo] = useState(false)
+  const [user, setUser] = useState<User | null>(() => (useApi ? null : loadUser()))
   const [isLoading, setIsLoading] = useState(useApi)
 
   useEffect(() => {
     if (!useApi) return
 
-    if (localStorage.getItem(DEMO_KEY) === 'true') {
-      setUser(loadUser())
-      setIsDemo(true)
-      setIsLoading(false)
-      return
-    }
+    localStorage.removeItem(DEMO_KEY)
 
     const token = localStorage.getItem(TOKEN_KEY)
     if (!token) {
@@ -129,14 +125,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const loginDemo = useCallback(() => {
-    const demoUser = { name: 'Alex Morgan', email: 'alex@memoroute.demo' }
-    clearSession()
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(demoUser))
-    localStorage.setItem(DEMO_KEY, 'true')
-    setIsDemo(true)
-    setUser(demoUser)
-    setIsLoading(false)
+  const loginDemo = useCallback(async () => {
+    if (!useApi) {
+      return { ok: false as const, error: 'Demo login requires the backend API.' }
+    }
+
+    try {
+      const response = await demoLoginRequest()
+      const nextUser = { id: response.user.id, name: response.user.name, email: response.user.email }
+      persistSession(nextUser, response.token, response.refreshToken)
+      localStorage.removeItem(DEMO_KEY)
+      setIsDemo(false)
+      setUser(nextUser)
+      return { ok: true as const }
+    } catch (error) {
+      const message = error instanceof Error && error.message ? error.message : 'Could not sign in to the demo account.'
+      return { ok: false as const, error: message }
+    }
   }, [])
 
   const register = useCallback(async (name: string, email: string, password: string) => {

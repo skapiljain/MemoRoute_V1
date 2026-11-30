@@ -14,14 +14,13 @@ export async function transcriptionRateLimitGuard(
   request: FastifyRequest,
   _reply: FastifyReply,
 ): Promise<void> {
-  if (!request.user) return
-
   const now = Date.now()
-  const bucket = buckets.get(request.user.id)
+  const key = request.user?.id ?? `ip:${request.ip}`
+  const bucket = buckets.get(key)
   const maxRequests = env.TRANSCRIPTION_RPM
 
   if (!bucket || bucket.resetAt <= now) {
-    buckets.set(request.user.id, { count: 1, resetAt: now + WINDOW_MS })
+    buckets.set(key, { count: 1, resetAt: now + WINDOW_MS })
     return
   }
 

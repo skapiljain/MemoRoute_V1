@@ -61,46 +61,65 @@ export async function transcriptionRoutes(app: FastifyInstance): Promise<void> {
     '/',
     { preHandler: [authGuard, userRateLimitGuard, transcriptionRateLimitGuard] },
     async (request, reply) => {
-      const upload = await readUpload(request)
-
-      if (!upload.buffer || !upload.mimeType) {
-        throw new ApiError(400, 'AUDIO_REQUIRED', 'An audio file is required.')
-      }
-
-      const fields = transcriptionFieldsSchema.safeParse({
-        ...(upload.language ? { language: upload.language } : {}),
-        ...(upload.topic ? { topic: upload.topic } : {}),
-        ...(upload.durationSeconds ? { durationSeconds: upload.durationSeconds } : {}),
-      })
-
-      if (!fields.success) {
-        throw new ApiError(400, 'VALIDATION_ERROR', 'Invalid transcription options.', {
-          issues: fields.error.flatten().fieldErrors,
-        })
-      }
-
-      const result = await transcribeAudio({
-        userId: request.user!.id,
-        audio: upload.buffer,
-        declaredMimeType: upload.mimeType,
-        language: fields.data.language,
-        topic: fields.data.topic,
-        durationSeconds: fields.data.durationSeconds,
-      })
-
-      request.log.info(
-        {
-          mimeType: result.metadata.mimeType,
-          sizeBytes: result.metadata.sizeBytes,
-          model: result.metadata.model,
-          durationSeconds: result.metadata.durationSeconds,
-        },
-        'transcription completed',
-      )
-
-      return reply.send(result)
+      return reply.send(await handleTranscription(request, request.user!.id))
     },
   )
+
+  app.post(
+    '/demo',
+    {
+      preHandler: [
+        async () => {
+          if (!env.TRANSCRIPTION_DEMO_ENABLED) {
+            throw new ApiError(404, 'ROUTE_NOT_FOUND', 'Not found')
+          }
+        },
+        transcriptionRateLimitGuard,
+      ],
+    },
+    async (request, reply) => reply.send(await handleTranscription(request, `demo:${request.ip}`)),
+  )
+}
+
+async function handleTranscription(request: FastifyRequest, userId: string) {
+  const upload = await readUpload(request)
+
+  if (!upload.buffer || !upload.mimeType) {
+    throw new ApiError(400, 'AUDIO_REQUIRED', 'An audio file is required.')
+  }
+
+  const fields = transcriptionFieldsSchema.safeParse({
+    ...(upload.language ? { language: upload.language } : {}),
+    ...(upload.topic ? { topic: upload.topic } : {}),
+    ...(upload.durationSeconds ? { durationSeconds: upload.durationSeconds } : {}),
+  })
+
+  if (!fields.success) {
+    throw new ApiError(400, 'VALIDATION_ERROR', 'Invalid transcription options.', {
+      issues: fields.error.flatten().fieldErrors,
+    })
+  }
+
+  const result = await transcribeAudio({
+    userId,
+    audio: upload.buffer,
+    declaredMimeType: upload.mimeType,
+    language: fields.data.language,
+    topic: fields.data.topic,
+    durationSeconds: fields.data.durationSeconds,
+  })
+
+  request.log.info(
+    {
+      mimeType: result.metadata.mimeType,
+      sizeBytes: result.metadata.sizeBytes,
+      model: result.metadata.model,
+      durationSeconds: result.metadata.durationSeconds,
+    },
+    'transcription completed',
+  )
+
+  return result
 }
 
 export async function transcriptionModule(app: FastifyInstance): Promise<void> {

@@ -1,144 +1,66 @@
-import type { FeynmanEvaluationInput, FeynmanEvaluationResult, LLMProvider } from './llm-provider.js'
-import { applyLectorCalibration } from './lector-calibration.service.js'
-
-const LEVEL2_PROMPT_SUFFIX = `
-Before scoring, extract 3-6 essential sub-concepts from the source notes.
-Evaluate whether the student covered each sub-concept.
-Detect misconceptions (factual errors, confused terms, circular reasoning).
-Generate one targeted follow-up Feynman question for the weakest gap.
-
-Return ONLY a valid raw JSON object (no markdown formatting, no code blocks) matching this strict schema:
-{
-  "lectorScore": number between 1.0 and 10.0,
-  "correctness": integer 0-100,
-  "clarity": integer 0-100,
-  "completeness": integer 0-100,
-  "feedback": {
-    "strengths": [array of 1-3 concise string bullet points],
-    "missingConcepts": [array of 0-3 string bullet points],
-    "improvementTip": "1 concise actionable tip"
-  },
-  "subConcepts": [
-    { "name": "sub-concept name", "covered": boolean, "score": integer 0-100 }
-  ],
-  "misconceptions": [array of 0-3 short strings, empty if none],
-  "nextPrompt": "One specific Feynman follow-up question targeting the biggest gap",
-  "retentionImpact": {
-    "intervalDays": integer 1-14,
-    "reason": "Short reason linking score quality to suggested review spacing"
-  }
-}
-
-Scoring calibration rules:
-- Penalize vague, generic, or overly short explanations (< 20 words) with lower completeness.
-- Do not give scores above 8.5 unless most sub-concepts are covered with clear reasoning.
-- Be strict about factual errors — reduce correctness when misconceptions exist.`
-
-function parseLevel2Result(rawContent: string, topic: string): FeynmanEvaluationResult {
-  const cleanedJson = rawContent.replace(/```json|```/g, '').trim()
-  const parsed = JSON.parse(cleanedJson) as Partial<FeynmanEvaluationResult>
-
-  return {
-    lectorScore: Math.min(10, Math.max(1, Number(parsed.lectorScore || 8.5))),
-    correctness: Math.min(100, Math.max(0, Math.round(Number(parsed.correctness || 85)))),
-    clarity: Math.min(100, Math.max(0, Math.round(Number(parsed.clarity || 85)))),
-    completeness: Math.min(100, Math.max(0, Math.round(Number(parsed.completeness || 85)))),
-    feedback: {
-      strengths: Array.isArray(parsed.feedback?.strengths)
-        ? parsed.feedback.strengths
-        : ['Good attempt explaining key concepts'],
-      missingConcepts: Array.isArray(parsed.feedback?.missingConcepts)
-        ? parsed.feedback.missingConcepts
-        : [],
-      improvementTip:
-        parsed.feedback?.improvementTip || 'Keep practicing active recall in your own words.',
-    },
-    subConcepts: Array.isArray(parsed.subConcepts)
-      ? parsed.subConcepts.map((item) => ({
-          name: String(item.name || topic),
-          covered: Boolean(item.covered),
-          score: Math.min(100, Math.max(0, Math.round(Number(item.score || 0)))),
-        }))
-      : [],
-    misconceptions: Array.isArray(parsed.misconceptions)
-      ? parsed.misconceptions.map(String)
-      : [],
-    nextPrompt:
-      parsed.nextPrompt ||
-      `Explain the core idea of "${topic}" in simple terms as if teaching a beginner.`,
-    retentionImpact: {
-      intervalDays: Math.min(
-        14,
-        Math.max(1, Math.round(Number(parsed.retentionImpact?.intervalDays || 3))),
-      ),
-      reason:
-        parsed.retentionImpact?.reason ||
-        'Review interval suggested from explanation quality and sub-concept coverage.',
-    },
-  }
-}
+import type { FeynmanEvaluationAssessment, FeynmanEvaluationInput, LLMProvider } from './llm-provider.js'
+import { buildFeynmanEvaluationPrompt, feynmanResponseSchema, parseFeynmanAssessment } from './feynman-evaluation.js'
+import { ApiError } from '../utils/api-error.js'
 
 export class OpenAILLMProvider implements LLMProvider {
-  private apiKey: string
-  private baseUrl: string
-  private model: string
+  constructor(
+    private readonly apiKey: string,
+    private readonly baseUrl = 'https://api.openai.com/v1',
+    private readonly model = 'gpt-4o-mini',
+  ) {}
 
-  constructor(apiKey: string, baseUrl?: string, model?: string) {
-    this.apiKey = apiKey
-    this.baseUrl = baseUrl || 'https://api.openai.com/v1'
-    this.model = model || 'gpt-4o-mini'
-  }
-
-  async evaluateFeynman(input: FeynmanEvaluationInput): Promise<FeynmanEvaluationResult> {
-    const prompt = `You are LECTOR AI, an expert cognitive evaluator using the Feynman Technique to evaluate student comprehension.
-
-SOURCE CONCEPT / TOPIC: "${input.topic}"
-SOURCE NOTES CONTENT:
-${input.sourceContent}
-
-STUDENT EXPLANATION:
-${input.userExplanation}
-
-Evaluate the student's explanation against the source notes.
-${LEVEL2_PROMPT_SUFFIX}`
-
-    const response = await fetch(`${this.baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: this.model,
-        messages: [
-          {
-            role: 'system',
-            content:
-              'You are LECTOR AI, an expert cognitive evaluator using the Feynman Technique. Always return strict valid JSON without markdown wrapping.',
-          },
-          { role: 'user', content: prompt },
-        ],
-        temperature: 0.3,
-        response_format: { type: 'json_object' },
-      }),
-    })
-
-    if (!response.ok) {
-      const errText = await response.text()
-      throw new Error(`OpenAI API error (${response.status}): ${errText}`)
-    }
-
-    const data = (await response.json()) as {
-      choices?: Array<{ message?: { content?: string } }>
-    }
-
-    const rawContent = data.choices?.[0]?.message?.content ?? ''
-
+  async evaluateFeynman(input: FeynmanEvaluationInput): Promise<FeynmanEvaluationAssessment> {
     try {
-      const parsed = parseLevel2Result(rawContent, input.topic)
-      return applyLectorCalibration(parsed, input.userExplanation)
-    } catch {
-      throw new Error(`Failed to parse LLM evaluation JSON response: ${rawContent}`)
+      const response = await fetch(`${(this.baseUrl || 'https://api.openai.com/v1').replace(/\/$/, '')}/chat/completions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${this.apiKey}` },
+        body: JSON.stringify({
+          model: this.model,
+          messages: [
+            { role: 'system', content: 'You are LECTOR AI. Evaluate the answer using the supplied question and sources.' },
+            { role: 'user', content: buildFeynmanEvaluationPrompt(input) },
+          ],
+          temperature: 0.2,
+          response_format: {
+            type: 'json_schema',
+            json_schema: { name: 'feynman_assessment', strict: true, schema: feynmanResponseSchema },
+          },
+        }),
+        signal: AbortSignal.timeout(60_000),
+      })
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({})) as { error?: { code?: string } }
+        if (response.status === 401 || response.status === 403) {
+          throw new ApiError(503, 'OPENAI_AUTH_ERROR', 'OpenAI rejected the configured API key. Update OPENAI_API_KEY on the server and try again.')
+        }
+        if (response.status === 429) {
+          throw new ApiError(429, 'OPENAI_LIMIT', body.error?.code === 'insufficient_quota'
+            ? 'The OpenAI account has no available API credit. Check OpenAI billing before retrying.'
+            : 'OpenAI is receiving too many requests. Please wait a moment and try again.')
+        }
+        throw new ApiError(502, 'OPENAI_UNAVAILABLE', 'OpenAI could not evaluate this answer. Please try again; if it continues, check the server model configuration.')
+      }
+
+      const data = await response.json() as {
+        choices?: Array<{ message?: { content?: string; refusal?: string }; finish_reason?: string }>
+      }
+      const choice = data.choices?.[0]
+      if (choice?.message?.refusal) {
+        throw new ApiError(422, 'EVALUATION_REFUSED', 'This answer could not be evaluated. Please revise it and try again.')
+      }
+      try {
+        if (choice?.finish_reason === 'length') throw new Error('Incomplete response')
+        return parseFeynmanAssessment(choice?.message?.content ?? '')
+      } catch {
+        throw new ApiError(502, 'EVALUATION_INVALID_RESPONSE', 'OpenAI returned an incomplete evaluation. Your answer is still here; please try again.')
+      }
+    } catch (error) {
+      if (error instanceof ApiError) throw error
+      if (error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name)) {
+        throw new ApiError(504, 'EVALUATION_TIMEOUT', 'OpenAI evaluation timed out. Your answer is still here; please try again.')
+      }
+      throw new ApiError(502, 'OPENAI_UNREACHABLE', 'The server could not reach OpenAI. Please try again in a moment.')
     }
   }
 }

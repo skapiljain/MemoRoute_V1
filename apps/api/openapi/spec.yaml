@@ -10,6 +10,7 @@ tags:
   - name: Health
   - name: Auth
   - name: Notes
+  - name: Subjects
   - name: Calendar
   - name: Evaluations
   - name: Dashboard
@@ -61,6 +62,16 @@ paths:
           description: OK
         '401':
           description: Invalid credentials
+  /api/v1/auth/demo-login:
+    post:
+      tags: [Auth]
+      summary: Sign in to the seeded Alex Morgan database account
+      description: Enabled only when DEMO_ACCOUNT_ENABLED is true. Uses normal database password verification and token issuance; no credentials are sent by the client.
+      responses:
+        '200':
+          description: Authenticated demo account
+        '404':
+          description: Demo login is disabled
   /api/v1/auth/me:
     get:
       tags: [Auth]
@@ -148,6 +159,320 @@ paths:
       responses:
         '200':
           description: Deleted
+  /api/v1/notes/{id}/practice-session/active:
+    get:
+      tags: [Notes]
+      summary: Resume an unfinished test with its saved answers
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Session with sessionId, questions and responses, or null when no test is active
+        '404':
+          description: Topic does not belong to this user
+  /api/v1/notes/{id}/practice-session:
+    post:
+      tags: [Notes]
+      summary: Prepare a topic practice set of 3 to 8 questions
+      description: Creates or resumes a durable test. Active tests retain their original question count. Answers are saved individually; revision scheduling updates once all questions are answered.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                count: { type: integer, minimum: 3, maximum: 8, default: 3 }
+      responses:
+        '200':
+          description: Session with sessionId, questions and a responses object keyed by question ID. Responses contain saved evaluation results.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessionId, questions, responses]
+                properties:
+                  sessionId: { type: string }
+                  questions: { type: array, items: { type: object } }
+                  responses: { type: object, additionalProperties: { type: object } }
+        '400':
+          description: Invalid question count
+        '404':
+          description: Topic does not belong to this user
+  /api/v1/notes/{id}/materials:
+    get:
+      tags: [Notes]
+      summary: List study resources attached to a topic
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Resources with extraction previews and include status
+    post:
+      tags: [Notes]
+      summary: Upload and extract a study resource
+      description: Accepts PDF, DOCX, TXT, Markdown, PNG, JPEG, or WebP files up to 10 MB (up to 10 resources and 500,000 extracted characters per topic). The API stores the original file in persistent file storage and keeps extracted text, metadata, and storage key in the database.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '201':
+          description: Extracted study resource
+        '413':
+          description: File, resource count, or topic text limit exceeded
+        '415':
+          description: Unsupported file type
+        '422':
+          description: No readable text was extracted
+  /api/v1/notes/{id}/materials/text:
+    post:
+      tags: [Notes]
+      summary: Attach pasted study text to a topic
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, content]
+              properties:
+                title: { type: string, maxLength: 200 }
+                content: { type: string, maxLength: 100000 }
+  /api/v1/analytics/retention:
+    get:
+      tags: [Dashboard]
+      summary: Recorded retention history and current subject scores
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: range
+          schema: { type: string, enum: ['7', '30', '90', 'all'], default: '30' }
+        - in: query
+          name: subject
+          schema: { type: string }
+      responses:
+        '200':
+          description: Current overall retention and coverage, subjects with changes, opening value, timestamped points with reasons, completed test count, and UTC range boundaries. Scores are nullable for untested subjects.
+        '400':
+          description: Invalid range or subject
+  /api/v1/subjects:
+    post:
+      tags: [Subjects]
+      summary: Create an empty subject
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 120 }
+      responses:
+        '201':
+          description: Subject summary with zero topics and unrated retention
+        '409':
+          description: Subject already exists in this account
+    get:
+      description: Each subject includes name, topicCount, resourceCount, retentionScore (0–100 or null if untested), ratedTopicCount, and dueTodayCount.
+      tags: [Subjects]
+      summary: List the authenticated user's subjects
+      description: Subject names and topic/resource counts are derived from that user's database records.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Array of subject summaries
+  /api/v1/subjects/{subject}/topics:
+    get:
+      tags: [Subjects]
+      summary: List topics in a subject
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: subject
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Array of owned topics
+        '404':
+          description: Subject not found for this user
+  /api/v1/subjects/{subject}/resources:
+    get:
+      tags: [Subjects]
+      summary: List resources in a subject
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: subject
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Array of owned resources with extraction previews
+    post:
+      tags: [Subjects]
+      summary: Upload a persistent resource to a subject
+      description: Accepts PDF, DOCX, TXT, Markdown, PNG, JPEG, or WebP files up to 10 MB. Original bytes are stored using the configured persistent local-volume or S3 adapter; extracted text and storage metadata are stored in MongoDB.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: subject
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '201':
+          description: Stored and extracted resource
+        '413':
+          description: File or subject resource limit exceeded
+        '415':
+          description: Unsupported file type
+  /api/v1/subjects/{subject}/resources/{resourceId}/file:
+    get:
+      tags: [Subjects]
+      summary: View or download a stored resource
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: subject
+          required: true
+          schema: { type: string }
+        - in: path
+          name: resourceId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: disposition
+          schema: { type: string, enum: [inline, attachment], default: attachment }
+      responses:
+        '200':
+          description: Original resource bytes
+        '404':
+          description: Resource does not belong to this user and subject
+  /api/v1/subjects/{subject}/resources/{resourceId}:
+    delete:
+      tags: [Subjects]
+      summary: Delete a subject resource and its stored file
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: subject
+          required: true
+          schema: { type: string }
+        - in: path
+          name: resourceId
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Resource deleted
+        '404':
+          description: Resource does not belong to this user and subject
+      responses:
+        '201':
+          description: Text resource attached
+  /api/v1/notes/{id}/materials/{resourceId}:
+    get:
+      tags: [Notes]
+      summary: Get a study resource and its extracted text
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: resourceId
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Full extracted text and resource metadata
+        '404':
+          description: Resource not found
+    patch:
+      tags: [Notes]
+      summary: Include or exclude a study resource from evaluation
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: resourceId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [included]
+              properties:
+                included: { type: boolean }
+      responses:
+        '200':
+          description: Updated resource
+    delete:
+      tags: [Notes]
+      summary: Delete a study resource
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: resourceId
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Resource deleted
   /api/v1/transcription:
     post:
       tags: [Transcription]
@@ -190,6 +515,8 @@ paths:
               properties:
                 noteId: { type: string }
                 explanationText: { type: string }
+                sessionId: { type: string, description: Optional durable practice session ID. Scheduling is deferred until all session questions are answered. }
+                questionId: { type: string }
                 selfRating: { type: number }
           multipart/form-data:
             schema:
@@ -198,6 +525,8 @@ paths:
               properties:
                 noteId: { type: string }
                 explanationText: { type: string }
+                sessionId: { type: string, description: Optional durable practice session ID. Scheduling is deferred until all session questions are answered. }
+                questionId: { type: string }
                 selfRating: { type: number }
                 audioFile: { type: string, format: binary }
       responses:

@@ -19,6 +19,10 @@ export async function loginRequest(email: string, password: string): Promise<Aut
   })
 }
 
+export async function demoLoginRequest(): Promise<AuthResponse> {
+  return api<AuthResponse>('/auth/demo-login', { method: 'POST' })
+}
+
 export async function registerRequest(
   name: string,
   email: string,

@@ -8,6 +8,7 @@ import {
   refreshSession,
   registerUser,
 } from './auth.service.js'
+import { loginDemoAccount } from './demo-account.js'
 import {
   loginBodySchema,
   logoutBodySchema,
@@ -20,6 +21,11 @@ import {
 } from './auth.schemas.js'
 
 export async function authRoutes(app: FastifyInstance): Promise<void> {
+  app.post('/demo-login', async (_request, reply) => {
+    const result = await loginDemoAccount()
+    return reply.send(result)
+  })
+
   app.post(
     '/register',
     { preHandler: validateBody(registerBodySchema) },

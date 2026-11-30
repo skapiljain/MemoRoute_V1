@@ -35,6 +35,14 @@ export function serializeEvaluationDetail(evaluation: EvaluationDocument): Evalu
         }
       : {}),
     ...(evaluation.audioUrl ? { audioUrl: evaluation.audioUrl } : {}),
+    sourcesUsed: (evaluation.sourcesUsed ?? []).map((source) => ({
+      id: source.id,
+      title: source.title,
+      kind: source.kind as 'note' | 'resource',
+      excerpt: source.excerpt,
+      chunk: source.chunk,
+      version: source.version,
+    })),
     createdAt: evaluation.createdAt.toISOString(),
   }
 }

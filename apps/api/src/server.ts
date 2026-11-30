@@ -1,15 +1,19 @@
+import { initializeAnalytics } from './modules/analytics/retention-history.service.js'
 import { buildApp } from './app.js'
 import { env } from './config/env.js'
 import { connectDatabase } from './db/connection.js'
-import { createLLMProvider, createSTTProvider } from './shared/ports/index.js'
+import { createSTTProvider } from './shared/ports/index.js'
 import { startWorkerScheduler } from './workers/scheduler.js'
+import { ensureDemoAccount } from './modules/auth/demo-account.js'
 
 async function start(): Promise<void> {
-  // Validate external AI provider configs early — fails fast if required API keys are missing
+  // Validate STT config early; transcription must be available independently
+  // of the LLM provider used later for evaluations.
   createSTTProvider()
-  createLLMProvider()
 
   await connectDatabase()
+  await ensureDemoAccount()
+  await initializeAnalytics()
 
   const app = await buildApp()
 
