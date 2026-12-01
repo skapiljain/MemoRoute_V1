@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NavLink, Link } from 'react-router-dom'
 import { BookOpen, Menu, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-const links = [['/student', 'Home'], ['/revisions', 'Revisions'], ['/subjects', 'Subjects'], ['/resources', 'Resources'], ['/analytics', 'Analytics'], ['/topics/new', 'Add topic']]
+const links = [['/student', 'Home'], ['/revisions', 'Revisions'], ['/calendar', 'Calendar'], ['/subjects', 'Subjects'], ['/resources', 'Resources'], ['/analytics', 'Analytics'], ['/topics/new', 'Add topic']]
 export function StudentNavigation() {
   const [open, setOpen] = useState(false)
   const { logout } = useAuth()

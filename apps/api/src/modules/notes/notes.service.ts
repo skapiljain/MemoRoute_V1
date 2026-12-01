@@ -1,6 +1,8 @@
+import { addDays, calendarDay, dayDate } from '../../shared/utils/calendar-day.js'
+import { preserveCompletionLabels } from '../calendar/completion-history.service.js'
 import { Subject } from '../../models/Subject.js'
 import { ensureRetentionBaseline, recordRetention } from '../analytics/retention-history.service.js'
-import { rescheduleSubject } from '../analytics/frequency.service.js'
+import { rescheduleSubject, rescheduleSubjects } from '../analytics/frequency.service.js'
 import { PracticeSession } from '../../models/PracticeSession.js'
 import { Evaluation } from '../../models/Evaluation.js'
 import { StudyMaterial } from '../../models/StudyMaterial.js'
@@ -160,9 +162,8 @@ export async function getNote(publicUserId: string, noteId: string) {
 
 export async function createNote(publicUserId: string, input: CreateNoteBody) {
   await ensureRetentionBaseline(fromPublicUserId(publicUserId).toString())
-  const tomorrow = new Date()
-  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
-  tomorrow.setUTCHours(0, 0, 0, 0)
+  const user = await User.findById(fromPublicUserId(publicUserId))
+  const tomorrow = dayDate(addDays(calendarDay(new Date(), user?.calendarSettings?.timeZone ?? 'UTC'), 1))
 
   const questions = await generatePracticeQuestionsFromContent(input.title, input.subject, input.content, { count: 3 })
   const note = await Note.create({
@@ -183,7 +184,8 @@ export async function createNote(publicUserId: string, input: CreateNoteBody) {
 
 export async function updateNote(publicUserId: string, noteId: string, input: UpdateNoteBody) {
   await ensureRetentionBaseline(fromPublicUserId(publicUserId).toString())
-  await findOwnedNote(publicUserId, noteId)
+  const previous = await findOwnedNote(publicUserId, noteId)
+  if (input.subject !== undefined || input.title !== undefined) await preserveCompletionLabels(previous)
 
   const updates: Record<string, unknown> = {}
 
@@ -218,8 +220,11 @@ export async function updateNote(publicUserId: string, noteId: string, input: Up
   }
 
   await Subject.updateOne({ userId: note.userId, name: note.subject }, { $setOnInsert: { name: note.subject } }, { upsert: true })
-  if (input.subject !== undefined || input.retentionHealth !== undefined || input.practiceCount !== undefined) await recordRetention(note.userId.toString(), 'Topic updated')
-  return serializeNote(note)
+  if (input.subject !== undefined || input.retentionHealth !== undefined || input.practiceCount !== undefined) {
+    await rescheduleSubjects(note.userId.toString(), [previous.subject, note.subject])
+    await recordRetention(note.userId.toString(), 'Topic updated')
+  }
+  return serializeNote(await Note.findById(note._id).orFail())
 }
 
 export async function recalculateNoteSchedule(publicUserId: string, noteId: string) {
@@ -303,6 +308,8 @@ export async function deleteNote(publicUserId: string, noteId: string) {
     _id: fromPublicNoteId(noteId),
     userId: fromPublicUserId(publicUserId),
   }
+  const previous = await findOwnedNote(publicUserId, noteId)
+  await preserveCompletionLabels(previous)
   const materials = await StudyMaterial.find({ noteId: filter._id, userId: filter.userId })
   const result = await Note.deleteOne(filter)
 
@@ -310,7 +317,8 @@ export async function deleteNote(publicUserId: string, noteId: string) {
     throw new ApiError(404, 'NOTE_NOT_FOUND', `Note with id ${noteId} not found`)
   }
 
-  await PracticeSession.deleteMany({ noteId: filter._id, userId: filter.userId })
+  await PracticeSession.deleteMany({ noteId: filter._id, userId: filter.userId, active: true })
+  await rescheduleSubjects(filter.userId.toString(), [previous.subject])
   await StudyMaterial.deleteMany({ noteId: filter._id, userId: filter.userId })
   await Promise.all(materials.flatMap((material) => material.storageKey ? [deleteAudioFile(material.storageKey)] : []))
 

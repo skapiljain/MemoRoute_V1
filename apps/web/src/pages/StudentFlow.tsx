@@ -1,3 +1,5 @@
+import { calendarDay } from '../lib/calendar-day'
+import { sortDueTopics } from '../lib/revision-order'
 import { fetchSubjects } from '../lib/api/subjects.api'
 import { StudentNavigation as StudentHeader } from '../components/StudentNavigation'
 import { motion } from 'framer-motion'
@@ -23,11 +25,11 @@ import { ApiError } from '../lib/api/client'
 import { fetchActivePracticeSession, preparePracticeSession, type SavedPracticeSession, type PracticeQuestion } from '../lib/api/notes.api'
 import { submitTextEvaluation, submitVoiceEvaluation, type FeynmanEvaluationResponse } from '../lib/api/evaluations.api'
 
-const today = () => new Date().toISOString().slice(0, 10)
+const today = () => calendarDay()
 
-function dateLabel(value: string): string {
+function dateLabel(value: string, currentDay = today()): string {
   const date = new Date(`${value}T00:00:00`)
-  if (value === today()) return 'Today'
+  if (value === currentDay) return 'Today'
   return new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric' }).format(date)
 }
 
@@ -85,12 +87,12 @@ function updateStudyActivity(isDemo: boolean): StudyActivity {
 
 export function StudentDashboard() {
   const { isAuthenticated, user, isDemo } = useAuth()
-  const { notes, importantDates, studyMode, examTargetDate, examTitle, isLoading, refreshError, refreshFromApi, addImportantDate } = useNotes()
+  const { notes, today: todayKey, importantDates, studyMode, examTargetDate, examTitle, isLoading, refreshError, refreshFromApi, addImportantDate } = useNotes()
   const [activity] = useState<StudyActivity>(() => updateStudyActivity(isDemo))
   const due = useMemo(() => notes
-    .filter((note) => note.nextReviewDate && note.nextReviewDate.slice(0, 10) <= today())
-    .sort((a, b) => (a.nextReviewDate ?? '').localeCompare(b.nextReviewDate ?? '')),
-  [notes])
+    .filter((note) => note.nextReviewDate && note.nextReviewDate.slice(0, 10) <= todayKey)
+    .sort((a, b) => sortDueTopics(a, b, importantDates, todayKey)),
+  [notes, importantDates, todayKey])
 
   if (!isAuthenticated) return <Navigate to="/login" replace />
 
@@ -122,7 +124,7 @@ export function StudentDashboard() {
             <ul className="mt-6 divide-y divide-white/8 border-t border-white/10">
               {due.slice(0, 3).map((note) => (
                 <li key={note.id} className="flex items-center justify-between gap-4 py-3">
-                  <div className="min-w-0"><p className="truncate text-sm font-medium text-white">{note.title}</p><p className="mt-1 text-xs text-white/45">{note.subject} · {note.nextReviewDate ? dateLabel(note.nextReviewDate.slice(0, 10)) : 'Ready'}</p></div>
+                  <div className="min-w-0"><p className="truncate text-sm font-medium text-white">{note.title}</p><p className="mt-1 text-xs text-white/45">{note.subject} · {note.nextReviewDate ? dateLabel(note.nextReviewDate.slice(0, 10), todayKey) : 'Ready'}</p></div>
                   <Link to={`/practice/${note.id}`} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#e8c89b] hover:text-white">Practice <ArrowRight className="h-3.5 w-3.5" /></Link>
                 </li>
               ))}
@@ -152,12 +154,12 @@ export function StudentDashboard() {
 
 export function RevisionSubjectsPage() {
   const { isAuthenticated } = useAuth()
-  const { notes } = useNotes()
+  const { notes, today: todayKey, importantDates } = useNotes()
   const due = useMemo(() => notes
-    .filter((note) => note.nextReviewDate && note.nextReviewDate.slice(0, 10) <= today())
+    .filter((note) => note.nextReviewDate && note.nextReviewDate.slice(0, 10) <= todayKey)
     .slice()
-    .sort((a, b) => (a.nextReviewDate ?? '').localeCompare(b.nextReviewDate ?? '')),
-  [notes])
+    .sort((a, b) => sortDueTopics(a, b, importantDates, todayKey)),
+  [notes, importantDates, todayKey])
   const subjects = new Set(due.map((note) => note.subject)).size
   if (!isAuthenticated) return <Navigate to="/login" replace />
 
@@ -166,7 +168,7 @@ export function RevisionSubjectsPage() {
       <p className="mb-5 text-sm text-white/50">{due.length} {due.length === 1 ? 'topic' : 'topics'} across {subjects} {subjects === 1 ? 'subject' : 'subjects'}</p>
       {due.length ? <div className="grid gap-3 sm:grid-cols-2">
         {due.map((note, index) => <motion.article key={note.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }} className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.035] p-4 sm:p-5">
-          <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-[#e8c89b]">{note.subject}</p><h2 className="mt-1 truncate text-lg font-semibold text-white">{note.title}</h2><p className="mt-1 flex items-center gap-1.5 text-[11px] text-white/45"><Clock3 className="h-3 w-3" />{note.nextReviewDate ? dateLabel(note.nextReviewDate.slice(0, 10)) : 'Ready when you are'}</p></div>
+          <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-[#e8c89b]">{note.subject}</p><h2 className="mt-1 truncate text-lg font-semibold text-white">{note.title}</h2><p className="mt-1 flex items-center gap-1.5 text-[11px] text-white/45"><Clock3 className="h-3 w-3" />{note.nextReviewDate ? dateLabel(note.nextReviewDate.slice(0, 10), todayKey) : 'Ready when you are'}</p></div>
           <Link to={`/practice/${note.id}`} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#e8c89b] px-4 py-2.5 text-xs font-bold text-[#211b18] transition hover:bg-[#f2d8b5]">Learn <ArrowRight className="h-3.5 w-3.5" /></Link>
         </motion.article>)}
       </div> : <GlassCard dark className="border border-dashed border-white/15 p-10 text-center"><p className="text-lg font-semibold text-white">Your revision list is clear.</p><p className="mt-2 text-sm text-white/50">Add a topic you studied today and it will appear here.</p><Link to="/topics/new" className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#e8c89b] px-5 py-3 text-xs font-bold text-[#211b18]">Add a topic <Plus className="h-4 w-4" /></Link></GlassCard>}
@@ -388,6 +390,9 @@ function PracticeSession({ noteId }: { noteId: string }) {
           <h2 className="text-xl font-semibold text-white">You answered all {results.length} questions.</h2>
           <p className="mt-2 text-sm text-white/60">Average score: {(results.reduce((sum, item) => sum + item.result.lectorScore, 0) / Math.max(results.length, 1)).toFixed(1)}/10. Each answer and its feedback has been saved.</p>
           <p className="mt-3 text-sm text-[#e8c89b]">Next revision: {results.at(-1)?.result.updatedNoteState.nextReviewDate || 'Scheduled'}</p>
+          <p className="mt-2 text-sm text-white/70">Topic retention: {results.at(-1)?.result.updatedNoteState.retentionHealth ?? note.retentionHealth}% · {note.subject} retention: {(() => { const rated = notes.filter(n => n.subject === note.subject && n.practiceCount > 0); return rated.length ? `${Math.round(rated.reduce((sum, n) => sum + n.retentionHealth, 0) / rated.length)}%` : 'Not assessed' })()}</p>
+          <p className="mt-2 text-xs leading-5 text-white/55">{results.at(-1)?.result.retentionImpact.reason}</p>
+          <Link to={`/calendar?revisionDate=${results.at(-1)?.result.updatedNoteState.nextReviewDate ?? ''}#revision-calendar`} className="mt-3 inline-block text-sm font-semibold text-[#e8c89b] underline underline-offset-4">View in calendar</Link>
           <ol className="mt-6 space-y-4">{results.map((item, i) => <li key={item.result.evaluationId} className="rounded-lg border border-white/10 p-4"><p className="text-sm font-semibold text-white">{i + 1}. {item.question}</p><p className="mt-2 text-sm text-[#e8c89b]">{item.result.lectorScore.toFixed(1)}/10</p><p className="mt-2 text-sm leading-6 text-white/60">{item.result.feedback.improvementTip}</p></li>)}</ol>
           <div className="mt-6 flex flex-wrap gap-3"><Link to="/revisions" className={buttonClass}>Back to revisions</Link><button type="button" onClick={() => setStage('setup')} className="rounded-lg border border-white/15 px-5 py-3 text-sm text-white/75">Practice again</button></div>
         </>}

@@ -168,13 +168,17 @@ export async function submitFeynmanEvaluation(publicUserId: string, input: Submi
     }
     if (!acquired.active) return result
     if (acquired.questions.every(q => responses[q.id])) {
-      const note = await completeRevision(acquired.userId.toString(), acquired.noteId.toString(), acquired.id, acquired.questions.map(q => responses[q.id]!))
-      result.updatedNoteState = { practiceCount: note.practiceCount, retentionHealth: note.retentionHealth, lastPracticed: formatDateOnly(note.lastPracticed!), nextReviewDate: formatDateOnly(note.nextReviewDate!) }
-      result.retentionImpact = { intervalDays: note.interval, reason: 'Scheduled from your completed test and subject retention.' }
-      responses[input.questionId] = result
-      await Evaluation.updateMany({ sessionId: acquired.id }, { $set: { retentionImpact: result.retentionImpact } })
-      await recordRetention(acquired.userId.toString(), 'Completed test', acquired.id)
-      await PracticeSession.updateOne(filter, { $set: { active: false, completedAt: new Date(), responses } })
+      try {
+        const note = await completeRevision(acquired.userId.toString(), acquired.noteId.toString(), acquired.id, acquired.questions.map(q => responses[q.id]!))
+        result.updatedNoteState = { practiceCount: note.practiceCount, retentionHealth: note.retentionHealth, lastPracticed: formatDateOnly(note.lastPracticed!), nextReviewDate: formatDateOnly(note.nextReviewDate!) }
+        result.retentionImpact = { intervalDays: note.interval, reason: `Latest topic retention: ${note.retentionHealth}%. Next revision in ${note.interval} day${note.interval === 1 ? '' : 's'}, adjusted for subject retention and upcoming deadlines.` }
+        responses[input.questionId] = result
+        await Evaluation.updateMany({ sessionId: acquired.id }, { $set: { retentionImpact: result.retentionImpact } })
+        await recordRetention(acquired.userId.toString(), 'Completed test', acquired.id)
+        await PracticeSession.updateOne(filter, { $set: { active: false, completedAt: note.reviewCompletedAt ?? new Date(), completionSummary: { title: note.title, subject: note.subject, retentionScore: note.retentionHealth }, responses } })
+      } catch {
+        throw new ApiError(503, 'SCHEDULE_FINALIZATION_PENDING', 'Your answers are saved. Retry to finish updating your revision schedule.')
+      }
     }
     return result
   } finally { await PracticeSession.updateOne(filter, { $unset: { lockedUntil: 1 } }) }
