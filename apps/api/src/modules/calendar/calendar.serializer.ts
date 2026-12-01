@@ -3,6 +3,7 @@ import { toPublicDateId } from '../../shared/utils/date-id.js'
 import type { CalendarSettingsResponse, ImportantDateResponse } from './calendar.schemas.js'
 
 interface CalendarSettingsSource {
+  timeZone?: string | null
   studyMode?: 'exam' | 'skill'
   examTargetDate?: Date | null
   examTitle?: string | null
@@ -19,6 +20,8 @@ export function serializeCalendarSettings(
 
   return {
     studyMode,
+    timeZone: settings?.timeZone ?? 'UTC',
+    timeZoneConfigured: Boolean(settings?.timeZone),
     ...(settings?.examTargetDate
       ? { examTargetDate: formatDateOnly(settings.examTargetDate) }
       : {}),

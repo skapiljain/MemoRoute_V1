@@ -347,9 +347,8 @@ function LectorScore() {
 }
 
 function DueRevisions() {
-	const { notes, studyMode } = useNotes()
+	const { notes, studyMode, today: todayStr } = useNotes()
 	const navigate = useNavigate()
-	const todayStr = new Date().toISOString().split('T')[0]
 
 	const dueNotes = notes.filter((n) => n.nextReviewDate)
 	const dueTodayCount = notes.filter(

@@ -1,50 +1,79 @@
+import { Types } from 'mongoose'
 import { Note } from '../../models/Note.js'
 import { User } from '../../models/User.js'
 import { ImportantDate } from '../../models/ImportantDate.js'
-import { applyReviewAfterEvaluation, applyExamModeCompression, applyImportantDateCompression, type CalendarContext } from './spaced-repetition.service.js'
+import { PracticeSession } from '../../models/PracticeSession.js'
+import { applyReviewAfterEvaluation } from './spaced-repetition.service.js'
+import { frequencyInterval, scoreInterval, deadlineInterval, SCHEDULING_POLICY_VERSION, type RevisionDeadline } from './revision-policy.js'
+import { addDays, calendarDay, dayDate } from '../../shared/utils/calendar-day.js'
+import { ApiError } from '../../shared/utils/api-error.js'
 import type { FeynmanEvaluationResponse } from '../evaluations/evaluations.schemas.js'
 
-export function frequencyInterval(base: number, retention: number, subject: number): number {
-  const cap = retention < 40 ? 1 : retention < 60 ? 2 : retention < 75 ? 4 : retention < 90 ? 10 : 30
-  const factor = subject < 50 ? .75 : subject < 70 ? .85 : subject < 85 ? .95 : 1
-  return Math.max(1, Math.ceil(Math.min(base, cap) * factor))
-}
+export { frequencyInterval } from './revision-policy.js'
+
 export function subjectRetention(notes: Array<{ practiceCount: number; retentionHealth: number }>): number | null {
   const rated = notes.filter(n => n.practiceCount > 0)
   return rated.length ? Math.round(rated.reduce((sum, n) => sum + n.retentionHealth, 0) / rated.length) : null
 }
+
+export async function schedulingContext(userId: string) {
+  const [user, dates] = await Promise.all([User.findById(userId), ImportantDate.find({ userId, priority: { $in: ['high', 'medium'] } }).sort({ date: 1, _id: 1 })])
+  const deadlines: RevisionDeadline[] = dates.map(d => ({ date: d.date.toISOString().slice(0, 10), subject: d.subject, kind: 'important' }))
+  if (user?.calendarSettings?.studyMode === 'exam' && user.calendarSettings.examTargetDate) {
+    deadlines.push({ date: user.calendarSettings.examTargetDate.toISOString().slice(0, 10), kind: 'exam' })
+  }
+  return { timeZone: user?.calendarSettings?.timeZone ?? 'UTC', deadlines }
+}
+
 export async function completeRevision(userId: string, noteId: string, sessionId: string, answers: FeynmanEvaluationResponse[], now = new Date()) {
   const note = await Note.findOne({ _id: noteId, userId })
   if (!note) throw new Error('Topic no longer exists')
+  if (!answers.length) throw new Error('A completed quiz needs answers')
   if (note.lastCompletedSessionId !== sessionId) {
+    // A completed older session must never overwrite a newer review.
+    if (Types.ObjectId.isValid(sessionId) && await PracticeSession.exists({ _id: sessionId, userId, active: false })) return note
     const mean = (key: 'lectorScore' | 'correctness' | 'clarity' | 'completeness') => answers.reduce((sum, a) => sum + a[key], 0) / answers.length
     const scores = { lectorScore: mean('lectorScore'), correctness: mean('correctness'), clarity: mean('clarity'), completeness: mean('completeness') }
     const review = applyReviewAfterEvaluation({ easinessFactor: note.easinessFactor, interval: note.baseIntervalDays ?? note.interval, repetition: note.repetition }, scores, { studyMode: 'skill' }, now)
-    await Note.updateOne({ _id: note._id, lastCompletedSessionId: { $ne: sessionId } }, {
-      $set: { retentionHealth: review.retentionHealth, lectorScore: scores.lectorScore, easinessFactor: review.easinessFactor, repetition: review.repetition, baseIntervalDays: review.interval, reviewCompletedAt: now, lastPracticed: now, lastCompletedSessionId: sessionId },
+    const baseIntervalDays = scoreInterval(review.retentionHealth, note.schedulingPolicyVersion === SCHEDULING_POLICY_VERSION ? (note.baseIntervalDays ?? undefined) : undefined)
+    await Note.updateOne({ _id: note._id, lastCompletedSessionId: note.lastCompletedSessionId ?? null }, {
+      $set: { retentionHealth: review.retentionHealth, lectorScore: scores.lectorScore, easinessFactor: review.easinessFactor, repetition: review.repetition, baseIntervalDays, schedulingPolicyVersion: SCHEDULING_POLICY_VERSION, reviewCompletedAt: now, lastPracticed: now, lastCompletedSessionId: sessionId },
       $inc: { practiceCount: 1 },
     })
   }
   return rescheduleSubject(userId, noteId, now, true)
 }
 
+/** Re-read inputs after writes and compare-and-set dates: concurrent completions converge. */
+export async function rescheduleSubjects(userId: string, subjects?: string[], now = new Date(), completedNoteId?: string) {
+  const filter = { userId, ...(subjects ? { subject: { $in: subjects } } : {}) }
+  const readInputs = async () => {
+    const [topics, context] = await Promise.all([Note.find(filter).sort({ _id: 1 }), schedulingContext(userId)])
+    const fingerprint = JSON.stringify({ context, topics: topics.map(t => [t.id, t.subject, t.practiceCount, t.retentionHealth, t.baseIntervalDays, t.reviewCompletedAt, t.lastCompletedSessionId]) })
+    return { topics, context, fingerprint }
+  }
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const { topics, context, fingerprint } = await readInputs()
+    const today = calendarDay(now, context.timeZone)
+    const scores = new Map([...new Set(topics.map(t => t.subject))].map(subject => [subject, subjectRetention(topics.filter(t => t.subject === subject)) ?? 0]))
+    let conflicted = false
+    for (const topic of topics) {
+      if (topic.schedulingPolicyVersion !== SCHEDULING_POLICY_VERSION || topic.baseIntervalDays == null || !topic.reviewCompletedAt) continue
+      if (topic.id !== completedNoteId && topic.nextReviewDate && topic.nextReviewDate <= dayDate(today)) continue
+      const deadlines = context.deadlines.filter(d => !d.subject || d.subject === topic.subject)
+      const interval = deadlineInterval(frequencyInterval(topic.baseIntervalDays, topic.retentionHealth, scores.get(topic.subject)!), today, deadlines)
+      const proposed = addDays(calendarDay(topic.reviewCompletedAt, context.timeZone), interval)
+      const nextReviewDate = dayDate(proposed < today ? today : proposed)
+      const result = await Note.updateOne({ _id: topic._id, subject: topic.subject, lastCompletedSessionId: topic.lastCompletedSessionId ?? null, nextReviewDate: topic.nextReviewDate ?? null, retentionHealth: topic.retentionHealth }, { $set: { interval, nextReviewDate } })
+      if (!result.matchedCount) conflicted = true
+    }
+    if (!conflicted && (await readInputs()).fingerprint === fingerprint) return
+  }
+  throw new ApiError(409, 'SCHEDULE_RETRY', 'Your results are saved. Retry to finish updating your revision schedule.')
+}
+
 export async function rescheduleSubject(userId: string, noteId: string, now = new Date(), justCompleted = false) {
   const note = await Note.findOne({ _id: noteId, userId }).orFail()
-  const topics = await Note.find({ userId, subject: note.subject })
-  const subject = subjectRetention(topics) ?? 0
-  const user = await User.findById(userId)
-  const today = new Date(now.toISOString().slice(0, 10) + 'T00:00:00Z')
-  const deadline = await ImportantDate.findOne({ userId, subject: note.subject, date: { $gte: today }, priority: { $in: ['high', 'medium'] } }).sort({ date: 1 })
-  const calendar: CalendarContext = { studyMode: user?.calendarSettings?.studyMode ?? 'skill', examTargetDate: user?.calendarSettings?.examTargetDate }
-  for (const topic of topics) {
-    if (topic.baseIntervalDays == null || !topic.reviewCompletedAt) continue
-    if ((!justCompleted || topic._id.toString() !== noteId) && topic.nextReviewDate && topic.nextReviewDate <= today) continue
-    let interval = frequencyInterval(topic.baseIntervalDays, topic.retentionHealth, subject)
-    interval = applyExamModeCompression(interval, calendar, now)
-    interval = applyImportantDateCompression(interval, deadline?.date, now)
-    const next = new Date(topic.reviewCompletedAt.toISOString().slice(0, 10) + 'T00:00:00Z')
-    next.setUTCDate(next.getUTCDate() + interval)
-    await Note.updateOne({ _id: topic._id, lastCompletedSessionId: topic.lastCompletedSessionId }, { $set: { interval, nextReviewDate: next } })
-  }
-  return Note.findById(noteId).orFail()
+  await rescheduleSubjects(userId, [note.subject], now, justCompleted ? noteId : undefined)
+  return Note.findOne({ _id: noteId, userId }).orFail()
 }

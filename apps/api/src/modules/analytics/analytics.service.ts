@@ -1,3 +1,5 @@
+import { User } from '../../models/User.js'
+import { addDays, calendarDay, calendarDayStart, dayDate } from '../../shared/utils/calendar-day.js'
 import { Evaluation } from '../../models/Evaluation.js'
 import { Note } from '../../models/Note.js'
 import { fromPublicUserId } from '../../shared/utils/user-id.js'
@@ -9,17 +11,6 @@ import type {
   RecentExplanationResponse,
   RetentionHealthResponse,
 } from './analytics.schemas.js'
-
-function startOfTodayUtc(referenceDate = new Date()): Date {
-  return new Date(
-    Date.UTC(referenceDate.getUTCFullYear(), referenceDate.getUTCMonth(), referenceDate.getUTCDate()),
-  )
-}
-
-function endOfTodayUtc(referenceDate = new Date()): Date {
-  const start = startOfTodayUtc(referenceDate)
-  return new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1)
-}
 
 function formatTimestamp(value: Date): string {
   return value.toISOString().replace('T', ' ').slice(0, 16)
@@ -57,8 +48,11 @@ export async function getDashboardSummary(
   referenceDate = new Date(),
 ): Promise<DashboardSummaryResponse> {
   const userId = fromPublicUserId(publicUserId)
-  const todayStart = startOfTodayUtc(referenceDate)
-  const todayEnd = endOfTodayUtc(referenceDate)
+  const user = await User.findById(userId)
+  const timeZone = user?.calendarSettings?.timeZone ?? 'UTC'
+  const today = calendarDay(referenceDate, timeZone)
+  const todayStart = calendarDayStart(today, timeZone)
+  const todayEnd = new Date(calendarDayStart(addDays(today, 1), timeZone).getTime() - 1)
 
   const [notes, evaluationsToday, recentExplanations] = await Promise.all([
     Note.find({ userId }),
@@ -87,7 +81,7 @@ export async function getDashboardSummary(
 
   const dueTodayCount = notes.filter((note) => {
     if (!note.nextReviewDate) return false
-    return note.nextReviewDate <= todayEnd
+    return note.nextReviewDate <= dayDate(today)
   }).length
 
   return {
@@ -101,12 +95,13 @@ export async function getDashboardSummary(
 
 export async function getDueTodayNotes(publicUserId: string, referenceDate = new Date()) {
   const userId = fromPublicUserId(publicUserId)
-  const todayEnd = endOfTodayUtc(referenceDate)
+  const user = await User.findById(userId)
+  const todayEnd = dayDate(calendarDay(referenceDate, user?.calendarSettings?.timeZone ?? 'UTC'))
 
   const notes = await Note.find({
     userId,
     nextReviewDate: { $lte: todayEnd },
-  }).sort({ nextReviewDate: 1 })
+  }).sort({ nextReviewDate: 1, retentionHealth: 1, title: 1 })
 
   return notes.map(serializeNote)
 }

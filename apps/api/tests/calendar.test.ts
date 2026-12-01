@@ -24,7 +24,7 @@ describe('Calendar API (Phase 3)', () => {
     })
 
     expect(response.statusCode).toBe(200)
-    expect(response.json()).toEqual({ studyMode: 'exam' })
+    expect(response.json()).toEqual({ studyMode: 'exam', timeZone: 'UTC', timeZoneConfigured: false })
   })
 
   it('updates calendar settings', async () => {
@@ -44,6 +44,8 @@ describe('Calendar API (Phase 3)', () => {
     expect(response.statusCode).toBe(200)
     expect(response.json()).toEqual({
       studyMode: 'exam',
+      timeZone: 'UTC',
+      timeZoneConfigured: false,
       examTargetDate: '2026-12-25',
       examTitle: 'Final CS Midterm Exam',
     })

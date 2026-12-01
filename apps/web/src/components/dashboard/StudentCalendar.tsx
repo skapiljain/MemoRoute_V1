@@ -1,14 +1,18 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { ImportantDateItem, NoteItem, StudyModeType } from '../../context/NotesContext'
-import { getCalendarNoteLabel } from '../../lib/note-title'
+import { Link } from 'react-router-dom'
+import { useNotes } from '../../context/NotesContext'
+import { useAuth } from '../../context/AuthContext'
+import { useApi } from '../../lib/api/client'
+import { fetchRevisions, type RevisionCalendar, type RevisionOccurrence } from '../../lib/api/calendar.api'
 
 interface ExamMarker {
   title: string
 }
 
 interface DateItems {
-  revisions: NoteItem[]
+  revisions: RevisionOccurrence[]
   importantDates: ImportantDateItem[]
   exams: ExamMarker[]
 }
@@ -25,6 +29,7 @@ interface StudentCalendarProps {
   addImportantDate: (item: Omit<ImportantDateItem, 'id'>) => Promise<void>
 }
 
+const EMPTY_EVENTS: RevisionOccurrence[] = []
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 function localDateKey(date: Date): string {
@@ -53,9 +58,9 @@ function emptyDateItems(): DateItems {
 }
 
 function DateItemsList({ items, compact = false }: { items: DateItems; compact?: boolean }) {
-  const revisions = items.revisions.slice(0, compact ? 2 : 4)
-  const importantDates = items.importantDates.slice(0, compact ? 2 : 4)
-  const exams = items.exams.slice(0, compact ? 1 : 2)
+  const revisions = compact ? items.revisions.slice(0, 2) : items.revisions
+  const importantDates = compact ? items.importantDates.slice(0, 2) : items.importantDates
+  const exams = compact ? items.exams.slice(0, 1) : items.exams
   const hiddenCount = Math.max(0, items.revisions.length - revisions.length)
     + Math.max(0, items.importantDates.length - importantDates.length)
     + Math.max(0, items.exams.length - exams.length)
@@ -76,11 +81,15 @@ function DateItemsList({ items, compact = false }: { items: DateItems; compact?:
           {item.description && <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-white/55">{item.description}</p>}
         </div>
       ))}
-      {revisions.map((note) => (
-        <div key={note.id}>
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-[#e8c89b]">Revision</p>
-          <p className="mt-0.5 truncate text-xs font-medium text-white">{getCalendarNoteLabel(note)}</p>
-          <p className="mt-0.5 truncate text-[11px] text-white/50">{note.subject}</p>
+      {revisions.map((event) => (
+        <div key={event.id} className={`rounded-md border p-3 ${event.state === 'tentative' ? 'border-dashed border-white/20' : event.state === 'overdue' ? 'border-rose-300/30' : event.state === 'completed' ? 'border-emerald-300/20' : 'border-[#e8c89b]/25'}`}>
+          <p className={`text-[10px] font-semibold uppercase tracking-wide ${event.state === 'overdue' ? 'text-rose-300' : event.state === 'completed' ? 'text-emerald-300' : event.state === 'tentative' ? 'text-white/55' : 'text-[#e8c89b]'}`}>{event.state}{event.initialAssessment ? ' · Initial assessment' : ''}</p>
+          <p className="mt-1 text-xs font-medium text-white">{event.title}</p>
+          <p className="mt-1 text-[11px] text-white/60">{event.subject} · {event.retentionScore === null ? 'Not assessed' : `${event.retentionScore}% retention`}</p>
+          {!compact && <><p className="mt-2 text-xs leading-5 text-white/60">{event.explanation}</p>
+            {event.state === 'overdue' && <p className="mt-1 text-xs text-rose-200">Due {event.date}</p>}
+            {event.canPractice && <Link to={`/practice/${event.noteId}`} className="mt-3 inline-block text-xs font-semibold text-[#e8c89b] underline underline-offset-4">{event.initialAssessment ? 'Start assessment' : 'Start revision'}</Link>}
+          </>}
         </div>
       ))}
       {hiddenCount > 0 && <p className="text-[11px] text-white/45">And {hiddenCount} more</p>}
@@ -99,13 +108,20 @@ export function StudentCalendar({
   onRetry,
   addImportantDate,
 }: StudentCalendarProps) {
+  const { today: todayKey, timeZone } = useNotes()
+  const { isAuthenticated, isDemo } = useAuth()
+  const apiMode = useApi && isAuthenticated && !isDemo
+  const requestedDate = new URLSearchParams(window.location.search).get('revisionDate')
+  const parsedRequestedDate = requestedDate ? new Date(`${requestedDate}T00:00:00Z`) : null
+  const initialDate = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && parsedRequestedDate && !Number.isNaN(parsedRequestedDate.getTime()) && parsedRequestedDate.toISOString().slice(0, 10) === requestedDate ? requestedDate : todayKey
+  const [subject, setSubject] = useState('')
+  const [retry, setRetry] = useState(0)
   const [month, setMonth] = useState(() => {
-    const current = new Date()
+    const current = new Date(`${initialDate}T12:00:00`)
     return new Date(current.getFullYear(), current.getMonth(), 1)
   })
-  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [selectedDate, setSelectedDate] = useState<string | null>(initialDate)
   const [hoveredDate, setHoveredDate] = useState<string | null>(null)
-  const todayKey = new Date().toISOString().slice(0, 10)
   const [showAddForm, setShowAddForm] = useState(false)
   const [newTitle, setNewTitle] = useState('')
   const [newDate, setNewDate] = useState(todayKey)
@@ -120,6 +136,34 @@ export function StudentCalendar({
   const firstWeekday = new Date(year, monthIndex, 1).getDay()
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate()
 
+  const from = localDateKey(new Date(year, monthIndex, 1))
+  const to = localDateKey(new Date(year, monthIndex + 1, 0))
+  // Associate a response with the precise schedule inputs, without keeping mutable props in state.
+  const requestKey = JSON.stringify([from, to, subject, notes.map(n => [n.id, n.updatedAt, n.nextReviewDate, n.practiceCount, n.retentionHealth, n.subject]), importantDates, studyMode, examTargetDate, timeZone, todayKey, retry])
+  const [response, setResponse] = useState<{ key: string; data: RevisionCalendar | null; error: string } | null>(null)
+  const calendar = response?.key === requestKey ? response.data : null
+  const calendarError = response?.key === requestKey ? response.error : ''
+  const calendarLoading = apiMode && response?.key !== requestKey
+  useEffect(() => {
+    if (!apiMode || isLoading) return
+    let cancelled = false
+    fetchRevisions(from, to, subject || undefined)
+      .then(data => { if (!cancelled) setResponse({ key: requestKey, data, error: '' }) })
+      .catch(error => { if (!cancelled) setResponse({ key: requestKey, data: null, error: error instanceof Error ? error.message : 'Could not load revision dates.' }) })
+    return () => { cancelled = true }
+  }, [apiMode, isLoading, requestKey, from, to, subject])
+
+  const offlineEvents = useMemo<RevisionOccurrence[]>(() => notes.filter(n => n.nextReviewDate && (!subject || n.subject === subject)).map(n => ({
+    id: `${n.id}:scheduled`, noteId: n.id, title: n.title, subject: n.subject, date: n.nextReviewDate!.slice(0, 10),
+    state: n.nextReviewDate!.slice(0, 10) < todayKey ? 'overdue' : 'scheduled', initialAssessment: n.practiceCount === 0,
+    retentionScore: n.practiceCount ? n.retentionHealth : null, explanation: 'Saved revision date. Sign in to use the adaptive forecast.', canPractice: true,
+  })), [notes, subject, todayKey])
+  const events = apiMode ? calendar?.events ?? EMPTY_EVENTS : offlineEvents
+  const backlog = apiMode ? calendar?.backlog ?? [] : offlineEvents.filter(e => e.state === 'overdue')
+  const subjectOptions = calendar?.subjects ?? [...new Set([...notes.map(n => n.subject), ...importantDates.map(d => d.subject)])].sort()
+  const loading = isLoading || (calendarLoading && !refreshError)
+  const loadError = refreshError || calendarError
+
   const dateItems = useMemo(() => {
     const itemsByDate = new Map<string, DateItems>()
     const getItems = (key: string) => {
@@ -130,18 +174,15 @@ export function StudentCalendar({
       return created
     }
 
-    for (const note of notes) {
-      const key = dateKey(note.nextReviewDate)
-      if (key && key >= todayKey) getItems(key).revisions.push(note)
-    }
+    for (const event of events) getItems(event.date).revisions.push(event)
 
     for (const item of importantDates) {
       const key = dateKey(item.date)
-      if (key && key >= todayKey) getItems(key).importantDates.push(item)
+      if (key && (!subject || item.subject === subject)) getItems(key).importantDates.push(item)
     }
 
     const examKey = dateKey(examTargetDate)
-    if (studyMode === 'exam' && examKey && examKey >= todayKey && examTitle.trim()) {
+    if (studyMode === 'exam' && examKey && examTitle.trim()) {
       const sameImportantDateExists = importantDates.some(
         (item) => dateKey(item.date) === examKey && item.title.trim().toLowerCase() === examTitle.trim().toLowerCase(),
       )
@@ -149,7 +190,7 @@ export function StudentCalendar({
     }
 
     return itemsByDate
-  }, [notes, importantDates, studyMode, examTargetDate, examTitle, todayKey])
+  }, [events, importantDates, studyMode, examTargetDate, examTitle, subject])
 
   let monthEventsCount = 0
   for (let day = 1; day <= daysInMonth; day += 1) {
@@ -199,15 +240,15 @@ export function StudentCalendar({
   }
 
   return (
-    <section className="mt-10" aria-labelledby="upcoming-calendar-title">
+    <section id="revision-calendar" className="mt-10 scroll-mt-6" aria-labelledby="upcoming-calendar-title">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-[#e8c89b]"><CalendarDays className="h-4 w-4" /><p className="text-sm font-medium">Plan ahead</p></div>
-          <h2 id="upcoming-calendar-title" className="mt-1 text-xl font-semibold text-white">Upcoming calendar</h2>
+          <h2 id="upcoming-calendar-title" className="mt-1 text-xl font-semibold text-white">Revision calendar</h2>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-white/55" aria-label="Calendar legend">
-            <span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#e8c89b]" />Revision</span>
+            <span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#e8c89b]" />Scheduled</span><span className="text-white/50">Tentative</span><span className="text-rose-300">Overdue</span><span className="text-emerald-300">Completed</span>
             <span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-sky-300" />Test or important date</span>
           </div>
           <button type="button" onClick={() => setShowAddForm((current) => !current)} aria-expanded={showAddForm} className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-2 text-xs font-medium text-white/65 transition hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e8c89b]">
@@ -216,6 +257,11 @@ export function StudentCalendar({
         </div>
       </div>
 
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <label className="text-xs text-white/65">Subject <select value={subject} onChange={e => setSubject(e.target.value)} className="ml-2 rounded-md border border-white/15 bg-[#151719] px-3 py-2 text-white"><option value="">All subjects</option>{subjectOptions.map(name => <option key={name} value={name}>{name}</option>)}</select></label>
+        <p className="text-xs text-white/50">Timezone: {timeZone}. {calendar ? `Tentative forecast through ${calendar.forecastThrough}.` : 'Tentative forecasts cover the next 30 days.'}</p>
+      </div>
+      {backlog.length > 0 && <details className="mb-4 rounded-xl border border-rose-300/25 bg-rose-300/5 p-4"><summary className="cursor-pointer text-sm font-semibold text-rose-200">{backlog.length} overdue {backlog.length === 1 ? 'revision' : 'revisions'} · review these first</summary><p className="my-3 text-xs text-white/60">These keep their original dates. Tentative repeats resume after completion.</p><div className="max-h-80 overflow-y-auto"><DateItemsList items={{ revisions: backlog, importantDates: [], exams: [] }} /></div></details>}
       <div className="rounded-xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
         {showAddForm && (
           <form onSubmit={(event) => void handleAddDate(event)} className="mb-5 rounded-lg border border-white/10 bg-black/10 p-4" aria-label="Add a test or important date">
@@ -242,7 +288,7 @@ export function StudentCalendar({
           </div>
         </div>
 
-        {isLoading ? (
+        {loading ? (
           <p className="flex min-h-40 items-center justify-center text-sm text-white/45" role="status">Loading your calendar…</p>
         ) : (
           <>
@@ -293,7 +339,7 @@ export function StudentCalendar({
                   >
                     <span className="leading-none">{day}</span>
                     <span className="flex h-2 items-center gap-1" aria-hidden="true">
-                      {hasRevisions && <span className="h-1.5 w-1.5 rounded-full bg-[#e8c89b]" />}
+                      {[...new Set(items.revisions.map(e => e.state))].map(state => <span key={state} className={`h-1.5 w-1.5 rounded-full ${state === 'overdue' ? 'bg-rose-300' : state === 'completed' ? 'bg-emerald-300' : state === 'tentative' ? 'border border-white/50' : 'bg-[#e8c89b]'}`} />)}
                       {hasImportantDates && <span className="h-1.5 w-1.5 rounded-full bg-sky-300" />}
                       {isToday && <span className="h-1 w-1 rounded-full bg-white/75" />}
                     </span>
@@ -309,15 +355,15 @@ export function StudentCalendar({
               })}
             </div>
 
-            {refreshError && (
+            {loadError && (
               <div className="mt-4 flex flex-col gap-2 rounded-md border border-rose-300/15 bg-rose-300/[0.04] px-3 py-3 sm:flex-row sm:items-center sm:justify-between" role="alert">
-                <p className="text-xs text-rose-100/80">Could not refresh your study dates. You can retry without leaving this page.</p>
-                <button type="button" onClick={() => void onRetry()} disabled={isLoading} className="w-fit rounded-md border border-rose-200/20 px-3 py-1.5 text-xs font-medium text-rose-100 transition hover:bg-rose-200/10 disabled:opacity-50">{isLoading ? 'Retrying…' : 'Retry'}</button>
+                <p className="text-xs text-rose-100/80">{loadError}</p>
+                <button type="button" onClick={() => { setRetry(v => v + 1); void onRetry() }} disabled={loading} className="w-fit rounded-md border border-rose-200/20 px-3 py-1.5 text-xs font-medium text-rose-100 transition hover:bg-rose-200/10 disabled:opacity-50">{loading ? 'Retrying…' : 'Retry'}</button>
               </div>
             )}
-            {!refreshError && monthEventsCount === 0 && <p className="mt-4 text-xs text-white/40">No revisions or important dates scheduled this month.</p>}
+            {!loadError && monthEventsCount === 0 && <p className="mt-4 text-xs text-white/40">No revisions or important dates scheduled this month.</p>}
             {selectedDate && (
-              <div className="mt-4 rounded-lg border border-white/10 bg-black/10 p-4" aria-live="polite">
+              <div className="mt-4 max-h-[32rem] overflow-y-auto rounded-lg border border-white/10 bg-black/10 p-4" aria-live="polite">
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-white/40">Selected date</p>
@@ -331,7 +377,7 @@ export function StudentCalendar({
           </>
         )}
       </div>
-      <p className="mt-2 text-xs text-white/40">Hover or focus a marked day for details. Select a date to keep its details open.</p>
+      <p className="mt-2 text-xs text-white/40">Select a day to see every session. Tentative repeats assume you complete earlier revisions; actual quiz results update your plan.</p>
     </section>
   )
 }

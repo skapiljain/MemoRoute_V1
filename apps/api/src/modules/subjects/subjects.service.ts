@@ -1,3 +1,5 @@
+import { User } from '../../models/User.js'
+import { addDays, calendarDay, dayDate } from '../../shared/utils/calendar-day.js'
 import { Subject } from '../../models/Subject.js'
 import { subjectRetention } from '../analytics/frequency.service.js'
 import { Note } from '../../models/Note.js'
@@ -30,8 +32,8 @@ export async function listSubjects(publicUserId: string): Promise<SubjectSummary
     ]),
   ])
   const notes = await Note.find({ userId })
-  const tomorrow = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z')
-  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
+  const user = await User.findById(userId)
+  const tomorrow = dayDate(addDays(calendarDay(new Date(), user?.calendarSettings?.timeZone ?? 'UTC'), 1))
   const topicsBySubject = new Map(topicCounts.map((item) => [item._id, item.count]))
   const resourcesBySubject = new Map(resourceCounts.map((item) => [item._id, item.count]))
   const registered = await Subject.find({ userId })
