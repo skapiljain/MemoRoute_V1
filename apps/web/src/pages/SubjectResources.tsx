@@ -63,15 +63,19 @@ export function SubjectsPage() {
   }, [])
 
   useEffect(() => {
+    let active = true
+    setTopics([])
+    setError('')
     if (!selected) {
-      setTopics([])
+      setTopicsLoading(false)
       return
     }
     setTopicsLoading(true)
     fetchSubjectTopics(selected)
-      .then(setTopics)
-      .catch((caught) => setError(caught instanceof Error ? caught.message : 'Could not load topics.'))
-      .finally(() => setTopicsLoading(false))
+      .then((result) => { if (active) setTopics(result) })
+      .catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : 'Could not load topics.') })
+      .finally(() => { if (active) setTopicsLoading(false) })
+    return () => { active = false }
   }, [selected])
 
   if (!isAuthenticated) return <Navigate to="/login" replace />
@@ -148,15 +152,19 @@ export function ResourcesPage() {
   }, [])
 
   useEffect(() => {
+    let active = true
+    setResources([])
+    setError('')
     if (!selected) {
-      setResources([])
+      setLoading(false)
       return
     }
     setLoading(true)
     fetchSubjectResources(selected)
-      .then(setResources)
-      .catch((caught) => setError(caught instanceof Error ? caught.message : 'Could not load resources.'))
-      .finally(() => setLoading(false))
+      .then((result) => { if (active) setResources(result) })
+      .catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : 'Could not load resources.') })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
   }, [selected])
 
   if (!isAuthenticated) return <Navigate to="/login" replace />
@@ -233,7 +241,7 @@ export function ResourcesPage() {
       ) : (
         <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
           <section className="space-y-4 rounded-xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
-            <label className="block"><span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-white/60">Subject</span><select value={selected} onChange={(event) => { setSelected(event.target.value); setFile(null); setError(''); setNotice('') }} className="w-full rounded-lg border border-white/10 bg-[#191b1c] px-3 py-3 text-sm text-white outline-none focus:border-[#e8c89b]/50">{subjects.map((subject) => <option key={subject.name} value={subject.name}>{subject.name}</option>)}</select></label>
+            <label className="block"><span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-white/60">Subject</span><select value={selected} disabled={uploading} onChange={(event) => { setSelected(event.target.value); setFile(null); setError(''); setNotice('') }} className="w-full rounded-lg border border-white/10 bg-[#191b1c] px-3 py-3 text-sm text-white outline-none focus:border-[#e8c89b]/50">{subjects.map((subject) => <option key={subject.name} value={subject.name}>{subject.name}</option>)}</select></label>
             <div className="rounded-lg border border-dashed border-white/15 p-4">
               <p className="text-sm font-semibold text-white">Add a resource</p>
               <p className="mt-1 text-xs leading-5 text-white/60">PDF, DOCX, TXT, Markdown, PNG, JPEG, or WebP · up to 10 MB</p>
