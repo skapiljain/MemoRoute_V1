@@ -2,6 +2,8 @@ import type { ImportantDateItem, StudyModeType } from '../../context/NotesContex
 import { api } from './client'
 
 export interface CalendarSettings {
+  timeZone?: string
+  timeZoneConfigured?: boolean
   studyMode: StudyModeType
   examTargetDate?: string
   examTitle?: string
@@ -12,7 +14,7 @@ export async function fetchCalendarSettings(): Promise<CalendarSettings> {
 }
 
 export async function updateCalendarSettings(
-  settings: CalendarSettings,
+  settings: Partial<CalendarSettings>,
 ): Promise<CalendarSettings> {
   return api<CalendarSettings>('/calendar/settings', {
     method: 'POST',
@@ -48,4 +50,35 @@ export async function deleteImportantDate(
   return api<{ success: boolean; deletedId: string }>(`/calendar/important-dates/${id}`, {
     method: 'DELETE',
   })
+}
+
+export interface RevisionOccurrence {
+  id: string
+  noteId: string
+  title: string
+  subject: string
+  date: string
+  state: 'scheduled' | 'tentative' | 'overdue' | 'completed'
+  initialAssessment: boolean
+  retentionScore: number | null
+  explanation: string
+  sourceSessionId?: string
+  deadline?: string
+  canPractice: boolean
+}
+export interface RevisionCalendar {
+  today: string
+  timeZone: string
+  from: string
+  to: string
+  forecastThrough: string
+  subjects: string[]
+  subjectScores: Record<string, number | null>
+  events: RevisionOccurrence[]
+  backlog: RevisionOccurrence[]
+}
+export function fetchRevisions(from: string, to: string, subject?: string): Promise<RevisionCalendar> {
+  const query = new URLSearchParams({ from, to })
+  if (subject) query.set('subject', subject)
+  return api(`/calendar/revisions?${query}`)
 }

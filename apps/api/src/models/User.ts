@@ -5,6 +5,7 @@ const calendarSettingsSchema = new Schema(
     studyMode: { type: String, enum: ['exam', 'skill'], default: 'exam' },
     examTargetDate: { type: Date },
     examTitle: { type: String },
+    timeZone: { type: String },
   },
   { _id: false },
 )

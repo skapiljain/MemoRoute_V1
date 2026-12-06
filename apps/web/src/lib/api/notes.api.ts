@@ -23,11 +23,15 @@ export type UpdateNoteInput = Partial<
 >
 
 export async function fetchNotes(params?: {
+  page?: number
+  limit?: number
   subject?: string
   search?: string
   searchMode?: 'text' | 'semantic'
 }): Promise<NoteItem[]> {
   const query = new URLSearchParams()
+  if (params?.page) query.set('page', String(params.page))
+  if (params?.limit) query.set('limit', String(params.limit))
   if (params?.subject) query.set('subject', params.subject)
   if (params?.search) query.set('search', params.search)
   if (params?.searchMode) query.set('searchMode', params.searchMode)
@@ -169,4 +173,13 @@ export async function deleteStudyMaterial(
   return api<{ success: boolean; deletedId: string }>(`/notes/${noteId}/materials/${resourceId}`, {
     method: 'DELETE',
   })
+}
+
+export async function fetchAllNotes(): Promise<NoteItem[]> {
+  const notes: NoteItem[] = []
+  for (let page = 1; ; page++) {
+    const batch = await fetchNotes({ page, limit: 100 })
+    notes.push(...batch)
+    if (batch.length < 100) return notes
+  }
 }
