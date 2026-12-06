@@ -317,13 +317,13 @@ function PracticeSession({ noteId }: { noteId: string }) {
   const submitAnswer = async () => {
     if (!question || currentResult || busy) return
     if (mode === 'text' && !answer.trim()) { setError('Write an answer before continuing.'); return }
-    if (mode === 'voice' && (!recordedAudio || !transcript)) { setError('Record your answer and wait for its transcript.'); return }
+    if (mode === 'voice' && (!recordedAudio || !transcript?.trim())) { setError('Record your answer and wait for its transcript.'); return }
     setBusy(true)
     setError('')
     try {
       const result = mode === 'text'
         ? await submitTextEvaluation({ noteId, explanationText: answer.trim(), questionId: question.id, sessionId })
-        : await submitVoiceEvaluation({ noteId, audioBlob: recordedAudio!.blob, filename: recordedAudio!.filename, questionId: question.id, sessionId })
+        : await submitVoiceEvaluation({ noteId, audioBlob: recordedAudio!.blob, explanationText: transcript!.trim(), filename: recordedAudio!.filename, questionId: question.id, sessionId })
       setResults((previous) => [...previous, { question: question.question, result }])
       await applyEvaluationResult(result, mode)
     } catch (caught) {
@@ -378,7 +378,7 @@ function PracticeSession({ noteId }: { noteId: string }) {
               <button type="button" disabled={busy} onClick={() => setMode('voice')} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'voice' ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white'}`}><Mic className="h-4 w-4" /> Speak answer</button>
             </div>
             {mode === 'text' ? <textarea aria-label="Your answer" rows={8} disabled={busy} value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Start with what you remember…" className="mt-4 w-full resize-y rounded-lg border border-white/10 bg-black/20 px-4 py-4 text-sm leading-6 text-white outline-none placeholder:text-white/60 focus:border-[#e8c89b]/50" /> : <fieldset disabled={busy} className="mt-4"><VoiceExplanationRecorder key={`${noteId}-${index}`} topic={note.title} onAudioChange={setRecordedAudio} onTranscriptChange={setTranscript} /></fieldset>}
-            <div className="mt-5 flex justify-end"><button type="button" onClick={() => void submitAnswer()} disabled={busy || (mode === 'voice' && (!transcript || !recordedAudio))} className={buttonClass}>{busy ? 'Evaluating…' : 'Evaluate answer'}</button></div>
+            <div className="mt-5 flex justify-end"><button type="button" onClick={() => void submitAnswer()} disabled={busy || (mode === 'voice' && (!transcript?.trim() || !recordedAudio))} className={buttonClass}>{busy ? 'Evaluating…' : 'Evaluate answer'}</button></div>
           </> : <div className="mt-6 space-y-4">
             <div className="flex items-center gap-3 text-emerald-300"><Check className="h-5 w-5" /><h3 className="font-semibold">Answer saved · {currentResult.lectorScore.toFixed(1)}/10</h3></div>
             <div className="rounded-lg border border-white/10 bg-black/20 p-4"><p className="text-xs font-bold uppercase tracking-wider text-[#e8c89b]">Your answer</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-white/80">{currentResult.transcript || (mode === 'text' ? answer : transcript)}</p></div>

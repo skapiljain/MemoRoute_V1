@@ -229,7 +229,7 @@ async function evaluateAnswer(
       }
 
       const stt = createSTTProvider()
-      transcript = await runStage(pipelineRun._id, 'transcription', async () => {
+      const recognizedTranscript = await runStage(pipelineRun._id, 'transcription', async () => {
         try {
           return await stt.transcribe(input.audioBuffer!, input.audioMimeType ?? 'audio/webm')
         } catch (error) {
@@ -242,6 +242,8 @@ async function evaluateAnswer(
           throw error
         }
       })
+      // Keep audio validation and stage tracking, then use the learner's confirmed wording.
+      transcript = transcript || recognizedTranscript
     }
 
     if (!transcript) {
