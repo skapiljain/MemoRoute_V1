@@ -1,6 +1,8 @@
 # QA audit report
 
-Audit completed for the locally accessible scope at 2026-12-06 10:43 IST. Branch: `audit/full-project-qa`; baseline: `95aad2a`. No audit commits were pushed or merged. User input `testing_prompt.txt` remains untracked and preserved.
+Latest follow-up: [FURTHER_TESTING_REPORT.md](FURTHER_TESTING_REPORT.md). Initial audit evidence below is retained; follow-up outcomes supersede the earlier testing limitations.
+
+Initial audit completed for the locally accessible scope at 2026-12-06 10:43 IST. Branch: `audit/full-project-qa`; baseline: `95aad2a`. No audit commits were pushed or merged. User input `testing_prompt.txt` remains untracked and preserved.
 
 ## Project overview and scope
 
@@ -15,11 +17,11 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 - Original baseline: 124/124 tests in 25 files passed; both application builds and API type checking passed. Web lint returned 51 warnings and zero errors.
 - Initial security scan: 15 affected package entries (4 critical, 7 high, 3 moderate, 1 low). Final scan: zero known npm advisories. Scan results describe the scanned dependency tree at audit time, not an assurance of no vulnerabilities.
 - Eight failing security reproduction cases, one failing semantic-search case and browser failures were recorded before fixes. Later checks also exposed auth throttling and delayed auth restoration failures.
-- Final: 145/145 API tests in 27 files, 12/12 browser/runtime scenarios; both builds and type checks pass. Lint still has 51 warnings; API line coverage is 72.22%.
+- Initial audit final snapshot: 145/145 API tests and 12/12 browser/runtime scenarios. Follow-up: **147/147 API tests**, **38 browser case executions**, five live adapter checks, nine container checks and five Kubernetes checks pass. Builds/type checks pass; lint retains 51 warnings; API line coverage is **72.28%**. See the follow-up report for counting and limitations.
 
 ## Defect summary
 
-24 root-cause findings: High 12, Medium 10, Low 2. 20 are verified resolved; 4 have implemented changes with runtime validation pending. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed.
+30 root-cause findings: High 14, Medium 14, Low 2. 29 are verified within the documented local scope; QA-020 still requires real Jenkins/registry acceptance. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed.
 
 | Bug ID | Module | Bug description/root cause | Severity | Priority | Fix summary | Status | Commit reference |
 |---|---|---|---|---|---|---|---|
@@ -35,18 +37,24 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 | QA-010 | Dependencies | npm audit reported 15 affected dependency entries: 4 critical, 7 high, 3 moderate and 1 low, including development tooling. This does not mean 15 exploitable production paths. | High | P1 | Apply compatible lockfile patches; upgrade Zod to 4.6.7 and pin matching Vitest/coverage 4.1.12. npm 11 resolved an npm 10 internal peer-resolution crash. | Verified | 7eb3657 |
 | QA-011 | Login accessibility | Browser label queries found zero email/password controls because labels had no association. | Low | P3 | Associate labels/inputs, add password-toggle accessible name, autocomplete and required fields. | Verified | 2547755 |
 | QA-012 | Topic attachments | Choose a file and save a new topic; the materials endpoint returned an empty list. Only a text representation or filename was saved. | High | P1 | Upload the selected file after topic creation. Keep the saved topic ID for in-form retries, and freeze saved fields to prevent misleading edits. | Verified | 2547755 |
-| QA-013 | Spotlight lifecycle | Cleanup created new anonymous functions instead of removing registered enter/leave listeners. Repeated mounts accumulate handlers. | Low | P3 | Register and remove the same function references. | Implemented; runtime verification pending | 2547755 |
+| QA-013 | Spotlight lifecycle | Cleanup created new anonymous functions instead of removing registered enter/leave listeners. Repeated mounts accumulate handlers. | Low | P3 | Register and remove the same function references. | Verified in follow-up: 30/30 listeners removed | 2547755 |
 | QA-014 | Calendar PATCH compatibility | After the Zod 4 upgrade, parsing a title-only deadline edit inserted priority=medium, overwriting high priority. This was introduced during the audit and corrected before closure. | Medium | P2 | Give PATCH priority an explicitly optional schema without the create default. | Verified | 7eb3657 |
 | QA-015 | OpenAPI runtime asset | Change working directory before requesting OpenAPI; the spec path used cwd and failed outside apps/api. | Medium | P2 | Resolve the runtime asset relative to the source/compiled module. | Verified | 2547755 |
 | QA-016 | Speech provider errors | A successful HTTP response containing malformed JSON, null or numeric text caused untyped parsing/type errors. | Medium | P2 | Validate JSON shape and return a typed provider failure; preserve the empty-transcript error for blank strings. | Verified | 2547755 |
 | QA-017 | Semantic search | Query indexed persisted notes with a positive matching embedding; result serialization returned 500 because object spread removed Mongoose document accessors. | High | P1 | Rank wrappers containing the original document and serialize that document. | Verified | 2547755 |
 | QA-018 | Session restoration | Delay auth/me by 500 ms and navigate directly to a protected route; it redirected before saved authentication was restored. | High | P1 | Keep route rendering behind the existing auth loading state. | Verified | 2547755 |
 | QA-019 | Development host validation | The Vite server and preview configuration explicitly permitted all Host headers. | Medium | P2 | Use Vite default host validation. The first new probe used fetch, which did not transmit the custom Host as intended; the corrected native HTTP probe verifies actual rejection. | Verified | 2547755 |
-| QA-020 | CI deployment | Main builds images tagged with its build number and deploys those tags, but only develop published images. | High | P1 | Publish images for main and develop before deployment. | Implemented; runtime verification pending | 0502e78 |
-| QA-021 | Database deployment | MongoDB data was mounted through emptyDir, so pod recreation discarded persisted application state. | High | P1 | Declare a 10 GiB PVC and use a Recreate deployment strategy for a single MongoDB volume. Requires a working default StorageClass. | Implemented; runtime verification pending | 0502e78 |
+| QA-020 | CI deployment | Main builds images tagged with its build number and deploys those tags, but only develop published images. | High | P1 | Publish images for main and develop before deployment. | Partial: real Jenkins/registry acceptance pending | 0502e78 |
+| QA-021 | Database deployment | MongoDB data was mounted through emptyDir, so pod recreation discarded persisted application state. | High | P1 | Declare a 10 GiB PVC and use a Recreate deployment strategy for a single MongoDB volume. Requires a working default StorageClass. | Verified in disposable kind; production migration not performed | 0502e78 |
 | QA-022 | Worker scheduling | Cron jobs claimed UTC in logs but inherited the host timezone. | Medium | P2 | Set timezone=UTC explicitly on both cron registrations. | Verified | 2547755 |
 | QA-023 | Authentication throttling | Outside test mode the sixth login attempt returned 500. The limiter returned an object that the global handler did not recognize as an API error. | Medium | P2 | Return a typed 429 rate-limit error from the limiter. | Verified | 2547755 |
-| QA-024 | Compose defaults | Production Compose overrode file-provided JWT credentials with a known fallback and enabled the demo account with a shared default password. | High | P1 | Use env_file for JWT/password; disable demo account by default. Production JWT validation enforces required configuration. | Implemented; runtime verification pending | 0502e78 |
+| QA-024 | Compose defaults | Production Compose overrode file-provided JWT credentials with a known fallback and enabled the demo account with a shared default password. | High | P1 | Use env_file for JWT/password; disable demo account by default. Production JWT validation enforces required configuration. | Verified with synthetic Compose config and production containers | 0502e78 |
+| QA-025 | Docker build context | Original ignore rules included nested .env and .aws canaries in an actual Docker build. | High | P1 | Exclude nested environment files, credential/agent directories and audit artifacts. | Verified in follow-up | a1be7eb |
+| QA-026 | Text contrast | Axe found 35 text nodes below required contrast across seven of eight scanned pages. | Medium | P2 | Increase subdued text opacity while retaining the existing theme. | Verified in follow-up | f786cd3 |
+| QA-027 | Chart accessibility | The SVG had role=img while containing focusable interactive points; axe reported nested-interactive. | Medium | P2 | Use a labeled group for the interactive chart and support Enter/Space on data points. | Verified in follow-up | f786cd3 |
+| QA-028 | Readiness/liveness | A missing database returned HTTP 200 degraded; no independent liveness route existed. Both new regression cases failed. | High | P1 | Return 503 from readiness when the database is unavailable; add /api/v1/health/live and point Kubernetes liveness at it. | Verified in follow-up | a1be7eb |
+| QA-029 | MongoDB readiness | The pod was marked ready while mongosh still received connection refused. | Medium | P2 | Require a successful database ping before the pod is ready. | Verified in follow-up | a1be7eb |
+| QA-030 | OpenAPI contract | The existing specification had duplicate description/responses keys and a response block attached to the wrong operation. | Medium | P2 | Remove duplicate keys and restore the text-resource creation response to its operation; document health statuses. | Verified in follow-up | a1be7eb |
 
 ## Detailed reproductions, expected outcomes and retesting
 
@@ -172,13 +180,15 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 
 ### QA-013: Spotlight lifecycle
 
-**Severity:** Low. **Status:** Implemented; runtime verification pending. **Commit:** `2547755`.
+**Severity:** Low. **Status:** Verified in follow-up: 30/30 listeners removed. **Commit:** `2547755`.
 
 **Preconditions and reproduction/root cause:** Cleanup created new anonymous functions instead of removing registered enter/leave listeners. Repeated mounts accumulate handlers.
 
 **Expected behavior and fix:** Register and remove the same function references.
 
-**Verification/evidence:** source diff and builds; no instrumented component lifecycle test. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+**Initial verification/evidence (superseded by follow-up below):** source diff and builds; no instrumented component lifecycle test. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+Follow-up verification: see [the additional execution report](FURTHER_TESTING_REPORT.md).
 
 ### QA-014: Calendar PATCH compatibility
 
@@ -242,7 +252,7 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 
 ### QA-020: CI deployment
 
-**Severity:** High. **Status:** Implemented; runtime verification pending. **Commit:** `0502e78`.
+**Severity:** High. **Status:** Partial: real Jenkins/registry acceptance pending. **Commit:** `0502e78`.
 
 **Preconditions and reproduction/root cause:** Main builds images tagged with its build number and deploys those tags, but only develop published images.
 
@@ -250,15 +260,19 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 
 **Verification/evidence:** Jenkins stage/condition review; no Jenkins controller available. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
 
+Follow-up verification: see [the additional execution report](FURTHER_TESTING_REPORT.md).
+
 ### QA-021: Database deployment
 
-**Severity:** High. **Status:** Implemented; runtime verification pending. **Commit:** `0502e78`.
+**Severity:** High. **Status:** Verified in disposable kind; production migration not performed. **Commit:** `0502e78`.
 
 **Preconditions and reproduction/root cause:** MongoDB data was mounted through emptyDir, so pod recreation discarded persisted application state.
 
 **Expected behavior and fix:** Declare a 10 GiB PVC and use a Recreate deployment strategy for a single MongoDB volume. Requires a working default StorageClass.
 
-**Verification/evidence:** manifest review; Docker daemon absent; no isolated Kubernetes cluster. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+**Initial verification/evidence (superseded by follow-up below):** manifest review; Docker daemon absent; no isolated Kubernetes cluster. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+Follow-up verification: see [the additional execution report](FURTHER_TESTING_REPORT.md).
 
 ### QA-022: Worker scheduling
 
@@ -282,18 +296,20 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 
 ### QA-024: Compose defaults
 
-**Severity:** High. **Status:** Implemented; runtime verification pending. **Commit:** `0502e78`.
+**Severity:** High. **Status:** Verified with synthetic Compose config and production containers. **Commit:** `0502e78`.
 
 **Preconditions and reproduction/root cause:** Production Compose overrode file-provided JWT credentials with a known fallback and enabled the demo account with a shared default password.
 
 **Expected behavior and fix:** Use env_file for JWT/password; disable demo account by default. Production JWT validation enforces required configuration.
 
-**Verification/evidence:** docker compose config --quiet passes; actual container startup unavailable. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+**Initial verification/evidence (superseded by follow-up below):** docker compose config --quiet passes; actual container startup unavailable. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+Follow-up verification: see [the additional execution report](FURTHER_TESTING_REPORT.md).
 
 ## Remaining findings and rollout constraints
 
-- **QA-013:** Listener removal now uses matching references; lifecycle instrumentation remains unverified. Builds and static diff review do not prove memory leak resolution under repeated mounts.
-- **QA-020/021/024:** Infrastructure fixes are reviewed and Compose parses, but Jenkins/container/cluster behavior remains unverified. **Back up and migrate existing MongoDB data before applying the PVC change**; a new claim does not automatically migrate an existing emptyDir. Configure a StorageClass, backups and restore tests. Supply a unique JWT secret through `apps/api/.env`/deployment secrets. Explicit demo enablement also requires its own configured password.
+- **QA-013:** Follow-up instrumentation confirms 30 listeners removed across ten mounts, with none remaining. This verifies the handler lifecycle, not a general heap-leak audit.
+- **QA-020/021/024:** Containers, synthetic Compose security, and local Kubernetes persistence/rollout now pass. Real Jenkins/registry publishing remains unverified. **Back up and migrate existing MongoDB data before applying the PVC change**; a new claim does not automatically migrate an existing emptyDir. Configure a StorageClass, backups and restore tests. Supply a unique JWT secret through `apps/api/.env`/deployment secrets. Explicit demo enablement also requires its own configured password.
 - Real Stripe payment and signature verification are still not implemented; production billing fails closed rather than granting free paid access. Email provider is also a mock; these are existing missing integrations, not completed integrations.
 - Auth throttling uses an in-process IP store; production proxy trust and multi-instance throttling must be configured and tested for the intended topology. In-memory request buckets and optional evaluation queue do not provide distributed guarantees. The queue is not enabled in the tested synchronous flow.
 - 51 React lint warnings remain (effect/state, refs, fast-refresh exports and legacy screen warnings). Broad React refactoring was avoided without reproduced failures; no warnings or assertions were disabled.
@@ -304,4 +320,66 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 
 See [TESTING_REPORT.md](TESTING_REPORT.md), [AUDIT_PROGRESS.md](AUDIT_PROGRESS.md), [test cases](artifacts/qa/test-case-register.md), and [artifact index](artifacts/qa/README.md). Mocked provider tests establish application contracts, not correctness of live AI judgments, recognition, OCR, charging or delivery. Local HTTP timing cannot establish production capacity.
 
-**Production assessment: Requires Further Testing.** The verified local flows are improved and regressions pass. External integrations, deployment persistence/rollout, browser compatibility and sustained load remain release gates. No claim of complete security or production readiness is made.
+**Production assessment: Requires Further Testing.** The verified local flows are improved and regressions pass. Local containers, persistence/rollout, three browser engines, a bounded load run and five live AI adapter checks now pass. Real CI publishing, unimplemented Stripe/email, cloud storage account permissions and manual hardware/accessibility acceptance remain release gates. No claim of complete security or production readiness is made.
+
+## Findings from further testing
+
+### QA-025: Docker build context
+
+Severity: **High**. Priority: **P1**. Status: **Verified locally**. Commit: `a1be7eb`.
+
+Reproduction/root cause: Original ignore rules included nested .env and .aws canaries in an actual Docker build.
+
+Expected behavior/fix: Exclude nested environment files, credential/agent directories and audit artifacts.
+
+Evidence: CTX-01; before=true/true, after=false/false. Reproducible tools and raw results are indexed in [the follow-up report](FURTHER_TESTING_REPORT.md).
+
+### QA-026: Text contrast
+
+Severity: **Medium**. Priority: **P2**. Status: **Verified locally**. Commit: `f786cd3`.
+
+Reproduction/root cause: Axe found 35 text nodes below required contrast across seven of eight scanned pages.
+
+Expected behavior/fix: Increase subdued text opacity while retaining the existing theme.
+
+Evidence: A11Y-01: zero A/AA rule violations on eight scanned pages. Reproducible tools and raw results are indexed in [the follow-up report](FURTHER_TESTING_REPORT.md).
+
+### QA-027: Chart accessibility
+
+Severity: **Medium**. Priority: **P2**. Status: **Verified locally**. Commit: `f786cd3`.
+
+Reproduction/root cause: The SVG had role=img while containing focusable interactive points; axe reported nested-interactive.
+
+Expected behavior/fix: Use a labeled group for the interactive chart and support Enter/Space on data points.
+
+Evidence: A11Y-01: nested-interactive no longer reported. Reproducible tools and raw results are indexed in [the follow-up report](FURTHER_TESTING_REPORT.md).
+
+### QA-028: Readiness/liveness
+
+Severity: **High**. Priority: **P1**. Status: **Verified locally**. Commit: `a1be7eb`.
+
+Reproduction/root cause: A missing database returned HTTP 200 degraded; no independent liveness route existed. Both new regression cases failed.
+
+Expected behavior/fix: Return 503 from readiness when the database is unavailable; add /api/v1/health/live and point Kubernetes liveness at it.
+
+Evidence: Two API regressions; CTR-07; K8S-05 outage and recovery. Reproducible tools and raw results are indexed in [the follow-up report](FURTHER_TESTING_REPORT.md).
+
+### QA-029: MongoDB readiness
+
+Severity: **Medium**. Priority: **P2**. Status: **Verified locally**. Commit: `a1be7eb`.
+
+Reproduction/root cause: The pod was marked ready while mongosh still received connection refused.
+
+Expected behavior/fix: Require a successful database ping before the pod is ready.
+
+Evidence: Initial K8S-02 failure; K8S-01 through K8S-05 now pass. Reproducible tools and raw results are indexed in [the follow-up report](FURTHER_TESTING_REPORT.md).
+
+### QA-030: OpenAPI contract
+
+Severity: **Medium**. Priority: **P2**. Status: **Verified locally**. Commit: `a1be7eb`.
+
+Reproduction/root cause: The existing specification had duplicate description/responses keys and a response block attached to the wrong operation.
+
+Expected behavior/fix: Remove duplicate keys and restore the text-resource creation response to its operation; document health statuses.
+
+Evidence: SPEC-01: parses with unique keys; all 52 documented operations define responses. Reproducible tools and raw results are indexed in [the follow-up report](FURTHER_TESTING_REPORT.md).

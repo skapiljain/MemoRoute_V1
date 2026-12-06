@@ -1,0 +1,6 @@
+{
+  "name": "SPEC-01: OpenAPI YAML has unique keys and responses for every operation",
+  "status": "PASS",
+  "operations": 52,
+  "errors": []
+}

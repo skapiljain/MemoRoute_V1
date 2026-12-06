@@ -1,0 +1,32 @@
+
+> memoroute@0.1.0 build
+> npm run build --workspaces --if-present
+
+
+> @lector/api@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @lector/web@0.1.0 build
+> tsc -b && vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2332 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                 0.87 kB │ gzip:   0.47 kB
+dist/assets/index-pIF4uXcf.css                 94.05 kB │ gzip:  16.21 kB
+dist/assets/arrow-left-DCCdb9h5.js              0.19 kB │ gzip:   0.18 kB
+dist/assets/file-text-Cj9aHmbP.js               0.41 kB │ gzip:   0.27 kB
+dist/assets/AddSubjectButton-CfwrJV0B.js        3.15 kB │ gzip:   1.40 kB
+dist/assets/RevisionCalendarPage-74E51R-m.js    3.58 kB │ gzip:   1.52 kB
+dist/assets/evaluations.api-OxqoE3kQ.js         3.82 kB │ gzip:   1.77 kB
+dist/assets/Analytics-Cboiu0Wo.js               8.26 kB │ gzip:   3.07 kB
+dist/assets/SubjectResources-9lAgKegI.js       14.28 kB │ gzip:   4.28 kB
+dist/assets/StudentCalendar-BGmov-3u.js        18.89 kB │ gzip:   5.60 kB
+dist/assets/Dashboard-DYTLja5k.js              35.26 kB │ gzip:  11.63 kB
+dist/assets/StudentFlow-_obNiTkx.js            37.05 kB │ gzip:  10.84 kB
+dist/assets/index-CbxXQZS4.js                 427.19 kB │ gzip: 135.77 kB
+
+✓ built in 263ms

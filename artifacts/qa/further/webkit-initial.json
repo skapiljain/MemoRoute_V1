@@ -1,0 +1,67 @@
+[
+  {
+    "name": "UI-01: accessible login controls",
+    "status": "FAIL",
+    "error": "Expected values to be strictly equal:\n\n0 !== 1\n",
+    "durationMs": 54
+  },
+  {
+    "name": "UI-02: register through browser",
+    "status": "PASS",
+    "durationMs": 1445
+  },
+  {
+    "name": "UI-03: topic creation persists chosen attachment",
+    "status": "PASS",
+    "durationMs": 953
+  },
+  {
+    "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+    "status": "PASS",
+    "durationMs": 791
+  },
+  {
+    "name": "UI-10: failed attachment upload retries without duplicating the topic",
+    "status": "PASS",
+    "durationMs": 347
+  },
+  {
+    "name": "UI-05: all student pages load",
+    "status": "PASS",
+    "durationMs": 3449
+  },
+  {
+    "name": "UI-06: mobile navigation and horizontal layout",
+    "status": "PASS",
+    "durationMs": 369
+  },
+  {
+    "name": "UI-09: slow session restore keeps protected route",
+    "status": "PASS",
+    "durationMs": 931
+  },
+  {
+    "name": "SEC-01: development server rejects unknown hosts",
+    "status": "PASS",
+    "durationMs": 8
+  },
+  {
+    "name": "UI-07: logout blocks protected page",
+    "status": "PASS",
+    "durationMs": 488
+  },
+  {
+    "name": "UI-08: no uncaught browser errors",
+    "status": "FAIL",
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'Importing a module script failed.',\n+   '/127.0.0.1:65024/api/v1/subjects/Computer%20Science/topics due to access control checks.'\n+ ]\n- []\n",
+    "durationMs": 4
+  },
+  {
+    "name": "PERF-01: 30 sequential health HTTP requests",
+    "status": "PASS",
+    "medianMs": 1.0246670000015001,
+    "p95Ms": 4.897708000000421,
+    "browser": "27.2",
+    "environment": "localhost, ephemeral MongoDB, development server, not production load"
+  }
+]

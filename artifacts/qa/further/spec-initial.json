@@ -1,0 +1,9 @@
+{
+  "name": "SPEC-01: OpenAPI YAML has unique keys and responses for every operation",
+  "status": "FAIL",
+  "operations": 0,
+  "errors": [
+    "Map keys must be unique at line 323, column 7:\n\n      summary: List the authenticated user's subjects\n      description: Subject names and topic/resource counts are derived from tha…\n      ^\n",
+    "Map keys must be unique at line 423, column 7:\n\n          description: Resource does not belong to this user and subject\n      responses:\n      ^\n"
+  ]
+}

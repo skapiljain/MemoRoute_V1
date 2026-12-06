@@ -1,0 +1,38 @@
+PASS K8S-01: actual MongoDB manifest provisions a persistent claim and becomes ready
+PASS K8S-02: pod replacement preserves synthetic database records
+PASS K8S-03: mongodump archive restores into a separate synthetic database
+PASS K8S-04: production API/web manifests roll out and proxy health
+PASS K8S-05: database outage removes API readiness without restarting its live process
+[
+  {
+    "name": "K8S-01: actual MongoDB manifest provisions a persistent claim and becomes ready",
+    "status": "PASS",
+    "storage": "10Gi",
+    "storageClass": "standard"
+  },
+  {
+    "name": "K8S-02: pod replacement preserves synthetic database records",
+    "status": "PASS",
+    "podReplaced": true,
+    "valueAfterReplacement": 42
+  },
+  {
+    "name": "K8S-03: mongodump archive restores into a separate synthetic database",
+    "status": "PASS",
+    "archiveBytes": 554,
+    "restoredValue": 42,
+    "scope": "synthetic data in disposable local cluster; not migration of production data"
+  },
+  {
+    "name": "K8S-04: production API/web manifests roll out and proxy health",
+    "status": "PASS",
+    "scope": "unchanged app manifests with QA image override and generated local secret; local cluster only"
+  },
+  {
+    "name": "K8S-05: database outage removes API readiness without restarting its live process",
+    "status": "PASS",
+    "notReadyDuringOutage": true,
+    "unchangedRestartCount": 0,
+    "livenessStatus": 200
+  }
+]

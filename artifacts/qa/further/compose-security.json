@@ -1,0 +1,7 @@
+{
+  "name": "COMPOSE-01: actual Compose config preserves file-provided JWT and disables demo defaults",
+  "status": "PASS",
+  "jwtSource": "temporary synthetic env_file",
+  "demoEnabled": false,
+  "defaultDemoPasswordPresent": false
+}

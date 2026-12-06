@@ -1,0 +1,77 @@
+[
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "startup"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-03: topic creation persists chosen attachment"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-04: three-question quiz, refresh resume, completion and calendar"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-10: failed attachment upload retries without duplicating the topic"
+  },
+  {
+    "url": "http://127.0.0.1:50010/api/v1/notes/note_6b14fb30c7770bb60bac332d/practice-session/active",
+    "reason": "cancelled",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "http://127.0.0.1:50010/api/v1/notes/note_6b14fb30c7770bb60bac332d/practice-session/active",
+    "reason": "cancelled",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-06: mobile navigation and horizontal layout"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-09: slow session restore keeps protected route"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-07: logout blocks protected page"
+  }
+]

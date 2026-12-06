@@ -1,0 +1,50 @@
+[
+  {
+    "name": "CTR-01: production API starts with isolated MongoDB and runs as non-root",
+    "status": "PASS",
+    "replicas": 2
+  },
+  {
+    "name": "CTR-02: production image excludes local environment and agent credentials",
+    "status": "PASS"
+  },
+  {
+    "name": "CTR-03: production authentication, access isolation and mock-billing protection",
+    "status": "PASS"
+  },
+  {
+    "name": "CTR-04: distributed quiz finalization and retry schedule exactly once",
+    "status": "PASS",
+    "concurrentStatuses": [
+      200,
+      409
+    ],
+    "practiceCount": 1
+  },
+  {
+    "name": "CTR-05: actual production web image serves SPA and proxies API",
+    "status": "PASS"
+  },
+  {
+    "name": "LOAD-01: authenticated read traffic across two production API replicas",
+    "status": "PASS",
+    "requests": 5000,
+    "concurrency": 10,
+    "durationMs": 13980,
+    "p50Ms": 6.146542000002228,
+    "p95Ms": 18.065583000000515,
+    "statuses": {
+      "200": 5000
+    },
+    "acceptance": "zero request errors; p95 below 1000 ms on this local machine; not production capacity"
+  },
+  {
+    "name": "CTR-06: weak JWT configuration prevents production startup",
+    "status": "PASS"
+  },
+  {
+    "name": "S3-01: real S3 adapter round-trips audio and resources against isolated MinIO",
+    "status": "FAIL",
+    "message": "Command failed: docker run -d --name mindecho-qa-1796535184092-minio --network mindecho-qa-1796535184092 --env-file /var/folders/sz/c1rwbt9905917jt___m818wm0000gn/T/mindecho-container-3c61xq/s3.env -p 127.0.0.1::9000 minio/minio:latest server /data\nUnable to find image 'minio/minio:latest' locally\ndocker: Error response from daemon: pull access denied for minio/minio, repository does not exist or may require 'docker login'\n\nRun 'docker run --help' for more information\n"
+  }
+]
