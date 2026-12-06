@@ -1,6 +1,6 @@
 # QA audit report
 
-Latest follow-up: [FURTHER_TESTING_REPORT.md](FURTHER_TESTING_REPORT.md). Initial audit evidence below is retained; follow-up outcomes supersede the earlier testing limitations.
+Latest continuation: [DEEP_TESTING_REPORT.md](DEEP_TESTING_REPORT.md). Earlier follow-up: [FURTHER_TESTING_REPORT.md](FURTHER_TESTING_REPORT.md). Initial audit evidence below is retained; follow-up outcomes supersede the earlier testing limitations.
 
 Initial audit completed for the locally accessible scope at 2026-12-06 10:43 IST. Branch: `audit/full-project-qa`; baseline: `95aad2a`. No audit commits were pushed or merged. User input `testing_prompt.txt` remains untracked and preserved.
 
@@ -21,7 +21,7 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 
 ## Defect summary
 
-30 root-cause findings: High 14, Medium 14, Low 2. 29 are verified within the documented local scope; QA-020 still requires real Jenkins/registry acceptance. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed.
+34 root-cause findings: High 15, Medium 17, Low 2. 33 are verified within the documented local scope; QA-020 still requires real Jenkins/registry acceptance. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed. The deep continuation adds QA-031–034; 149 API tests and 64 browser case/environment results pass. API line coverage is 72.29%; builds and QA Docker image builds pass, and lint retains 51 warnings.
 
 | Bug ID | Module | Bug description/root cause | Severity | Priority | Fix summary | Status | Commit reference |
 |---|---|---|---|---|---|---|---|
@@ -55,6 +55,10 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 | QA-028 | Readiness/liveness | A missing database returned HTTP 200 degraded; no independent liveness route existed. Both new regression cases failed. | High | P1 | Return 503 from readiness when the database is unavailable; add /api/v1/health/live and point Kubernetes liveness at it. | Verified in follow-up | a1be7eb |
 | QA-029 | MongoDB readiness | The pod was marked ready while mongosh still received connection refused. | Medium | P2 | Require a successful database ping before the pod is ready. | Verified in follow-up | a1be7eb |
 | QA-030 | OpenAPI contract | The existing specification had duplicate description/responses keys and a response block attached to the wrong operation. | Medium | P2 | Remove duplicate keys and restore the text-resource creation response to its operation; document health statuses. | Verified in follow-up | a1be7eb |
+| QA-031 | Subject/resource selection | Delayed requests overwrite a newer subject selection; effects accept stale success/error/loading updates. | Medium | P2 | Ignore superseded effects and clear old results; bind uploads to the selected subject until refresh completes. | Verified in three browser engines | 864c904 |
+| QA-032 | Session recovery | Refresh 503 is converted to expired-session 401 and deletes credentials; startup restoration also clears on transient failures. | Medium | P2 | Preserve transient failures and their status, retain credentials, and offer an explicit startup retry before authenticating. | Verified with outage/throttle/malformed/network fixtures and startup recovery | 864c904 |
+| QA-033 | Refresh lifecycle | A delayed successful refresh restores tokens after logout; old responses can overwrite or clear a newer login. | High | P1 | Bind pending refresh/storage writes to their initiating session and clear local logout state immediately. | Verified across three engines, including invalid rejection and refresh coalescing controls | 864c904 |
+| QA-034 | Voice evaluation | Editing the transcript does not change the evaluated answer; the client omits it and service overwrites supplied text. | Medium | P2 | Send and persist confirmed wording after existing STT validation; trim active practice input. | Verified via real browser recording and two API regressions | be76c81 |
 
 ## Detailed reproductions, expected outcomes and retesting
 
@@ -383,3 +387,11 @@ Reproduction/root cause: The existing specification had duplicate description/re
 Expected behavior/fix: Remove duplicate keys and restore the text-resource creation response to its operation; document health statuses.
 
 Evidence: SPEC-01: parses with unique keys; all 52 documented operations define responses. Reproducible tools and raw results are indexed in [the follow-up report](FURTHER_TESTING_REPORT.md).
+
+## Deep continuation details: QA-031–034
+
+The [deep testing report](DEEP_TESTING_REPORT.md#reproductions-fixes-and-retests) records preconditions, actual/expected behavior, root causes, fixes, commit references and retests for each additional finding. Before-fix evidence includes stale topics/resources, temporary auth outage, late refresh after logout, and an actual recorder/editor evaluation mismatch. The final matrix contains 149 API tests and 64 browser case/environment results, all passing; this does not include unexecuted external/manual release gates. [Reconciled case register](artifacts/qa/deep/case-register.md).
+
+QA-031 ignores stale successful and failed selection requests; stale data is removed while the new selection loads. QA-032 preserves credentials on service/network failure without trusting cached identity and offers retry. QA-033 prevents obsolete refresh responses from restoring logout state or overwriting a newer account, while valid parallel requests still share one refresh and genuine rejection clears credentials. QA-034 preserves learner edits in provider input, returned results and saved evaluation while retaining invalid-audio refusal.
+
+The existing localhost containers still run older images; they were observed read-only and were not replaced. Source fixes and QA image builds are local. QA-020 and the remaining target-environment/manual acceptance gates remain open as documented.

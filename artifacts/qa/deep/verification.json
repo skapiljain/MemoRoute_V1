@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-12-06T15:32:18.744860+05:30",
+  "branch": "audit/full-project-qa",
+  "diffCheckExitCode": 0,
+  "secretReview": {
+    "textFilesScanned": 53,
+    "configuredSecretValuesCompared": 4,
+    "patterns": [
+      "private-key",
+      "aws-access-key",
+      "github-token",
+      "openai-project-key"
+    ],
+    "hits": [],
+    "limitation": "Exact configured-value and limited token-format scan; not an exhaustive secret detector."
+  },
+  "cleanup": {
+    "qaDockerContainersObserved": 0,
+    "qaNodeOrMongoProcessesObserved": 0,
+    "method": "Docker container-name inventory and host process-name inspection after harness completion; no arguments/environment values inspected."
+  },
+  "userTestingPromptStillUntracked": true,
+  "remotePushOrMergePerformed": false,
+  "sourceCommits": [
+    "864c904",
+    "be76c81"
+  ]
+}

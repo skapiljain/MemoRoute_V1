@@ -1,0 +1,81 @@
+3:21:30 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+3:21:31 PM [vite] (client) hmr update /src/index.css, /src/pages/StudentFlow.tsx, /src/components/dashboard/EvaluationHistoryPanel.tsx, /src/components/dashboard/AuthenticatedAudioPlayer.tsx
+3:21:31 PM [vite] (client) hmr update /src/pages/StudentFlow.tsx, /src/index.css
+3:22:05 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+[
+  {
+    "name": "UI-01: accessible login controls",
+    "status": "PASS",
+    "durationMs": 60
+  },
+  {
+    "name": "UI-02: register through browser",
+    "status": "PASS",
+    "durationMs": 1149
+  },
+  {
+    "name": "UI-03: topic creation persists chosen attachment",
+    "status": "PASS",
+    "durationMs": 1125
+  },
+  {
+    "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+    "status": "PASS",
+    "durationMs": 1051
+  },
+  {
+    "name": "UI-10: failed attachment upload retries without duplicating the topic",
+    "status": "PASS",
+    "durationMs": 441
+  },
+  {
+    "name": "UI-05: all student pages load",
+    "status": "PASS",
+    "durationMs": 5175
+  },
+  {
+    "name": "UI-06: mobile navigation and horizontal layout",
+    "status": "PASS",
+    "durationMs": 1705
+  },
+  {
+    "name": "UI-09: slow session restore keeps protected route",
+    "status": "PASS",
+    "durationMs": 891
+  },
+  {
+    "name": "SEC-01: development server rejects unknown hosts",
+    "status": "PASS",
+    "durationMs": 8
+  },
+  {
+    "name": "DEEP-02: delayed resources response cannot overwrite the selected subject",
+    "status": "FAIL",
+    "error": "Expected values to be strictly equal:\n\n1 !== 0\n",
+    "durationMs": 776
+  },
+  {
+    "name": "DEEP-07: initial auth outage retains credentials and offers recovery",
+    "status": "FAIL",
+    "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Retry connection', exact: true }) to be visible\u001b[22m\n",
+    "durationMs": 31122
+  },
+  {
+    "name": "UI-07: logout blocks protected page",
+    "status": "PASS",
+    "durationMs": 601
+  },
+  {
+    "name": "UI-08: no uncaught browser errors",
+    "status": "PASS",
+    "durationMs": 4
+  },
+  {
+    "name": "PERF-01: 30 sequential health HTTP requests",
+    "status": "PASS",
+    "medianMs": 0.5555000000022119,
+    "p95Ms": 3.1958750000048894,
+    "browser": "158.0.8127.108",
+    "environment": "localhost, ephemeral MongoDB, development server, not production load"
+  }
+]

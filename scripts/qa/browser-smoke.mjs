@@ -15,6 +15,7 @@ const networkFailures = []
 let mongo, api, vite, browser
 const fixture = createServer((_req, res) => {
   res.setHeader('Content-Type', 'application/json')
+  if (_req.url?.includes('/audio/transcriptions')) {res.end(JSON.stringify({text:'A binary search tree stores smaller values to the left and larger values to the right. Inorder traversal returns keys in sorted order.'}));return}
   res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ correctness: 80, clarity: 90, completeness: 85, feedback: { strengths: ['Clear explanation'], missingConcepts: ['Traversal'], improvementTip: 'Explain traversal.' }, subConcepts: [{ name: 'Ordering', covered: true, score: 80 }], misconceptions: [], nextPrompt: 'Describe traversal.' }) } }] }))
 })
 async function scenario(name, action) {
@@ -40,8 +41,9 @@ try {
   const engines = await import(process.env.QA_PLAYWRIGHT_PATH || '/tmp/mindecho-qa-browser/node_modules/playwright/index.mjs')
   const engineName = process.env.QA_BROWSER || 'chromium'
   if (!['chromium', 'firefox', 'webkit'].includes(engineName)) throw new Error('Unknown QA_BROWSER')
-  browser = await engines[engineName].launch(engineName === 'chromium' ? { executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true } : { headless: true })
+  browser = await engines[engineName].launch(engineName === 'chromium' ? { executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: process.env.QA_DEEP_CHECKS === 'true' ? ['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'] : [] } : { headless: true })
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
+  if (process.env.QA_DEEP_CHECKS === 'true' && engineName === 'chromium') await context.grantPermissions(['microphone'])
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', e => errors.push({message:e.message,stack:e.stack,phase:activeScenario,url:page.url()}))
@@ -197,6 +199,7 @@ try {
     await page.goto(`${base}/subjects`)
     await page.getByRole('heading',{name:'View Subjects',exact:true}).waitFor()
   }
+  if (process.env.QA_DEEP_CHECKS === 'true') { const {runDeepCases}=await import('./deep-browser-cases.mjs');await runDeepCases({page,apiBase,base,scenario,noteId,output}) }
   await scenario('UI-07: logout blocks protected page', async () => {
     await page.getByRole('button', { name: 'Open menu', exact: true }).click()
     await page.getByRole('button', { name: 'Sign out', exact: true }).click()

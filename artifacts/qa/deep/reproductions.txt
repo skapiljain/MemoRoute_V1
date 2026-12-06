@@ -1,0 +1,12 @@
+2:51:27 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+route.fulfill: Route is already handled!
+    at <anonymous> (/Users/rajput/Desktop/DEV/MindEcho-version-1/scripts/qa/deep-browser-cases.mjs:16:113) {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.16.0

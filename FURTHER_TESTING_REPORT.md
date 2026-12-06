@@ -1,5 +1,7 @@
 # Further testing and release acceptance
 
+**Historical follow-up snapshot:** the later [deep continuation](DEEP_TESTING_REPORT.md) supersedes the current source/test/finding totals below. Its remaining target-environment acceptance gates still apply.
+
 Completed 2026-12-06 11:41 IST on `audit/full-project-qa`, continuing the existing audit. All changes remain local. Initial audit: [TESTING_REPORT.md](TESTING_REPORT.md); current defect register: [QA_AUDIT_REPORT.md](QA_AUDIT_REPORT.md).
 
 ## Outcome

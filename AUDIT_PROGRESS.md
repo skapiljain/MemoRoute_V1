@@ -1,43 +1,43 @@
 # QA audit progress — latest checkpoint
 
-Updated 2026-12-06 11:41 IST. Branch: `audit/full-project-qa`; original baseline `95aad2a`. Follow-up baseline `a60b717`. User's `testing_prompt.txt` is preserved and untracked. No source or project-image remote push/merge occurred.
+Updated 2026-12-06. Branch: `audit/full-project-qa`. Original baseline `95aad2a`; previous checkpoint `b5ed08e`. The user's `testing_prompt.txt` is preserved and untracked. No remote source/image push or merge occurred; main and the existing localhost containers were not changed.
 
 ## Completed
 
-- Initial audit and six original local commits; initial 145 API tests passed.
-- Follow-up: 147/147 API tests; API coverage lines 72.28%, statements 70.43%, branches 57.51%, functions 78.57%.
-- Chrome 14, Firefox 12 and WebKit 12 passing cases; 35 low-contrast nodes and nested chart interaction repaired; final eight-page axe scan zero violations.
-- Actual Spotlight lifecycle: ten mounts, 30 listeners removed, zero retained.
-- Five live synthetic adapter checks passed: evaluation, embedding, speech recognition, image and scanned-PDF OCR.
-- API/web Docker builds, two-replica quiz finalization, 60-second authenticated load, S3 HTTP emulator, production guards and outage checks passed.
-- Disposable kind: PVC survival across pod replacement, backup/restore, API/web rollout, readiness/liveness recovery passed. Cluster and QA runtime fixtures removed.
-- Docker-context and Compose security checks pass. OpenAPI parses cleanly; all 52 documented operations have responses.
-- Builds/type checking pass; lint remains 51 warnings without suppression.
+- Original comprehensive audit plus the infrastructure/accessibility follow-up; retained evidence and earlier logical local commits remain intact.
+- Deep continuation: four more root causes reproduced, repaired and verified. **34 findings total: 33 verified within documented scope; QA-020 requires actual Jenkins/registry acceptance.**
+- **149/149 API tests in 28 files**; two new voice regressions verify confirmed wording is assessed/persisted and invalid audio still refuses evaluation.
+- API coverage: lines **72.29% (1811/2505)**, statements **70.47%**, branches **57.61%**, functions **78.57%**.
+- **64 passing latest browser case/environment results**: Chrome 24, Firefox 20, WebKit 20. Ten deep cases cover subject/resource request races, transient/malformed/network refresh failures, late refresh after logout/account change, startup retry, rejected tokens, refresh coalescing, actual MediaRecorder retry/editing and microphone cleanup. Voice-specific deep cases run only in Chrome with a synthetic device.
+- Eight-page automated accessibility scan and separate recovery-screen scan: zero scanned violations. Recovery mobile screenshot inspected. Actual Spotlight lifecycle remains 30 listener removals, zero retained.
+- API/web builds and API type checking pass. Lint remains 51 warnings, zero errors, with no suppressions. Both current QA Docker images build; no running application container was replaced.
+- Previous five live synthetic adapter checks, local S3 HTTP emulator, two-replica finalization, 60-second bounded load, Compose/context checks and disposable-kind persistence/backup/outage verification remain documented; unchanged paid/infrastructure tests were not repeated.
 
-## Findings and changes
+## Fixes and local commits
 
-30 root-cause findings: 29 verified within scope; QA-020 (real Jenkins/registry publishing) awaits external acceptance. New QA-025…030 concern secret build contexts, text contrast, chart interaction, API readiness/liveness, MongoDB readiness and malformed OpenAPI.
+- `864c904`: QA-031–033 — ignore superseded subject/resource requests; preserve transiently unavailable sessions with explicit startup retry; bind refresh work to its originating session; clear local logout state before network completion.
+- `be76c81`: QA-034 — submit, assess and persist learner-confirmed voice wording while retaining STT validation; two API regressions.
+- Final deep harness/evidence/report commit follows these source commits; identify it with `git log -3 --oneline`.
 
-- `a1be7eb`: deployment/context/API-contract fixes and readiness regression tests.
-- `f786cd3`: contrast/chart accessibility and cross-browser harness improvements.
-- Follow-up tools, reports and evidence: see latest local commit after documentation closes.
-- Full changed paths: `git diff --name-only a60b717..HEAD` plus final report/evidence changes.
+Read [DEEP_TESTING_REPORT.md](DEEP_TESTING_REPORT.md), [QA_AUDIT_REPORT.md](QA_AUDIT_REPORT.md), the historical [TESTING_REPORT.md](TESTING_REPORT.md) and [FURTHER_TESTING_REPORT.md](FURTHER_TESTING_REPORT.md). Evidence: [artifacts/qa/deep/README.md](artifacts/qa/deep/README.md), including retained failures, test-method corrections, actual coverage and the reconciled per-case register. Initial and follow-up evidence remains unchanged.
 
-## Remaining gates (not locally claimed complete)
+## Remaining gates
 
-Actual CI/registry connectivity and credentials; unimplemented Stripe/email paths; sandbox cloud S3 permissions; physical devices/microphone and manual screen-reader checks; representative provider quality and longer production-like load/proxy/backup acceptance. Local registry publishing was attempted and blocked by Docker-daemon loopback connectivity; no insecure global registry configuration was added.
+1. Actual authorized Jenkins/registry pipeline and target-cluster rollout: QA-020 remains partial. Local registry publishing was previously blocked by Docker-daemon loopback connectivity; no insecure global configuration was added.
+2. Stripe checkout/signature handling and email delivery are unimplemented integrations; success paths cannot be accepted as working features.
+3. Designated cloud S3 sandbox IAM/TLS/encryption acceptance; the adapter's local HTTP emulator test is not cloud-account acceptance.
+4. Physical microphone/devices, real Safari/iOS/Android and manual screen-reader/assistive-technology checks. Synthetic browser recording and Playwright WebKit do not replace these.
+5. Representative provider-quality samples, realistic data size, long soak, multi-host/proxy configuration and operator backup/migration acceptance.
 
-## Resumption
+The reasonably achievable local continuation is complete; release assessment remains **Requires target-environment acceptance**. No newly confirmed source defect is left unfixed in this pass. Broad external/manual gates are not hidden in the 213-case current regression denominator.
 
-Read `FURTHER_TESTING_REPORT.md`, `QA_AUDIT_REPORT.md`, the historical `TESTING_REPORT.md`, and Git history first. Do not repeat completed paid requests or regressions without a change/failure. Obtain designated CI/provider/cloud/device environments for remaining gates; do not use production data. See follow-up report and `scripts/qa/` for commands and destructive-fixture scope. Publishing still requires explicit approval.
+## Deployment observation and resumption
+
+The frontend is accessible at `http://localhost:80`; direct API at `http://localhost:3000/api/v1`. Read-only observation shows older image IDs and `/api/v1/health/live`=404. Do not infer these local audit fixes are running there. Existing application data was not accessed or migrated. QA fixture servers/browsers/databases and temporary storage were cleaned up; local QA images and downloaded tooling remain cached.
+
+Continue on this branch. Do not repeat completed paid calls or regressions without a relevant change/failure. The next useful work requires designated CI/cloud/device environments or an explicit deployment task, rather than rerunning unchanged local tests. Publishing/deployment is not part of this continuation.
 
 ```sh
 git status --short --branch
 git log -5 --oneline
-npm test -- --coverage
-npm run build
-npm run lint
-node scripts/qa/validate-spec.mjs
 ```
-
-Evidence index: `artifacts/qa/further/README.md`. Local QA images/tool downloads remain cached; runtime fixtures were removed. Production assessment: **Requires target-environment acceptance**, not a claim that the remaining external/manual checks passed.

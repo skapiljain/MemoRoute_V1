@@ -1,0 +1,16 @@
+
+> memoroute@0.1.0 test
+> npm run test --workspace=@lector/api -- voice-evaluations.test.ts --reporter=json --outputFile=../../artifacts/qa/deep/voice-before.json
+
+
+> @lector/api@0.1.0 test
+> vitest run voice-evaluations.test.ts --reporter=json --outputFile=../../artifacts/qa/deep/voice-before.json
+
+JSON report written to /Users/rajput/Desktop/DEV/MindEcho-version-1/artifacts/qa/deep/voice-before.json
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /Users/rajput/Desktop/DEV/MindEcho-version-1/apps/api
+npm error workspace @lector/api@0.1.0
+npm error location /Users/rajput/Desktop/DEV/MindEcho-version-1/apps/api
+npm error command failed
+npm error command sh -c vitest run voice-evaluations.test.ts --reporter=json --outputFile=../../artifacts/qa/deep/voice-before.json

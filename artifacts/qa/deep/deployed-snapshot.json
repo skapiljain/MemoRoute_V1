@@ -1,0 +1,31 @@
+{
+  "api": {
+    "runningImageId": "sha256:e189e15c7aab18c4222d9a2899c750ccb26f71e20cf168f5d0b72729acd0ff9c",
+    "auditedImageId": "sha256:eed15a295534ff8256d852db290e4716fb39445147431bff3e5fb9db931637fa",
+    "matchesAuditedImage": false
+  },
+  "web": {
+    "runningImageId": "sha256:e1b1cd9c8c8d6626953c81c84e132697f312a7f280662955c6bbc785ec33ab60",
+    "auditedImageId": "sha256:683cc9b25140c4b3ab8c8d9b94b9d7dea854a622d08e53e14f85be4b0316f941",
+    "matchesAuditedImage": false
+  },
+  "endpoints": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/health",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/health/live",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/openapi",
+      "status": 200,
+      "sha256": "9100c5f35b29837dafb5de08acc7ea2258035ed5da806e0fa2cbce6a33534ab5"
+    }
+  ]
+}

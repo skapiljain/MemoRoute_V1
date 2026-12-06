@@ -1,0 +1,142 @@
+3:24:53 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+3:24:58 PM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+3:24:59 PM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+3:25:00 PM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+3:25:01 PM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+3:25:02 PM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+3:25:02 PM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+3:25:03 PM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+3:25:04 PM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+[
+  {
+    "name": "UI-01: accessible login controls",
+    "status": "PASS",
+    "durationMs": 89
+  },
+  {
+    "name": "UI-02: register through browser",
+    "status": "PASS",
+    "durationMs": 1232
+  },
+  {
+    "name": "UI-03: topic creation persists chosen attachment",
+    "status": "PASS",
+    "durationMs": 546
+  },
+  {
+    "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+    "status": "PASS",
+    "durationMs": 1759
+  },
+  {
+    "name": "UI-10: failed attachment upload retries without duplicating the topic",
+    "status": "PASS",
+    "durationMs": 534
+  },
+  {
+    "name": "UI-05: all student pages load",
+    "status": "PASS",
+    "durationMs": 5414
+  },
+  {
+    "name": "UI-06: mobile navigation and horizontal layout",
+    "status": "PASS",
+    "durationMs": 1048
+  },
+  {
+    "name": "UI-09: slow session restore keeps protected route",
+    "status": "PASS",
+    "durationMs": 892
+  },
+  {
+    "name": "SEC-01: development server rejects unknown hosts",
+    "status": "PASS",
+    "durationMs": 3
+  },
+  {
+    "name": "LIFE-01 measurements",
+    "status": "PASS",
+    "added": 30,
+    "removed": 30,
+    "remaining": 0
+  },
+  {
+    "name": "LIFE-01: Spotlight removes every listener across repeated mounts",
+    "status": "PASS",
+    "durationMs": 916
+  },
+  {
+    "name": "A11Y-01: active pages pass automated WCAG A/AA rules",
+    "status": "PASS",
+    "durationMs": 7189
+  },
+  {
+    "name": "DEEP-01: delayed subjects response cannot overwrite the selected subject",
+    "status": "PASS",
+    "durationMs": 893
+  },
+  {
+    "name": "DEEP-02: delayed resources response cannot overwrite the selected subject",
+    "status": "PASS",
+    "durationMs": 816
+  },
+  {
+    "name": "DEEP-03: transient and malformed refresh failures preserve the saved session",
+    "status": "PASS",
+    "durationMs": 16
+  },
+  {
+    "name": "DEEP-04: late refresh response cannot restore a logged-out session",
+    "status": "PASS",
+    "durationMs": 251
+  },
+  {
+    "name": "DEEP-07: initial auth outage retains credentials and offers recovery",
+    "status": "PASS",
+    "durationMs": 1024
+  },
+  {
+    "name": "DEEP-08: definitively rejected refresh tokens clear the session",
+    "status": "PASS",
+    "durationMs": 7
+  },
+  {
+    "name": "DEEP-09: old refresh success or rejection cannot overwrite a newer login",
+    "status": "PASS",
+    "durationMs": 7
+  },
+  {
+    "name": "DEEP-10: parallel requests share one valid rotating refresh",
+    "status": "FAIL",
+    "error": "Expected values to be strictly equal:\n\nfalse !== true\n",
+    "durationMs": 122
+  },
+  {
+    "name": "DEEP-05: actual browser recording, transcription retry and edited-answer evaluation",
+    "status": "PASS",
+    "durationMs": 5701
+  },
+  {
+    "name": "DEEP-06: leaving the recorder stops active microphone tracks",
+    "status": "PASS",
+    "durationMs": 747
+  },
+  {
+    "name": "UI-07: logout blocks protected page",
+    "status": "PASS",
+    "durationMs": 532
+  },
+  {
+    "name": "UI-08: no uncaught browser errors",
+    "status": "PASS",
+    "durationMs": 0
+  },
+  {
+    "name": "PERF-01: 30 sequential health HTTP requests",
+    "status": "PASS",
+    "medianMs": 0.4265830000003916,
+    "p95Ms": 1.5616660000014235,
+    "browser": "158.0.8127.108",
+    "environment": "localhost, ephemeral MongoDB, development server, not production load"
+  }
+]

@@ -1,0 +1,100 @@
+[
+  {
+    "name": "UI-01: accessible login controls",
+    "status": "PASS",
+    "durationMs": 116
+  },
+  {
+    "name": "UI-02: register through browser",
+    "status": "PASS",
+    "durationMs": 1185
+  },
+  {
+    "name": "UI-03: topic creation persists chosen attachment",
+    "status": "PASS",
+    "durationMs": 1141
+  },
+  {
+    "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+    "status": "PASS",
+    "durationMs": 1502
+  },
+  {
+    "name": "UI-10: failed attachment upload retries without duplicating the topic",
+    "status": "PASS",
+    "durationMs": 388
+  },
+  {
+    "name": "UI-05: all student pages load",
+    "status": "PASS",
+    "durationMs": 5360
+  },
+  {
+    "name": "UI-06: mobile navigation and horizontal layout",
+    "status": "PASS",
+    "durationMs": 922
+  },
+  {
+    "name": "UI-09: slow session restore keeps protected route",
+    "status": "PASS",
+    "durationMs": 906
+  },
+  {
+    "name": "SEC-01: development server rejects unknown hosts",
+    "status": "PASS",
+    "durationMs": 7
+  },
+  {
+    "name": "DEEP-01: delayed subjects response cannot overwrite the selected subject",
+    "status": "FAIL",
+    "error": "Expected values to be strictly equal:\n\n1 !== 0\n",
+    "durationMs": 816
+  },
+  {
+    "name": "DEEP-02: delayed resources response cannot overwrite the selected subject",
+    "status": "FAIL",
+    "error": "locator.selectOption: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Subject', { exact: true })\u001b[22m\n",
+    "durationMs": 30658
+  },
+  {
+    "name": "DEEP-03: transient refresh failure preserves the saved session",
+    "status": "FAIL",
+    "error": "Expected values to be strictly equal:\n\n401 !== 503\n",
+    "durationMs": 31
+  },
+  {
+    "name": "DEEP-04: late refresh response cannot restore a logged-out session",
+    "status": "FAIL",
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   accessSaved: true,\n+   refreshSaved: true\n-   accessSaved: false,\n-   refreshSaved: false\n  }\n",
+    "durationMs": 246
+  },
+  {
+    "name": "DEEP-05: actual browser recording, transcription retry and edited-answer evaluation",
+    "status": "FAIL",
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Retry transcription', exact: true })\u001b[22m\n",
+    "durationMs": 34543
+  },
+  {
+    "name": "DEEP-06: leaving the recorder stops active microphone tracks",
+    "status": "PASS",
+    "durationMs": 595
+  },
+  {
+    "name": "UI-07: logout blocks protected page",
+    "status": "PASS",
+    "durationMs": 490
+  },
+  {
+    "name": "UI-08: no uncaught browser errors",
+    "status": "PASS",
+    "durationMs": 0
+  },
+  {
+    "name": "PERF-01: 30 sequential health HTTP requests",
+    "status": "PASS",
+    "medianMs": 0.5987500000046566,
+    "p95Ms": 2.972542000003159,
+    "browser": "158.0.8127.108",
+    "environment": "localhost, ephemeral MongoDB, development server, not production load"
+  }
+]
