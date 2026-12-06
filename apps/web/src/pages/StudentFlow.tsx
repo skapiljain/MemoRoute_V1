@@ -124,7 +124,7 @@ export function StudentDashboard() {
             <ul className="mt-6 divide-y divide-white/8 border-t border-white/10">
               {due.slice(0, 3).map((note) => (
                 <li key={note.id} className="flex items-center justify-between gap-4 py-3">
-                  <div className="min-w-0"><p className="truncate text-sm font-medium text-white">{note.title}</p><p className="mt-1 text-xs text-white/45">{note.subject} · {note.nextReviewDate ? dateLabel(note.nextReviewDate.slice(0, 10), todayKey) : 'Ready'}</p></div>
+                  <div className="min-w-0"><p className="truncate text-sm font-medium text-white">{note.title}</p><p className="mt-1 text-xs text-white/60">{note.subject} · {note.nextReviewDate ? dateLabel(note.nextReviewDate.slice(0, 10), todayKey) : 'Ready'}</p></div>
                   <Link to={`/practice/${note.id}`} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#e8c89b] hover:text-white">Practice <ArrowRight className="h-3.5 w-3.5" /></Link>
                 </li>
               ))}
@@ -133,7 +133,7 @@ export function StudentDashboard() {
           )}
         </section>
 
-        <p className="mt-5 text-xs text-white/40">{activity.currentStreak} day study streak · {activity.studyDays} total study days</p>
+        <p className="mt-5 text-xs text-white/60">{activity.currentStreak} day study streak · {activity.studyDays} total study days</p>
 
         <SubjectRetention />
         <StudentCalendar
@@ -168,7 +168,7 @@ export function RevisionSubjectsPage() {
       <p className="mb-5 text-sm text-white/50">{due.length} {due.length === 1 ? 'topic' : 'topics'} across {subjects} {subjects === 1 ? 'subject' : 'subjects'}</p>
       {due.length ? <div className="grid gap-3 sm:grid-cols-2">
         {due.map((note, index) => <motion.article key={note.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }} className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.035] p-4 sm:p-5">
-          <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-[#e8c89b]">{note.subject}</p><h2 className="mt-1 truncate text-lg font-semibold text-white">{note.title}</h2><p className="mt-1 flex items-center gap-1.5 text-[11px] text-white/45"><Clock3 className="h-3 w-3" />{note.nextReviewDate ? dateLabel(note.nextReviewDate.slice(0, 10), todayKey) : 'Ready when you are'}</p></div>
+          <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-wider text-[#e8c89b]">{note.subject}</p><h2 className="mt-1 truncate text-lg font-semibold text-white">{note.title}</h2><p className="mt-1 flex items-center gap-1.5 text-[11px] text-white/60"><Clock3 className="h-3 w-3" />{note.nextReviewDate ? dateLabel(note.nextReviewDate.slice(0, 10), todayKey) : 'Ready when you are'}</p></div>
           <Link to={`/practice/${note.id}`} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#e8c89b] px-4 py-2.5 text-xs font-bold text-[#211b18] transition hover:bg-[#f2d8b5]">Learn <ArrowRight className="h-3.5 w-3.5" /></Link>
         </motion.article>)}
       </div> : <GlassCard dark className="border border-dashed border-white/15 p-10 text-center"><p className="text-lg font-semibold text-white">Your revision list is clear.</p><p className="mt-2 text-sm text-white/50">Add a topic you studied today and it will appear here.</p><Link to="/topics/new" className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#e8c89b] px-5 py-3 text-xs font-bold text-[#211b18]">Add a topic <Plus className="h-4 w-4" /></Link></GlassCard>}
@@ -226,18 +226,18 @@ export function NewTopicPage() {
     <StudentPage eyebrow="New learning" title="What did you study today?" description="Add the topic and subject, then attach your notes. We’ll put it in your revision flow right away.">
       <form onSubmit={handleSubmit} className="max-w-3xl">
         <GlassCard dark className="space-y-5 border border-white/10 p-5 sm:p-7">
-          <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Topic name</span><input required disabled={saving || Boolean(savedNoteId)} value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="e.g. Photosynthesis" className="w-full rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
-          <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Subject</span><input required disabled={saving || Boolean(savedNoteId)} list="student-subjects" value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="e.g. Biology" className="w-full rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /><datalist id="student-subjects">{subjects.map((item) => <option key={item} value={item} />)}</datalist></label>
-          <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Notes <span className="font-normal text-white/40">(optional)</span></span><textarea disabled={saving || Boolean(savedNoteId)} rows={5} value={notesText} onChange={(event) => setNotesText(event.target.value)} placeholder="Add a short summary or a few key ideas…" className="w-full resize-y rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-white/35 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
+          <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Topic name</span><input required disabled={saving || Boolean(savedNoteId)} value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="e.g. Photosynthesis" className="w-full rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/60 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
+          <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Subject</span><input required disabled={saving || Boolean(savedNoteId)} list="student-subjects" value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="e.g. Biology" className="w-full rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/60 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /><datalist id="student-subjects">{subjects.map((item) => <option key={item} value={item} />)}</datalist></label>
+          <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Notes <span className="font-normal text-white/60">(optional)</span></span><textarea disabled={saving || Boolean(savedNoteId)} rows={5} value={notesText} onChange={(event) => setNotesText(event.target.value)} placeholder="Add a short summary or a few key ideas…" className="w-full resize-y rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-white/60 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
           <details className="rounded-lg border border-white/10 px-4 py-3">
-            <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-white/70"><FileUp className="h-4 w-4 text-[#e8c89b]" /> Attach study material <span className="font-normal text-white/40">(optional)</span></summary>
+            <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-white/70"><FileUp className="h-4 w-4 text-[#e8c89b]" /> Attach study material <span className="font-normal text-white/60">(optional)</span></summary>
             <div className="mt-4">
               <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-white/15 px-3 py-2 text-xs font-medium text-white/75 transition hover:bg-white/5">
                 <FileUp className="h-4 w-4" /> Choose a file
                 <input type="file" accept=".pdf,.docx,.txt,.md,.markdown" onChange={(event) => setFile(event.target.files?.[0] ?? null)} className="sr-only" />
               </label>
-              <p className="mt-2 text-xs text-white/45">PDF, DOCX, TXT, or Markdown. Text and Markdown files are added to your notes.</p>
-              {file && <div className="mt-3 flex items-center gap-3 text-xs text-white/70"><span className="truncate">{file.name}</span><button type="button" onClick={() => setFile(null)} className="shrink-0 text-white/45 underline underline-offset-2 hover:text-white">Remove</button></div>}
+              <p className="mt-2 text-xs text-white/60">PDF, DOCX, TXT, or Markdown. Text and Markdown files are added to your notes.</p>
+              {file && <div className="mt-3 flex items-center gap-3 text-xs text-white/70"><span className="truncate">{file.name}</span><button type="button" onClick={() => setFile(null)} className="shrink-0 text-white/60 underline underline-offset-2 hover:text-white">Remove</button></div>}
             </div>
           </details>
           {error && <p className="text-sm text-rose-300">{error}</p>}
@@ -374,10 +374,10 @@ function PracticeSession({ noteId }: { noteId: string }) {
           <h2 className="mt-5 text-xl font-semibold leading-8 text-white sm:text-2xl">{question.question}</h2>
           {!currentResult ? <>
             <div className="mt-7 flex gap-2 rounded-lg border border-white/8 bg-black/15 p-1.5">
-              <button type="button" disabled={busy} onClick={() => setMode('text')} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'text' ? 'bg-white/10 text-white' : 'text-white/45 hover:text-white'}`}><Type className="h-4 w-4" /> Type answer</button>
-              <button type="button" disabled={busy} onClick={() => setMode('voice')} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'voice' ? 'bg-white/10 text-white' : 'text-white/45 hover:text-white'}`}><Mic className="h-4 w-4" /> Speak answer</button>
+              <button type="button" disabled={busy} onClick={() => setMode('text')} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'text' ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white'}`}><Type className="h-4 w-4" /> Type answer</button>
+              <button type="button" disabled={busy} onClick={() => setMode('voice')} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'voice' ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white'}`}><Mic className="h-4 w-4" /> Speak answer</button>
             </div>
-            {mode === 'text' ? <textarea aria-label="Your answer" rows={8} disabled={busy} value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Start with what you remember…" className="mt-4 w-full resize-y rounded-lg border border-white/10 bg-black/20 px-4 py-4 text-sm leading-6 text-white outline-none placeholder:text-white/35 focus:border-[#e8c89b]/50" /> : <fieldset disabled={busy} className="mt-4"><VoiceExplanationRecorder key={`${noteId}-${index}`} topic={note.title} onAudioChange={setRecordedAudio} onTranscriptChange={setTranscript} /></fieldset>}
+            {mode === 'text' ? <textarea aria-label="Your answer" rows={8} disabled={busy} value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Start with what you remember…" className="mt-4 w-full resize-y rounded-lg border border-white/10 bg-black/20 px-4 py-4 text-sm leading-6 text-white outline-none placeholder:text-white/60 focus:border-[#e8c89b]/50" /> : <fieldset disabled={busy} className="mt-4"><VoiceExplanationRecorder key={`${noteId}-${index}`} topic={note.title} onAudioChange={setRecordedAudio} onTranscriptChange={setTranscript} /></fieldset>}
             <div className="mt-5 flex justify-end"><button type="button" onClick={() => void submitAnswer()} disabled={busy || (mode === 'voice' && (!transcript || !recordedAudio))} className={buttonClass}>{busy ? 'Evaluating…' : 'Evaluate answer'}</button></div>
           </> : <div className="mt-6 space-y-4">
             <div className="flex items-center gap-3 text-emerald-300"><Check className="h-5 w-5" /><h3 className="font-semibold">Answer saved · {currentResult.lectorScore.toFixed(1)}/10</h3></div>

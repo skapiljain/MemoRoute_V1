@@ -2,7 +2,7 @@
 import { createServer, get } from 'node:http'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { resolve } from 'node:path'
+import { resolve, dirname } from 'node:path'
 import assert from 'node:assert/strict'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import mongoose from 'mongoose'
@@ -10,12 +10,15 @@ const root = process.cwd()
 const output = resolve(root, process.env.QA_BROWSER_OUTPUT || 'artifacts/qa/browser-final.json')
 const temp = await mkdtemp(resolve(tmpdir(), 'mindecho-qa-'))
 const results = []
+let activeScenario = 'startup'
+const networkFailures = []
 let mongo, api, vite, browser
 const fixture = createServer((_req, res) => {
   res.setHeader('Content-Type', 'application/json')
   res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ correctness: 80, clarity: 90, completeness: 85, feedback: { strengths: ['Clear explanation'], missingConcepts: ['Traversal'], improvementTip: 'Explain traversal.' }, subConcepts: [{ name: 'Ordering', covered: true, score: 80 }], misconceptions: [], nextPrompt: 'Describe traversal.' }) } }] }))
 })
 async function scenario(name, action) {
+  activeScenario = name
   const start = performance.now()
   try { await action(); results.push({ name, status: 'PASS', durationMs: Math.round(performance.now() - start) }) }
   catch (error) { results.push({ name, status: 'FAIL', error: error.message, durationMs: Math.round(performance.now() - start) }) }
@@ -34,14 +37,18 @@ try {
   vite = await createViteServer({ root: resolve(root, 'apps/web'), configFile: resolve(root, 'apps/web/vite.config.ts'), server: { host: '127.0.0.1', port: 0, strictPort: false } })
   await vite.listen()
   const base = `http://127.0.0.1:${vite.httpServer.address().port}`
-  const { chromium } = await import(process.env.QA_PLAYWRIGHT_PATH || '/tmp/mindecho-qa-browser/node_modules/playwright/index.mjs')
-  browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true })
+  const engines = await import(process.env.QA_PLAYWRIGHT_PATH || '/tmp/mindecho-qa-browser/node_modules/playwright/index.mjs')
+  const engineName = process.env.QA_BROWSER || 'chromium'
+  if (!['chromium', 'firefox', 'webkit'].includes(engineName)) throw new Error('Unknown QA_BROWSER')
+  browser = await engines[engineName].launch(engineName === 'chromium' ? { executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true } : { headless: true })
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
   const page = await context.newPage()
   const errors = []
-  page.on('pageerror', e => errors.push(e.message))
+  page.on('pageerror', e => errors.push({message:e.message,stack:e.stack,phase:activeScenario,url:page.url()}))
+  page.on('requestfailed', request => networkFailures.push({url:request.url(),reason:request.failure()?.errorText,phase:activeScenario}))
   await context.route('**/*', route => /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/)/.test(route.request().url()) ? route.continue() : route.abort())
   await page.goto(`${base}/login`)
+  await page.getByLabel('Email', {exact:true}).waitFor()
   await scenario('UI-01: accessible login controls', async () => {
     assert.equal(await page.getByLabel('Email', { exact: true }).count(), 1)
     assert.equal(await page.getByLabel('Password', { exact: true }).count(), 1)
@@ -56,6 +63,8 @@ try {
     await page.locator('input[type=password]').fill('AuditPassword123!')
     await page.getByRole('button', { name: 'Create account', exact: true }).click()
     await page.waitForURL('**/student')
+    await page.getByRole('heading', {name:/Welcome back, QA Learner/}).waitFor()
+    await page.waitForLoadState('networkidle')
   })
   let noteId
   await scenario('UI-03: topic creation persists chosen attachment', async () => {
@@ -107,6 +116,7 @@ try {
     for (const path of ['/student', '/subjects', '/resources', '/analytics', '/revisions', '/dashboard']) {
       await page.goto(base + path)
       await page.locator('h1').first().waitFor()
+      await page.waitForLoadState('networkidle')
       assert.ok(!page.url().endsWith('/login'), path)
     }
   })
@@ -116,9 +126,11 @@ try {
     await page.getByRole('button', { name: 'Open menu', exact: true }).click()
     await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Subjects', exact: true }).click()
     await page.waitForURL('**/subjects')
+    await page.getByRole('heading', {name:'View Subjects',exact:true}).waitFor()
     await page.getByText('Binary Search Trees', { exact: true }).waitFor()
+    await page.waitForLoadState('networkidle')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
-    await page.screenshot({ path: resolve(root, 'artifacts/qa/mobile-subjects.png'), fullPage: true })
+    await page.screenshot({ path: resolve(dirname(output), `${engineName}-mobile-subjects.png`), fullPage: true })
   })
   await scenario('UI-09: slow session restore keeps protected route', async () => {
     await page.route('**/auth/me', async route => { await new Promise(r => setTimeout(r, 500)); await route.continue() })
@@ -133,6 +145,58 @@ try {
     })
     assert.equal(status, 403)
   })
+  if (process.env.QA_EXTRA_CHECKS === 'true') {
+    await scenario('LIFE-01: Spotlight removes every listener across repeated mounts', async () => {
+      const measured = await page.evaluate(async () => {
+        const React = (await import('/node_modules/.vite/deps/react.js')).default
+        const { createRoot } = (await import('/node_modules/.vite/deps/react-dom_client.js')).default
+        const { Spotlight } = await import('/src/components/ui/spotlight.tsx')
+        const add = EventTarget.prototype.addEventListener, remove = EventTarget.prototype.removeEventListener
+        const active = new Map(), counts = { added: 0, removed: 0 }
+        EventTarget.prototype.addEventListener = function(type, listener, options) {
+          if (this instanceof Element && this.getAttribute('data-qa-spotlight') === 'true' && ['mousemove','mouseenter','mouseleave'].includes(type)) {
+            if (!active.has(this)) active.set(this, new Map())
+            if (!active.get(this).has(type)) active.get(this).set(type, new Set())
+            active.get(this).get(type).add(listener); counts.added++
+          }
+          return add.call(this, type, listener, options)
+        }
+        EventTarget.prototype.removeEventListener = function(type, listener, options) {
+          if (active.get(this)?.get(type)?.delete(listener)) counts.removed++
+          return remove.call(this, type, listener, options)
+        }
+        try {
+          for (let i=0;i<10;i++) {
+            const container=document.createElement('div');document.body.append(container)
+            const mounted=createRoot(container)
+            mounted.render(React.createElement('div', {'data-qa-spotlight':'true'}, React.createElement(Spotlight)))
+            await new Promise(r => setTimeout(r, 80))
+            mounted.unmount();container.remove()
+          }
+          return {...counts, remaining: [...active.values()].flatMap(m=>[...m.values()]).reduce((n,s)=>n+s.size,0)}
+        } finally { EventTarget.prototype.addEventListener=add; EventTarget.prototype.removeEventListener=remove }
+      })
+      assert.ok(measured.added >= 30, JSON.stringify(measured))
+      assert.equal(measured.remaining, 0, JSON.stringify(measured))
+      assert.equal(measured.added, measured.removed)
+      results.push({name:'LIFE-01 measurements',status:'PASS',...measured})
+    })
+    await scenario('A11Y-01: active pages pass automated WCAG A/AA rules', async () => {
+      const { readFile } = await import('node:fs/promises')
+      const source = await readFile('/tmp/mindecho-qa-browser/node_modules/axe-core/axe.min.js','utf8')
+      const violations=[]
+      for (const path of ['/login','/student','/subjects','/resources','/analytics','/revisions','/calendar','/topics/new']) {
+        await page.goto(base+path);await page.locator('h1').first().waitFor();await page.waitForLoadState('networkidle')
+        await page.addScriptTag({content:source})
+        const report=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}))
+        violations.push(...report.violations.map(v=>({path,id:v.id,impact:v.impact,help:v.help,helpUrl:v.helpUrl,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})))
+      }
+      await writeFile(resolve(dirname(output),'accessibility.json'),JSON.stringify(violations,null,2)+'\n')
+      assert.deepEqual(violations,[])
+    })
+    await page.goto(`${base}/subjects`)
+    await page.getByRole('heading',{name:'View Subjects',exact:true}).waitFor()
+  }
   await scenario('UI-07: logout blocks protected page', async () => {
     await page.getByRole('button', { name: 'Open menu', exact: true }).click()
     await page.getByRole('button', { name: 'Sign out', exact: true }).click()
@@ -154,6 +218,7 @@ finally {
   if(mongo) await mongo.stop()
   fixture.closeAllConnections(); await new Promise(r=>fixture.close(r))
   await rm(temp,{recursive:true,force:true})
+  if (process.env.QA_BROWSER === 'webkit') await writeFile(resolve(dirname(output),'webkit-network.json'), JSON.stringify(networkFailures,null,2)+'\n')
   await writeFile(output, JSON.stringify(results,null,2)+'\n')
   console.log(JSON.stringify(results,null,2))
   if(results.some(r=>r.status==='FAIL')) process.exitCode=1
