@@ -41,9 +41,7 @@ services:
       - HOST=0.0.0.0
       - MONGODB_URI=mongodb://mongodb:27017/lector
       - REDIS_URL=redis://redis:6379
-      - JWT_SECRET=${JWT_SECRET:-mindecho-dev-jwt-secret-key-32-chars-long}
-      - DEMO_ACCOUNT_ENABLED=${DEMO_ACCOUNT_ENABLED:-true}
-      - DEMO_ACCOUNT_PASSWORD=${DEMO_ACCOUNT_PASSWORD:-AlexMorganDemo2026!}
+      - DEMO_ACCOUNT_ENABLED=${DEMO_ACCOUNT_ENABLED:-false}
       - LLM_PROVIDER=openai
       - STT_PROVIDER=whisper
       - TRANSCRIPTION_DEMO_ENABLED=true
