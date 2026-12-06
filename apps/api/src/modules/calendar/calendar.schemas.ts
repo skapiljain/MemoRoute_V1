@@ -20,7 +20,9 @@ export const createImportantDateBodySchema = z.object({
   description: z.string().trim().max(500).optional(),
 })
 
-export const updateImportantDateBodySchema = createImportantDateBodySchema.partial().refine(
+export const updateImportantDateBodySchema = createImportantDateBodySchema.omit({ priority: true }).partial().extend({
+  priority: z.enum(['high', 'medium', 'low']).optional(),
+}).refine(
   (data) => Object.keys(data).length > 0,
   { message: 'At least one field must be provided' },
 )

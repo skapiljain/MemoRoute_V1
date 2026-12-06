@@ -7,5 +7,11 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts'],
     fileParallelism: false,
     testTimeout: 15_000,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      reporter: ['text', 'json-summary'],
+      reportsDirectory: '../../artifacts/qa/coverage',
+    },
   },
 })
