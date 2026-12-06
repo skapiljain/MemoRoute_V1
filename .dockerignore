@@ -19,3 +19,12 @@ docs/
 *.md
 Jenkinsfile
 k8s/
+
+# Never send local credentials, agent state, or audit artifacts to image builds.
+**/.env
+**/.env.*
+!**/.env.example
+**/.aws
+**/.codex
+**/.agents
+artifacts/

@@ -23,6 +23,16 @@ paths:
       responses:
         '200':
           description: Service is healthy
+        '503':
+          description: Database unavailable; instance is not ready
+  /api/v1/health/live:
+    get:
+      tags: [Health]
+      summary: Process liveness independent of database availability
+      responses:
+        '200':
+          description: Process is alive
+
   /api/v1/auth/register:
     post:
       tags: [Auth]
@@ -270,6 +280,9 @@ paths:
               properties:
                 title: { type: string, maxLength: 200 }
                 content: { type: string, maxLength: 100000 }
+      responses:
+        '201':
+          description: Text resource attached
   /api/v1/analytics/retention:
     get:
       tags: [Dashboard]
@@ -310,7 +323,6 @@ paths:
       description: Each subject includes name, topicCount, resourceCount, retentionScore (0–100 or null if untested), ratedTopicCount, and dueTodayCount.
       tags: [Subjects]
       summary: List the authenticated user's subjects
-      description: Subject names and topic/resource counts are derived from that user's database records.
       security: [{ bearerAuth: [] }]
       responses:
         '200':
@@ -410,9 +422,6 @@ paths:
           description: Resource deleted
         '404':
           description: Resource does not belong to this user and subject
-      responses:
-        '201':
-          description: Text resource attached
   /api/v1/notes/{id}/materials/{resourceId}:
     get:
       tags: [Notes]
