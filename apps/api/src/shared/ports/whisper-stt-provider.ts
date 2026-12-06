@@ -91,15 +91,8 @@ export class WhisperSTTProvider implements STTProvider {
 
     if (!response.ok) {
       const status = response.status
-      let errText: string
-      try {
-        errText = await response.text()
-      } catch {
-        errText = ''
-      }
-
-      // Log server-side only — never expose to client
-      console.error(`[WhisperSTT] Error ${status}: ${errText}`)
+      // Upstream bodies may echo credentials or private transcript content.
+      console.error(`[WhisperSTT] Error ${status}`)
 
       // Do NOT retry 400/401/403
       if (status === 401 || status === 403) {
@@ -117,13 +110,7 @@ export class WhisperSTTProvider implements STTProvider {
 
           if (!retryResponse.ok) {
             const retryStatus = retryResponse.status
-            let retryErrText: string
-            try {
-              retryErrText = await retryResponse.text()
-            } catch {
-              retryErrText = ''
-            }
-            console.error(`[WhisperSTT] Retry error ${retryStatus}: ${retryErrText}`)
+            console.error(`[WhisperSTT] Retry error ${retryStatus}`)
 
             if (retryStatus === 401 || retryStatus === 403) {
               throw new SttError('auth', 'Speech-to-text authentication failed', retryStatus)

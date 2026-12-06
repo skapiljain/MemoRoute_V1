@@ -33,7 +33,7 @@ export async function connectDatabase(): Promise<void> {
     serverSelectionTimeoutMS: 3_000,
   })
   isConnected = true
-  console.log('[DB] Connected to MongoDB at', uri)
+  console.log('[DB] Connected to MongoDB')
 }
 
 export async function ensureDatabaseConnection(): Promise<void> {
