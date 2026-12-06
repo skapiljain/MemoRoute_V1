@@ -24,3 +24,5 @@
 
 Tests use synthetic data. No live external provider result is represented by these fixture tests.
 - `secret-review.json`: limited credential-pattern scan of retained artifacts, with no findings; not an exhaustive secret or penetration scan.
+
+Saved text logs have trailing whitespace normalized; the known synthetic credential echo is redacted. Numeric results and statuses are unchanged.

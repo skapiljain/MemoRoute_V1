@@ -80,4 +80,3 @@ stderr | tests/whisper-stt.test.ts > WhisperSTTProvider with local HTTP server (
       Tests  124 passed (124)
    Start at  10:21:13
    Duration  42.63s (transform 320ms, setup 2.86s, collect 2.74s, tests 34.48s, environment 2ms, prepare 653ms)
-
