@@ -1,0 +1,9 @@
+
+> memoroute@0.1.0 test
+> npm run test --workspace=@lector/api -- tests/audit-workflows.test.ts --reporter=json --outputFile=../../artifacts/qa/workflow-final.json
+
+
+> @lector/api@0.1.0 test
+> vitest run tests/audit-workflows.test.ts --reporter=json --outputFile=../../artifacts/qa/workflow-final.json
+
+JSON report written to /Users/rajput/Desktop/DEV/MindEcho-version-1/artifacts/qa/workflow-final.json

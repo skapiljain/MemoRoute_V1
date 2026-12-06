@@ -1,0 +1,52 @@
+[
+  {
+    "name": "UI-01: accessible login controls",
+    "status": "FAIL",
+    "error": "Expected values to be strictly equal:\n\n0 !== 1\n",
+    "durationMs": 49
+  },
+  {
+    "name": "UI-02: register through browser",
+    "status": "PASS",
+    "durationMs": 1483
+  },
+  {
+    "name": "UI-03: topic creation persists chosen attachment",
+    "status": "FAIL",
+    "error": "Expected values to be strictly equal:\n\n0 !== 1\n",
+    "durationMs": 323
+  },
+  {
+    "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+    "status": "PASS",
+    "durationMs": 779
+  },
+  {
+    "name": "UI-05: all student pages load",
+    "status": "PASS",
+    "durationMs": 2666
+  },
+  {
+    "name": "UI-06: mobile navigation and horizontal layout",
+    "status": "PASS",
+    "durationMs": 390
+  },
+  {
+    "name": "UI-07: logout blocks protected page",
+    "status": "PASS",
+    "durationMs": 511
+  },
+  {
+    "name": "UI-08: no uncaught browser errors",
+    "status": "PASS",
+    "durationMs": 1
+  },
+  {
+    "name": "PERF-01: 30 sequential health HTTP requests",
+    "status": "PASS",
+    "medianMs": 0.41083400000024994,
+    "p95Ms": 1.4501249999993888,
+    "browser": "158.0.8127.108",
+    "environment": "localhost, ephemeral MongoDB, development server, not production load"
+  }
+]

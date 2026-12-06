@@ -1,0 +1,4 @@
+0502e78 fix(deploy): persist MongoDB data and publish main deployment images
+2547755 fix(workflows): repair search, uploads, auth restoration and API errors
+7eb3657 chore(test): patch dependencies and enable reproducible coverage reports
+9534b8b fix(security): protect billing and session boundaries with QA regressions

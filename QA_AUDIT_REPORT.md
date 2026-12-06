@@ -1,31 +1,307 @@
 # QA audit report
 
-Audit in progress on `audit/full-project-qa`, baseline `95aad2a`.
+Audit completed for the locally accessible scope at 2026-12-06 10:43 IST. Branch: `audit/full-project-qa`; baseline: `95aad2a`. No audit commits were pushed or merged. User input `testing_prompt.txt` remains untracked and preserved.
 
-MemoRoute is a React/Vite learning client backed by a Fastify/Mongoose API. Features include owned subjects/notes/materials, text/voice evaluation, persisted multi-question sessions, retention analytics, revision scheduling, notifications and billing adapters.
+## Project overview and scope
 
-Objectives: reproduce defects in isolation, preserve business behavior, add regression coverage and record evidence. Production services and real user data are excluded. External paid providers require separate live acceptance.
+MemoRoute (MindEcho/LECTOR) uses React 19, React Router 7, Vite 8, TypeScript 5.9, Fastify 5, Mongoose 8 and MongoDB. The monorepo has a browser client, authenticated REST API, scheduled workers, LLM/STT/payment/storage ports, Docker images and Jenkins/Kubernetes configuration. Notes belong to users and subjects; quizzes create evaluations and durable sessions, then update retention and a date-only revision schedule. Calendar and analytics read those persisted results.
 
-## Defect register
+The audit inventoried 290 accessible repository/source/test paths and 20,709 physical API/web source lines, performed static scans and risk-focused manual inspection, and exercised every active subsystem through existing/new tests and current-route browser smoke tests. This is not a claim of line-by-line human inspection or proof that every branch of every file executes. Coverage gaps remain explicitly visible.
 
-| ID | Module | Description | Severity | Priority | Root cause | Fix | Status | Commit |
-|---|---|---|---|---|---|---|---|---|
+Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for a resolver defect, ephemeral MongoDB and installed headless Chrome 158.0.8127.108. No production databases, real user accounts, live billing, or production deployments were touched.
 
-Results and detailed reproductions will be added as checks complete.
+## Baseline and final results
 
-## Confirmed security and API findings
+- Original baseline: 124/124 tests in 25 files passed; both application builds and API type checking passed. Web lint returned 51 warnings and zero errors.
+- Initial security scan: 15 affected package entries (4 critical, 7 high, 3 moderate, 1 low). Final scan: zero known npm advisories. Scan results describe the scanned dependency tree at audit time, not an assurance of no vulnerabilities.
+- Eight failing security reproduction cases, one failing semantic-search case and browser failures were recorded before fixes. Later checks also exposed auth throttling and delayed auth restoration failures.
+- Final: 145/145 API tests in 27 files, 12/12 browser/runtime scenarios; both builds and type checks pass. Lint still has 51 warnings; API line coverage is 72.22%.
 
-| ID | Module | Description | Severity | Priority | Root cause | Fix | Status | Commit |
-|---|---|---|---|---|---|---|---|---|
-| QA-001 | Billing | Unsigned events mutate subscriptions | High | P1 | No signature validation on unimplemented Stripe route | Fail closed with 503 until genuine integration exists | Retested | Pending |
-| QA-002 | Auth | Eight refresh requests create eight sessions | High | P1 | Read then revoke race | Atomic find-and-revoke | Retested | Pending |
-| QA-003 | API IDs | Malformed IDs cause 500 in four route families | Medium | P2 | Generic Error in ID conversion | Typed 400 errors for all ID converters | Retested | Pending |
-| QA-004 | Logging | Provider bodies and database URIs disclose credentials | High | P1 | Raw upstream body/URI logging | Log status and connection success only | Provider retested; DB static check | Pending |
-| QA-005 | Auth | Passwords beyond 72 bytes silently truncate | Medium | P2 | bcrypt byte limit not validated | Reject registration passwords exceeding byte limit | Retested | Pending |
-| QA-006 | Test command | Root npm command drops reporter/coverage options | Medium | P2 | Missing forwarding separator | Forward arguments to workspace script | JSON reporter verified | Pending |
-| QA-007 | Config | Production accepts default JWT secret | High | P1 | Development default without production validation | Require nondefault 32+ character secret | Retested | Pending |
-| QA-008 | Billing | Production mock checkout grants paid plans | High | P1 | Mock provider enabled in production | Refuse production mock payment operations | Retested | Pending |
-| QA-009 | Notifications | Reminders disagree with calendar near midnight | Medium | P2 | UTC day used for all users | Filter using each user's timezone | India/US cases retested | Pending |
-| QA-010 | Dependencies | 15 vulnerable dependency entries | High | P1 | Outdated lock and validation/test tooling | Compatible patches; Zod 4 and Vitest 4 upgrades | Installation audit zero; full regression pending | Pending |
+## Defect summary
 
-Eight failing regression cases are retained in `artifacts/qa/reproductions.txt`. They are grouped by root cause, not counted as eight independent defects. Production JWT/payment and reminder cases were added from static findings and now pass. Full closure details pending.
+24 root-cause findings: High 12, Medium 10, Low 2. 20 are verified resolved; 4 have implemented changes with runtime validation pending. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed.
+
+| Bug ID | Module | Bug description/root cause | Severity | Priority | Fix summary | Status | Commit reference |
+|---|---|---|---|---|---|---|---|
+| QA-001 | Billing/webhooks | POST an unsigned subscription status update; baseline returned 200 and accepted it. No signature verification guarded the handler. | High | P1 | Reject all events with 503 until genuine Stripe raw-body signature verification is implemented. Stripe checkout was already an unimplemented adapter. | Verified | 9534b8b |
+| QA-002 | Authentication | Send eight parallel refreshes with the same token; all eight returned 200. Read and revoke were separate operations. | High | P1 | Consume the unrevoked, unexpired refresh token with one atomic find-and-update. | Verified | 9534b8b |
+| QA-003 | API validation | Malformed note, evaluation, important-date and notification IDs returned 500. ID helpers threw generic errors. | Medium | P2 | Return typed 400 errors across the six public ID converters. Valid foreign identifiers still follow ownership checks. | Verified | 9534b8b |
+| QA-004 | Credential logging | Provider rejection bodies reached logs/errors; the database connection logger printed its full URI. Bodies and URIs may contain credentials. | High | P1 | Keep status codes while removing upstream response bodies and database URI from logs and exceptions. | Verified | 9534b8b + 2547755 |
+| QA-005 | Password registration | Register with 37 multibyte characters (74 bytes); baseline accepted it despite bcrypt only using 72 bytes. | Medium | P2 | Reject registration passwords above 72 UTF-8 bytes; retain existing password hashing behavior. | Verified | 9534b8b |
+| QA-006 | Test tooling | Run root npm test with JSON reporter options; npm consumed options and no JSON report appeared. | Medium | P2 | Forward root arguments with the workspace separator. | Verified | 7eb3657 |
+| QA-007 | Production configuration | Production configuration accepted the known development signing secret or a short custom secret. | High | P1 | Reject production secrets below 32 characters and the development default. Operators must supply a unique secret. | Verified | 9534b8b |
+| QA-008 | Production payments | The production provider factory selected the mock provider, which grants paid access without actual payment. | High | P1 | Refuse mock payment operations in production with PAYMENT_NOT_CONFIGURED. Real billing remains unavailable until integrated. | Verified | 9534b8b |
+| QA-009 | Notifications | At India/US midnight boundaries reminders selected notes using the UTC day, disagreeing with the student calendar. | Medium | P2 | Filter candidate due notes against each user timezone. | Verified | 9534b8b |
+| QA-010 | Dependencies | npm audit reported 15 affected dependency entries: 4 critical, 7 high, 3 moderate and 1 low, including development tooling. This does not mean 15 exploitable production paths. | High | P1 | Apply compatible lockfile patches; upgrade Zod to 4.6.7 and pin matching Vitest/coverage 4.1.12. npm 11 resolved an npm 10 internal peer-resolution crash. | Verified | 7eb3657 |
+| QA-011 | Login accessibility | Browser label queries found zero email/password controls because labels had no association. | Low | P3 | Associate labels/inputs, add password-toggle accessible name, autocomplete and required fields. | Verified | 2547755 |
+| QA-012 | Topic attachments | Choose a file and save a new topic; the materials endpoint returned an empty list. Only a text representation or filename was saved. | High | P1 | Upload the selected file after topic creation. Keep the saved topic ID for in-form retries, and freeze saved fields to prevent misleading edits. | Verified | 2547755 |
+| QA-013 | Spotlight lifecycle | Cleanup created new anonymous functions instead of removing registered enter/leave listeners. Repeated mounts accumulate handlers. | Low | P3 | Register and remove the same function references. | Implemented; runtime verification pending | 2547755 |
+| QA-014 | Calendar PATCH compatibility | After the Zod 4 upgrade, parsing a title-only deadline edit inserted priority=medium, overwriting high priority. This was introduced during the audit and corrected before closure. | Medium | P2 | Give PATCH priority an explicitly optional schema without the create default. | Verified | 7eb3657 |
+| QA-015 | OpenAPI runtime asset | Change working directory before requesting OpenAPI; the spec path used cwd and failed outside apps/api. | Medium | P2 | Resolve the runtime asset relative to the source/compiled module. | Verified | 2547755 |
+| QA-016 | Speech provider errors | A successful HTTP response containing malformed JSON, null or numeric text caused untyped parsing/type errors. | Medium | P2 | Validate JSON shape and return a typed provider failure; preserve the empty-transcript error for blank strings. | Verified | 2547755 |
+| QA-017 | Semantic search | Query indexed persisted notes with a positive matching embedding; result serialization returned 500 because object spread removed Mongoose document accessors. | High | P1 | Rank wrappers containing the original document and serialize that document. | Verified | 2547755 |
+| QA-018 | Session restoration | Delay auth/me by 500 ms and navigate directly to a protected route; it redirected before saved authentication was restored. | High | P1 | Keep route rendering behind the existing auth loading state. | Verified | 2547755 |
+| QA-019 | Development host validation | The Vite server and preview configuration explicitly permitted all Host headers. | Medium | P2 | Use Vite default host validation. The first new probe used fetch, which did not transmit the custom Host as intended; the corrected native HTTP probe verifies actual rejection. | Verified | 2547755 |
+| QA-020 | CI deployment | Main builds images tagged with its build number and deploys those tags, but only develop published images. | High | P1 | Publish images for main and develop before deployment. | Implemented; runtime verification pending | 0502e78 |
+| QA-021 | Database deployment | MongoDB data was mounted through emptyDir, so pod recreation discarded persisted application state. | High | P1 | Declare a 10 GiB PVC and use a Recreate deployment strategy for a single MongoDB volume. Requires a working default StorageClass. | Implemented; runtime verification pending | 0502e78 |
+| QA-022 | Worker scheduling | Cron jobs claimed UTC in logs but inherited the host timezone. | Medium | P2 | Set timezone=UTC explicitly on both cron registrations. | Verified | 2547755 |
+| QA-023 | Authentication throttling | Outside test mode the sixth login attempt returned 500. The limiter returned an object that the global handler did not recognize as an API error. | Medium | P2 | Return a typed 429 rate-limit error from the limiter. | Verified | 2547755 |
+| QA-024 | Compose defaults | Production Compose overrode file-provided JWT credentials with a known fallback and enabled the demo account with a shared default password. | High | P1 | Use env_file for JWT/password; disable demo account by default. Production JWT validation enforces required configuration. | Implemented; runtime verification pending | 0502e78 |
+
+## Detailed reproductions, expected outcomes and retesting
+
+### QA-001: Billing/webhooks
+
+**Severity:** High. **Status:** Verified. **Commit:** `9534b8b`.
+
+**Preconditions and reproduction/root cause:** POST an unsigned subscription status update; baseline returned 200 and accepted it. No signature verification guarded the handler.
+
+**Expected behavior and fix:** Reject all events with 503 until genuine Stripe raw-body signature verification is implemented. Stripe checkout was already an unimplemented adapter.
+
+**Verification/evidence:** audit-security QA-001; reproductions.txt. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-002: Authentication
+
+**Severity:** High. **Status:** Verified. **Commit:** `9534b8b`.
+
+**Preconditions and reproduction/root cause:** Send eight parallel refreshes with the same token; all eight returned 200. Read and revoke were separate operations.
+
+**Expected behavior and fix:** Consume the unrevoked, unexpired refresh token with one atomic find-and-update.
+
+**Verification/evidence:** audit-security QA-002; reproductions.txt. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-003: API validation
+
+**Severity:** Medium. **Status:** Verified. **Commit:** `9534b8b`.
+
+**Preconditions and reproduction/root cause:** Malformed note, evaluation, important-date and notification IDs returned 500. ID helpers threw generic errors.
+
+**Expected behavior and fix:** Return typed 400 errors across the six public ID converters. Valid foreign identifiers still follow ownership checks.
+
+**Verification/evidence:** four parameterized audit-security QA-003 cases. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-004: Credential logging
+
+**Severity:** High. **Status:** Verified. **Commit:** `9534b8b + 2547755`.
+
+**Preconditions and reproduction/root cause:** Provider rejection bodies reached logs/errors; the database connection logger printed its full URI. Bodies and URIs may contain credentials.
+
+**Expected behavior and fix:** Keep status codes while removing upstream response bodies and database URI from logs and exceptions.
+
+**Verification/evidence:** audit-security QA-004; audit-workflows QA-004; DB logger source inspection. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-005: Password registration
+
+**Severity:** Medium. **Status:** Verified. **Commit:** `9534b8b`.
+
+**Preconditions and reproduction/root cause:** Register with 37 multibyte characters (74 bytes); baseline accepted it despite bcrypt only using 72 bytes.
+
+**Expected behavior and fix:** Reject registration passwords above 72 UTF-8 bytes; retain existing password hashing behavior.
+
+**Verification/evidence:** audit-security QA-005. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-006: Test tooling
+
+**Severity:** Medium. **Status:** Verified. **Commit:** `7eb3657`.
+
+**Preconditions and reproduction/root cause:** Run root npm test with JSON reporter options; npm consumed options and no JSON report appeared.
+
+**Expected behavior and fix:** Forward root arguments with the workspace separator.
+
+**Verification/evidence:** final-tests.json emitted by root npm test. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-007: Production configuration
+
+**Severity:** High. **Status:** Verified. **Commit:** `9534b8b`.
+
+**Preconditions and reproduction/root cause:** Production configuration accepted the known development signing secret or a short custom secret.
+
+**Expected behavior and fix:** Reject production secrets below 32 characters and the development default. Operators must supply a unique secret.
+
+**Verification/evidence:** audit-security QA-007 schema assertions. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-008: Production payments
+
+**Severity:** High. **Status:** Verified. **Commit:** `9534b8b`.
+
+**Preconditions and reproduction/root cause:** The production provider factory selected the mock provider, which grants paid access without actual payment.
+
+**Expected behavior and fix:** Refuse mock payment operations in production with PAYMENT_NOT_CONFIGURED. Real billing remains unavailable until integrated.
+
+**Verification/evidence:** audit-security QA-008. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-009: Notifications
+
+**Severity:** Medium. **Status:** Verified. **Commit:** `9534b8b`.
+
+**Preconditions and reproduction/root cause:** At India/US midnight boundaries reminders selected notes using the UTC day, disagreeing with the student calendar.
+
+**Expected behavior and fix:** Filter candidate due notes against each user timezone.
+
+**Verification/evidence:** two audit-security QA-009 timezone cases. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-010: Dependencies
+
+**Severity:** High. **Status:** Verified. **Commit:** `7eb3657`.
+
+**Preconditions and reproduction/root cause:** npm audit reported 15 affected dependency entries: 4 critical, 7 high, 3 moderate and 1 low, including development tooling. This does not mean 15 exploitable production paths.
+
+**Expected behavior and fix:** Apply compatible lockfile patches; upgrade Zod to 4.6.7 and pin matching Vitest/coverage 4.1.12. npm 11 resolved an npm 10 internal peer-resolution crash.
+
+**Verification/evidence:** baseline-security.json, final-security.json, lockfile-validation.txt and full regressions. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-011: Login accessibility
+
+**Severity:** Low. **Status:** Verified. **Commit:** `2547755`.
+
+**Preconditions and reproduction/root cause:** Browser label queries found zero email/password controls because labels had no association.
+
+**Expected behavior and fix:** Associate labels/inputs, add password-toggle accessible name, autocomplete and required fields.
+
+**Verification/evidence:** browser UI-01 keyboard and label checks. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-012: Topic attachments
+
+**Severity:** High. **Status:** Verified. **Commit:** `2547755`.
+
+**Preconditions and reproduction/root cause:** Choose a file and save a new topic; the materials endpoint returned an empty list. Only a text representation or filename was saved.
+
+**Expected behavior and fix:** Upload the selected file after topic creation. Keep the saved topic ID for in-form retries, and freeze saved fields to prevent misleading edits.
+
+**Verification/evidence:** browser UI-03 and UI-10; baseline browser failure retained. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-013: Spotlight lifecycle
+
+**Severity:** Low. **Status:** Implemented; runtime verification pending. **Commit:** `2547755`.
+
+**Preconditions and reproduction/root cause:** Cleanup created new anonymous functions instead of removing registered enter/leave listeners. Repeated mounts accumulate handlers.
+
+**Expected behavior and fix:** Register and remove the same function references.
+
+**Verification/evidence:** source diff and builds; no instrumented component lifecycle test. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-014: Calendar PATCH compatibility
+
+**Severity:** Medium. **Status:** Verified. **Commit:** `7eb3657`.
+
+**Preconditions and reproduction/root cause:** After the Zod 4 upgrade, parsing a title-only deadline edit inserted priority=medium, overwriting high priority. This was introduced during the audit and corrected before closure.
+
+**Expected behavior and fix:** Give PATCH priority an explicitly optional schema without the create default.
+
+**Verification/evidence:** audit-security QA-014 checks preservation and empty-body rejection. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-015: OpenAPI runtime asset
+
+**Severity:** Medium. **Status:** Verified. **Commit:** `2547755`.
+
+**Preconditions and reproduction/root cause:** Change working directory before requesting OpenAPI; the spec path used cwd and failed outside apps/api.
+
+**Expected behavior and fix:** Resolve the runtime asset relative to the source/compiled module.
+
+**Verification/evidence:** audit-security QA-015. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-016: Speech provider errors
+
+**Severity:** Medium. **Status:** Verified. **Commit:** `2547755`.
+
+**Preconditions and reproduction/root cause:** A successful HTTP response containing malformed JSON, null or numeric text caused untyped parsing/type errors.
+
+**Expected behavior and fix:** Validate JSON shape and return a typed provider failure; preserve the empty-transcript error for blank strings.
+
+**Verification/evidence:** three audit-security QA-016 cases. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-017: Semantic search
+
+**Severity:** High. **Status:** Verified. **Commit:** `2547755`.
+
+**Preconditions and reproduction/root cause:** Query indexed persisted notes with a positive matching embedding; result serialization returned 500 because object spread removed Mongoose document accessors.
+
+**Expected behavior and fix:** Rank wrappers containing the original document and serialize that document.
+
+**Verification/evidence:** audit-workflows QA-017; search-reproduction.json. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-018: Session restoration
+
+**Severity:** High. **Status:** Verified. **Commit:** `2547755`.
+
+**Preconditions and reproduction/root cause:** Delay auth/me by 500 ms and navigate directly to a protected route; it redirected before saved authentication was restored.
+
+**Expected behavior and fix:** Keep route rendering behind the existing auth loading state.
+
+**Verification/evidence:** browser UI-09 and browser-slow-restore.json. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-019: Development host validation
+
+**Severity:** Medium. **Status:** Verified. **Commit:** `2547755`.
+
+**Preconditions and reproduction/root cause:** The Vite server and preview configuration explicitly permitted all Host headers.
+
+**Expected behavior and fix:** Use Vite default host validation. The first new probe used fetch, which did not transmit the custom Host as intended; the corrected native HTTP probe verifies actual rejection.
+
+**Verification/evidence:** browser SEC-01 sends native HTTP Host and expects 403. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-020: CI deployment
+
+**Severity:** High. **Status:** Implemented; runtime verification pending. **Commit:** `0502e78`.
+
+**Preconditions and reproduction/root cause:** Main builds images tagged with its build number and deploys those tags, but only develop published images.
+
+**Expected behavior and fix:** Publish images for main and develop before deployment.
+
+**Verification/evidence:** Jenkins stage/condition review; no Jenkins controller available. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-021: Database deployment
+
+**Severity:** High. **Status:** Implemented; runtime verification pending. **Commit:** `0502e78`.
+
+**Preconditions and reproduction/root cause:** MongoDB data was mounted through emptyDir, so pod recreation discarded persisted application state.
+
+**Expected behavior and fix:** Declare a 10 GiB PVC and use a Recreate deployment strategy for a single MongoDB volume. Requires a working default StorageClass.
+
+**Verification/evidence:** manifest review; Docker daemon absent; no isolated Kubernetes cluster. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-022: Worker scheduling
+
+**Severity:** Medium. **Status:** Verified. **Commit:** `2547755`.
+
+**Preconditions and reproduction/root cause:** Cron jobs claimed UTC in logs but inherited the host timezone.
+
+**Expected behavior and fix:** Set timezone=UTC explicitly on both cron registrations.
+
+**Verification/evidence:** audit-workflows QA-022 checks registration options and stopping both jobs. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-023: Authentication throttling
+
+**Severity:** Medium. **Status:** Verified. **Commit:** `2547755`.
+
+**Preconditions and reproduction/root cause:** Outside test mode the sixth login attempt returned 500. The limiter returned an object that the global handler did not recognize as an API error.
+
+**Expected behavior and fix:** Return a typed 429 rate-limit error from the limiter.
+
+**Verification/evidence:** audit-workflows QA-AUTH-01; workflow-retest.json retains the initial 500 failure. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+### QA-024: Compose defaults
+
+**Severity:** High. **Status:** Implemented; runtime verification pending. **Commit:** `0502e78`.
+
+**Preconditions and reproduction/root cause:** Production Compose overrode file-provided JWT credentials with a known fallback and enabled the demo account with a shared default password.
+
+**Expected behavior and fix:** Use env_file for JWT/password; disable demo account by default. Production JWT validation enforces required configuration.
+
+**Verification/evidence:** docker compose config --quiet passes; actual container startup unavailable. Executable cases and inputs are linked in [the case register](artifacts/qa/test-case-register.md). Source paths are listed in [changed files](artifacts/qa/changed-files.txt).
+
+## Remaining findings and rollout constraints
+
+- **QA-013:** Listener removal now uses matching references; lifecycle instrumentation remains unverified. Builds and static diff review do not prove memory leak resolution under repeated mounts.
+- **QA-020/021/024:** Infrastructure fixes are reviewed and Compose parses, but Jenkins/container/cluster behavior remains unverified. **Back up and migrate existing MongoDB data before applying the PVC change**; a new claim does not automatically migrate an existing emptyDir. Configure a StorageClass, backups and restore tests. Supply a unique JWT secret through `apps/api/.env`/deployment secrets. Explicit demo enablement also requires its own configured password.
+- Real Stripe payment and signature verification are still not implemented; production billing fails closed rather than granting free paid access. Email provider is also a mock; these are existing missing integrations, not completed integrations.
+- Auth throttling uses an in-process IP store; production proxy trust and multi-instance throttling must be configured and tested for the intended topology. In-memory request buckets and optional evaluation queue do not provide distributed guarantees. The queue is not enabled in the tested synchronous flow.
+- 51 React lint warnings remain (effect/state, refs, fast-refresh exports and legacy screen warnings). Broad React refactoring was avoided without reproduced failures; no warnings or assertions were disabled.
+- Semantic retrieval coverage tests matching indexed notes, not live embedding quality. PDF/DOCX/image extraction and remote OCR require a representative fixture corpus and provider acceptance. Upload retry is verified in the same form session; a refresh does not persist that form's temporary ID.
+- Local storage tokens remain exposed to successful script injection. No raw HTML insertion was found in the source scan, but this does not replace a full application penetration test or token-storage design review.
+
+## Evidence and interpretation
+
+See [TESTING_REPORT.md](TESTING_REPORT.md), [AUDIT_PROGRESS.md](AUDIT_PROGRESS.md), [test cases](artifacts/qa/test-case-register.md), and [artifact index](artifacts/qa/README.md). Mocked provider tests establish application contracts, not correctness of live AI judgments, recognition, OCR, charging or delivery. Local HTTP timing cannot establish production capacity.
+
+**Production assessment: Requires Further Testing.** The verified local flows are improved and regressions pass. External integrations, deployment persistence/rollout, browser compatibility and sustained load remain release gates. No claim of complete security or production readiness is made.
