@@ -55,6 +55,8 @@ function HomeRoute() {
 }
 
 function AppRoutes() {
+  const { isLoading } = useAuth()
+  if (isLoading) return <div className="theme-page min-h-screen"><PageLoader /></div>
   return (
     <Routes>
       <Route path="/" element={<HomeRoute />} />

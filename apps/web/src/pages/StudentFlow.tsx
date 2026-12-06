@@ -21,8 +21,8 @@ import { GlassCard } from '../components/GlassCard'
 import { SubjectRetention } from '../components/dashboard/SubjectRetention'
 import { StudentCalendar } from '../components/dashboard/StudentCalendar'
 import { VoiceExplanationRecorder, type RecordedExplanation } from '../components/explanation/VoiceExplanationRecorder'
-import { ApiError } from '../lib/api/client'
-import { fetchActivePracticeSession, preparePracticeSession, type SavedPracticeSession, type PracticeQuestion } from '../lib/api/notes.api'
+import { useApi, ApiError } from '../lib/api/client'
+import { uploadStudyMaterial, fetchActivePracticeSession, preparePracticeSession, type SavedPracticeSession, type PracticeQuestion } from '../lib/api/notes.api'
 import { submitTextEvaluation, submitVoiceEvaluation, type FeynmanEvaluationResponse } from '../lib/api/evaluations.api'
 
 const today = () => calendarDay()
@@ -188,6 +188,7 @@ export function NewTopicPage() {
   const [notesText, setNotesText] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
+  const [savedNoteId, setSavedNoteId] = useState('')
   const [error, setError] = useState('')
   if (!isAuthenticated) return <Navigate to="/login" replace />
 
@@ -203,7 +204,7 @@ export function NewTopicPage() {
       let content = notesText.trim()
       if (file && /\.(txt|md|markdown)$/i.test(file.name)) content = await file.text()
       if (!content) content = file ? `Study material uploaded: ${file.name}` : `# ${topic.trim()}\n\nAdd a few notes about what you studied.`
-      const note = await addNote({
+      const note = savedNoteId ? { id: savedNoteId } : await addNote({
         title: topic.trim(),
         subject: subject.trim(),
         icon: 'book',
@@ -211,6 +212,8 @@ export function NewTopicPage() {
         nextReviewDate: today(),
         practiceQuestions: [{ id: `q-${Date.now()}`, question: `Explain ${topic.trim()} in your own words.`, adopted: true, source: 'user' }],
       })
+      setSavedNoteId(note.id)
+      if (file && useApi) await uploadStudyMaterial(note.id, file)
       navigate(`/practice/${note.id}`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not save this topic.')
@@ -223,9 +226,9 @@ export function NewTopicPage() {
     <StudentPage eyebrow="New learning" title="What did you study today?" description="Add the topic and subject, then attach your notes. We’ll put it in your revision flow right away.">
       <form onSubmit={handleSubmit} className="max-w-3xl">
         <GlassCard dark className="space-y-5 border border-white/10 p-5 sm:p-7">
-          <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Topic name</span><input required value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="e.g. Photosynthesis" className="w-full rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
-          <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Subject</span><input list="student-subjects" value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="e.g. Biology" className="w-full rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /><datalist id="student-subjects">{subjects.map((item) => <option key={item} value={item} />)}</datalist></label>
-          <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Notes <span className="font-normal text-white/40">(optional)</span></span><textarea rows={5} value={notesText} onChange={(event) => setNotesText(event.target.value)} placeholder="Add a short summary or a few key ideas…" className="w-full resize-y rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-white/35 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
+          <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Topic name</span><input required disabled={saving || Boolean(savedNoteId)} value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="e.g. Photosynthesis" className="w-full rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
+          <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Subject</span><input required disabled={saving || Boolean(savedNoteId)} list="student-subjects" value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="e.g. Biology" className="w-full rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /><datalist id="student-subjects">{subjects.map((item) => <option key={item} value={item} />)}</datalist></label>
+          <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Notes <span className="font-normal text-white/40">(optional)</span></span><textarea disabled={saving || Boolean(savedNoteId)} rows={5} value={notesText} onChange={(event) => setNotesText(event.target.value)} placeholder="Add a short summary or a few key ideas…" className="w-full resize-y rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-white/35 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
           <details className="rounded-lg border border-white/10 px-4 py-3">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-white/70"><FileUp className="h-4 w-4 text-[#e8c89b]" /> Attach study material <span className="font-normal text-white/40">(optional)</span></summary>
             <div className="mt-4">
@@ -239,7 +242,7 @@ export function NewTopicPage() {
           </details>
           {error && <p className="text-sm text-rose-300">{error}</p>}
           <button type="submit" disabled={saving} className="rounded-lg bg-[#e8c89b] px-5 py-3 text-sm font-semibold text-[#211b18] transition hover:bg-[#f0d8b6] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8c89b]">
-            {saving ? 'Saving topic…' : 'Save and start learning'}
+            {saving ? 'Saving topic…' : savedNoteId ? 'Retry attachment and continue' : 'Save and start learning'}
           </button>
         </GlassCard>
       </form>

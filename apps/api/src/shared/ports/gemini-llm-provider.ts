@@ -22,8 +22,7 @@ export class GeminiLLMProvider implements LLMProvider {
     })
 
     if (!response.ok) {
-      const errText = await response.text()
-      throw new Error(`Gemini API error (${response.status}): ${errText}`)
+      throw new Error(`Gemini API error (${response.status})`)
     }
 
     const data = (await response.json()) as {

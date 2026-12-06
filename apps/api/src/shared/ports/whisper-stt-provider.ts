@@ -137,8 +137,13 @@ export class WhisperSTTProvider implements STTProvider {
       }
     }
 
-    const data = (await response.json()) as { text?: string }
-    const text = data.text?.trim()
+    let data: unknown
+    try { data = await response.json() }
+    catch { throw new SttError('upstream', 'Speech-to-text returned an invalid response') }
+    if (!data || typeof data !== 'object' || !('text' in data) || typeof data.text !== 'string') {
+      throw new SttError('upstream', 'Speech-to-text returned an invalid response')
+    }
+    const text = data.text.trim()
 
     if (!text) {
       throw new SttError('empty', 'Whisper STT returned an empty transcript')

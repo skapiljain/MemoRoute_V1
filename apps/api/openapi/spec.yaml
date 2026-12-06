@@ -37,7 +37,7 @@ paths:
               properties:
                 name: { type: string }
                 email: { type: string, format: email }
-                password: { type: string, minLength: 8 }
+                password: { type: string, minLength: 8, description: "Maximum 72 UTF-8 bytes (bcrypt limit)." }
       responses:
         '201':
           description: Created
@@ -710,10 +710,10 @@ paths:
   /api/v1/webhooks/stripe:
     post:
       tags: [Webhooks]
-      summary: Stripe webhook handler (Phase 6)
+      summary: Stripe webhook (unavailable until signature verification is configured) handler (Phase 6)
       responses:
-        '200':
-          description: OK
+        '503':
+          description: Stripe integration and signature verification are not configured
   /api/v1/notifications:
     get:
       tags: [Notifications]

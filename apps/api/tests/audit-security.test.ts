@@ -75,4 +75,27 @@ describe('QA security regressions', () => {
     expect((await runDueReviewReminderJob(new Date(instant))).notificationsCreated).toBe(expected)
   })
 
+  it('QA-014: partial deadline edits preserve priority and reject empty changes', async () => {
+    const owner = await registerTestUser(app)
+    const headers = { authorization: `Bearer ${owner.token}` }
+    const created = await app.inject({ method: 'POST', url: '/api/v1/calendar/important-dates', headers, payload: { title: 'Exam', subject: 'CS', date: '2027-01-01', priority: 'high' } })
+    const url = `/api/v1/calendar/important-dates/${created.json().id}`
+    const updated = await app.inject({ method: 'PATCH', url, headers, payload: { title: 'Renamed' } })
+    expect(updated.json().priority).toBe('high')
+    expect((await app.inject({ method: 'PATCH', url, headers, payload: {} })).statusCode).toBe(400)
+  })
+
+  it('QA-015: OpenAPI loads independently of working directory', async () => {
+    vi.spyOn(process, 'cwd').mockReturnValue('/tmp')
+    const response = await app.inject({ method: 'GET', url: '/api/v1/openapi' })
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toContain('openapi:')
+  })
+
+  it.each(['not-json', 'null', '{"text":42}'])('QA-016: malformed transcription response stays a typed provider error: %s', async (body) => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(body, { status: 200 })))
+    try { await expect(new WhisperSTTProvider('test-key').transcribe(Buffer.alloc(128), 'audio/webm')).rejects.toMatchObject({ kind: 'upstream' }) }
+    finally { vi.unstubAllGlobals() }
+  })
+
 })

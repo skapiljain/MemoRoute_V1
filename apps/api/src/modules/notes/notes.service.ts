@@ -119,11 +119,11 @@ async function semanticSearchNotes(
 
   const notes = await Note.find(filter).select('+embedding')
   const queryEmbedding = await embedText(query.search ?? '')
-  const ranked = rankBySimilarity(notes, queryEmbedding, query.minScore)
+  const ranked = rankBySimilarity(notes.map(note => ({ note, embedding: note.embedding })), queryEmbedding, query.minScore)
 
   const skip = (query.page - 1) * query.limit
   return ranked.slice(skip, skip + query.limit).map((note) => ({
-    ...serializeNote(note),
+    ...serializeNote(note.note),
     similarity: Number(note.similarity.toFixed(3)),
   }))
 }

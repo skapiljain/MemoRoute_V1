@@ -99,11 +99,13 @@ export function Login() {
         <form onSubmit={handleSubmit} className="space-y-5">
           {mode === 'register' && (
             <div>
-              <label className="mb-2 block text-sm font-medium text-white/80">Name</label>
+              <label htmlFor="auth-name" className="mb-2 block text-sm font-medium text-white/80">Name</label>
               <div className="glass flex items-center gap-3 rounded-lg px-4 py-3">
                 <User className="h-4 w-4 text-white/50" />
                 <input
+                  id="auth-name"
                   type="text"
+                  autoComplete="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Jane Doe"
@@ -114,11 +116,14 @@ export function Login() {
           )}
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-white/80">Email</label>
+            <label htmlFor="auth-email" className="mb-2 block text-sm font-medium text-white/80">Email</label>
             <div className="glass flex items-center gap-3 rounded-lg px-4 py-3">
               <Mail className="h-4 w-4 text-white/50" />
               <input
+                id="auth-email"
                 type="email"
+                autoComplete="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
@@ -128,10 +133,13 @@ export function Login() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-white/80">Password</label>
+            <label htmlFor="auth-password" className="mb-2 block text-sm font-medium text-white/80">Password</label>
             <div className="glass flex items-center gap-3 rounded-lg px-4 py-3">
               <Lock className="h-4 w-4 text-white/50" />
               <input
+                id="auth-password"
+                autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                required
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -140,6 +148,7 @@ export function Login() {
               />
               <button
                 type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword(!showPassword)}
                 className="text-white/50 hover:text-white"
               >
