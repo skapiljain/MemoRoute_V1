@@ -1,5 +1,7 @@
 # Comprehensive testing report
 
+**Latest user correction, 2026-12-08:** [owned-only subject choices and resource association](artifacts/qa/owned-subjects/README.md): 42 passing browser executions, 1 passing targeted API case and verified frontend-only local update. This supersedes the earlier default-subject dropdown scope.
+
 **2026-12-08 focused subject-dropdown fix:** [39 passing browser case executions and frontend-only local deployment verification](artifacts/qa/subject-dropdown/README.md). Earlier API/deep-suite totals below remain dated snapshots.
 
 **Latest continuation:** [DEEP_TESTING_REPORT.md](DEEP_TESTING_REPORT.md) records 149 passing API tests, 64 passing browser case/environment results and four further fixes. Earlier follow-up: see [FURTHER_TESTING_REPORT.md](FURTHER_TESTING_REPORT.md) for the latest 147-test, three-engine, live-adapter, container and Kubernetes results. The tables below retain the original audit snapshot and its original counting method.

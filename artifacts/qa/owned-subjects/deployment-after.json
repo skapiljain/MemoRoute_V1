@@ -1,0 +1,31 @@
+{
+  "services": {
+    "mindecho-web": {
+      "containerId": "4c253ae7a1a4cfebd2a9a90a4015712c8953c34fa641e9a5490ec5c496f7e280",
+      "imageId": "sha256:f7824a96a0c466fe77443fa81583cdc6f015776e62c2c2e47c914c5b4eafb8c7",
+      "imageTag": "captainkj12/mindecho-web:v0.1.0"
+    },
+    "mindecho-api": {
+      "containerId": "2c8cdcb452ea4f89364804a84e93c8c0d97f304e3ced03e21d319c41b7133db6",
+      "imageId": "sha256:e189e15c7aab18c4222d9a2899c750ccb26f71e20cf168f5d0b72729acd0ff9c",
+      "imageTag": "captainkj12/mindecho-api:v0.1.0"
+    },
+    "lector-mongodb": {
+      "containerId": "2018b08574972ba3951aaea33855d05f402c940a6ac9087b873cfb81d6998f44",
+      "imageId": "sha256:ff35930c973ac3b35e0a8cd41b565f7ed2384237e3c498186fdc5a3795cfde25",
+      "imageTag": "mongo:7"
+    }
+  },
+  "checks": {
+    "/": 200,
+    "/api/v1/health": 200,
+    "servedAssetMatchesImage": true,
+    "ownedSubjectUIIncluded": true,
+    "builtInSubjectNamesAbsent": true,
+    "webUsesBuiltImage": true,
+    "apiUnchanged": true,
+    "databaseUnchanged": true
+  },
+  "servedAsset": "StudentFlow-kb0AkkzE.js",
+  "scope": "Local frontend only; no API/database restart, migration, user-data cleanup or registry push."
+}

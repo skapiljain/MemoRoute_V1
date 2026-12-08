@@ -1,5 +1,7 @@
 # Subject dropdown fix — 2026-12-08
 
+**Historical scope:** defaults and arbitrary URL options were subsequently removed by the [owned-only subject correction](../owned-subjects/README.md). Use that report for current behavior.
+
 Source commit: `e38d1dc`, branch `audit/full-project-qa`. QA-035 (Low/P3).
 
 The Add Topic screen used an input/datalist. Its current text filtered the suggestions, so a value such as Computer Science hid other choices. It now uses an explicitly labeled native select containing all registered subjects, subjects from saved notes, defaults and any preselected query-string subject. Options are sorted and remain available after selecting another subject. “Add a new subject…” opens a required name field, preserving the ability to create a topic under a new subject. Saving/retry still freezes the subject to avoid changing the identity of an already saved topic.

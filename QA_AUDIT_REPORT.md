@@ -1,6 +1,6 @@
 # QA audit report
 
-Latest focused fix (2026-12-08): [subject dropdown](artifacts/qa/subject-dropdown/README.md), 39/39 browser case executions pass; local frontend updated. Prior continuation: [DEEP_TESTING_REPORT.md](DEEP_TESTING_REPORT.md). Earlier follow-up: [FURTHER_TESTING_REPORT.md](FURTHER_TESTING_REPORT.md). Initial audit evidence below is retained; follow-up outcomes supersede the earlier testing limitations.
+Latest focused correction (2026-12-08): [owned-only subjects and resource association](artifacts/qa/owned-subjects/README.md), 42/42 browser case executions and 1/1 targeted API case pass; local frontend updated. Prior [dropdown fix](artifacts/qa/subject-dropdown/README.md) is retained as history. Prior continuation: [DEEP_TESTING_REPORT.md](DEEP_TESTING_REPORT.md). Earlier follow-up: [FURTHER_TESTING_REPORT.md](FURTHER_TESTING_REPORT.md). Initial audit evidence below is retained; follow-up outcomes supersede the earlier testing limitations.
 
 Initial audit completed for the locally accessible scope at 2026-12-06 10:43 IST. Branch: `audit/full-project-qa`; baseline: `95aad2a`. No audit commits were pushed or merged. User input `testing_prompt.txt` remains untracked and preserved.
 
@@ -21,7 +21,7 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 
 ## Defect summary
 
-35 root-cause findings: High 15, Medium 17, Low 3. 34 are verified within the documented local scope; QA-020 still requires real Jenkins/registry acceptance. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed. The deep continuation adds QA-031–034; 149 API tests and 64 browser case/environment results pass. API line coverage is 72.29%; builds and QA Docker image builds pass, and lint retains 51 warnings.
+36 root-cause findings: High 15, Medium 18, Low 3. 35 are verified within the documented local scope; QA-020 still requires real Jenkins/registry acceptance. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed. The deep continuation adds QA-031–034; 149 API tests and 64 browser case/environment results pass. API line coverage is 72.29%; builds and QA Docker image builds pass, and lint retains 51 warnings.
 
 | Bug ID | Module | Bug description/root cause | Severity | Priority | Fix summary | Status | Commit reference |
 |---|---|---|---|---|---|---|---|
@@ -60,6 +60,7 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 | QA-033 | Refresh lifecycle | A delayed successful refresh restores tokens after logout; old responses can overwrite or clear a newer login. | High | P1 | Bind pending refresh/storage writes to their initiating session and clear local logout state immediately. | Verified across three engines, including invalid rejection and refresh coalescing controls | 864c904 |
 | QA-034 | Voice evaluation | Editing the transcript does not change the evaluated answer; the client omits it and service overwrites supplied text. | Medium | P2 | Send and persist confirmed wording after existing STT validation; trim active practice input. | Verified via real browser recording and two API regressions | be76c81 |
 | QA-035 | New topic subject dropdown | The datalist filters suggestions by the current input, hiding other saved subjects. | Low | P3 | Use a fully populated native select with an explicit label and an Add a new subject option. | Verified: 13/13 cases in each of Chrome, Firefox and WebKit; local frontend updated | e38d1dc |
+| QA-036 | Subject choices / resource association | Built-in defaults, cached notes and arbitrary URL values appeared as subject choices without confirming they were saved by this user. | Medium | P2 | Populate from the authenticated subject list only; validate URL selection, handle empty/failure states, keep intentional new-subject entry separate. Verify attachment subject association. | Verified: 42 browser executions and 1 targeted API case; frontend updated locally | 5e4158c |
 
 ## Detailed reproductions, expected outcomes and retesting
 
@@ -400,3 +401,7 @@ The existing localhost containers still run older images; they were observed rea
 ## Focused subject selection fix: QA-035
 
 The December 8 user-reported selection issue is repaired and deployed to the local frontend. [Reproduction, behavior, 39 passing browser cases, retained method failures and deployment verification](artifacts/qa/subject-dropdown/README.md). The API and database containers were not recreated or changed; no remote publication occurred. Earlier API/deep-suite results remain historical and were not counted as new executions.
+
+## User correction: QA-036
+
+The prior dropdown retained example/default subjects. It now displays only names returned by the authenticated subject endpoint; unrecognized URL values do not become options. Loading failure does not supply fallback subjects. [Owned-subject and upload verification](artifacts/qa/owned-subjects/README.md) confirms new/existing subject attachments persist under the selected subject and appear in that subject’s Resources view, with cross-subject and other-user checks. Backend upload behavior was already correct and was retained. Only the local frontend was updated; existing data and API/database containers are unchanged.

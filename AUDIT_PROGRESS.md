@@ -5,7 +5,7 @@ Updated 2026-12-08. Branch: `audit/full-project-qa`. Original baseline `95aad2a`
 ## Completed
 
 - Original comprehensive audit plus the infrastructure/accessibility follow-up; retained evidence and earlier logical local commits remain intact.
-- Deep continuation: four more root causes reproduced, repaired and verified. **35 findings total: 34 verified within documented scope; QA-020 requires actual Jenkins/registry acceptance.**
+- Deep continuation: four more root causes reproduced, repaired and verified. **36 findings total: 35 verified within documented scope; QA-020 requires actual Jenkins/registry acceptance.**
 - **149/149 API tests in 28 files**; two new voice regressions verify confirmed wording is assessed/persisted and invalid audio still refuses evaluation.
 - API coverage: lines **72.29% (1811/2505)**, statements **70.47%**, branches **57.61%**, functions **78.57%**.
 - **64 passing latest browser case/environment results**: Chrome 24, Firefox 20, WebKit 20. Ten deep cases cover subject/resource request races, transient/malformed/network refresh failures, late refresh after logout/account change, startup retry, rejected tokens, refresh coalescing, actual MediaRecorder retry/editing and microphone cleanup. Voice-specific deep cases run only in Chrome with a synthetic device.
@@ -49,3 +49,11 @@ git log -5 --oneline
 - Chrome, Firefox and WebKit: 13/13 cases each, including new UI-11; 39 passing executions. Production web build and lint pass; 51 existing warnings. Previous December 6 API and deep-suite evidence is retained, not re-executed.
 - Frontend-only local Docker rebuild/recreate uses the existing configured Compose tag. HTTP frontend and proxied health=200; actual production asset matches the new image. API/database container and image identities are unchanged; no data migration or remote push.
 - [Focused evidence/report](artifacts/qa/subject-dropdown/README.md). Refresh `http://localhost/topics/new` to load the fix. User `testing_prompt.txt` remains untracked. Remaining external/manual release gates above still apply.
+
+
+## Latest user correction — owned subjects and uploads
+
+- `5e4158c`: QA-036 — remove built-in subject names, cached-note fallback and unverified URL options. Read only the authenticated subject list, offer explicit new-subject entry, and handle empty/loading/failure/retry states.
+- 42/42 browser case/environment executions (14 each in Chrome/Firefox/WebKit), plus 1/1 targeted subject API case pass. Attachments verified under the selected existing/new subject, exact uploaded bytes retrieved, Resources UI checked, and other-subject/other-user isolation retained. API upload implementation was already correct and was not changed.
+- Build/type checks, Docker web build and lint pass; 51 existing warnings. Full API/deep suites were not repeated. Only the local frontend was updated; API/database container identities and existing data remain unchanged. No remote push or merge.
+- [Current focused evidence/report](artifacts/qa/owned-subjects/README.md). This supersedes the previous dropdown's default/unknown-query subject behavior. Refresh `http://localhost/topics/new` for the latest UI. External/manual release gates remain open.
