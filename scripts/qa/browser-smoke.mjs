@@ -273,6 +273,7 @@ try {
       assert.equal(await page.getByLabel('Subject', { exact: true }).inputValue(), 'SPM')
     } finally { await page.unroute('**/api/v1/subjects') }
   })
+  if (process.env.QA_RETENTION_CHECKS === 'true') { const { runRetentionCases } = await import('./retention-browser-cases.mjs'); await runRetentionCases({ page, apiBase, base, scenario, output, engineName }) }
   if (process.env.QA_DEEP_CHECKS === 'true') { const {runDeepCases}=await import('./deep-browser-cases.mjs');await runDeepCases({page,apiBase,base,scenario,noteId,output}) }
   await scenario('UI-07: logout blocks protected page', async () => {
     await page.getByRole('button', { name: 'Open menu', exact: true }).click()

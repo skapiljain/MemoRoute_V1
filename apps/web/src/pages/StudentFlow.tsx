@@ -1,3 +1,4 @@
+import { averageRetention, retentionLabel } from '../lib/retention'
 import { calendarDay } from '../lib/calendar-day'
 import { sortDueTopics } from '../lib/revision-order'
 import { fetchSubjects } from '../lib/api/subjects.api'
@@ -427,7 +428,7 @@ function PracticeSession({ noteId }: { noteId: string }) {
           <h2 className="text-xl font-semibold text-white">You answered all {results.length} questions.</h2>
           <p className="mt-2 text-sm text-white/60">Average score: {(results.reduce((sum, item) => sum + item.result.lectorScore, 0) / Math.max(results.length, 1)).toFixed(1)}/10. Each answer and its feedback has been saved.</p>
           <p className="mt-3 text-sm text-[#e8c89b]">Next revision: {results.at(-1)?.result.updatedNoteState.nextReviewDate || 'Scheduled'}</p>
-          <p className="mt-2 text-sm text-white/70">Topic retention: {results.at(-1)?.result.updatedNoteState.retentionHealth ?? note.retentionHealth}% · {note.subject} retention: {(() => { const rated = notes.filter(n => n.subject === note.subject && n.practiceCount > 0); return rated.length ? `${Math.round(rated.reduce((sum, n) => sum + n.retentionHealth, 0) / rated.length)}%` : 'Not assessed' })()}</p>
+          <p className="mt-2 text-sm text-white/70">Last test score: {results.at(-1)?.result.updatedNoteState.retentionHealth ?? note.retentionHealth}% · {note.subject} estimated retention: {retentionLabel(averageRetention(notes.filter(n => n.subject === note.subject)))}</p>
           <p className="mt-2 text-xs leading-5 text-white/55">{results.at(-1)?.result.retentionImpact.reason}</p>
           <Link to={`/calendar?revisionDate=${results.at(-1)?.result.updatedNoteState.nextReviewDate ?? ''}#revision-calendar`} className="mt-3 inline-block text-sm font-semibold text-[#e8c89b] underline underline-offset-4">View in calendar</Link>
           <ol className="mt-6 space-y-4">{results.map((item, i) => <li key={item.result.evaluationId} className="rounded-lg border border-white/10 p-4"><p className="text-sm font-semibold text-white">{i + 1}. {item.question}</p><p className="mt-2 text-sm text-[#e8c89b]">{item.result.lectorScore.toFixed(1)}/10</p><p className="mt-2 text-sm leading-6 text-white/60">{item.result.feedback.improvementTip}</p></li>)}</ol>

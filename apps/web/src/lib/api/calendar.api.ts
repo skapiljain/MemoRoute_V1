@@ -1,3 +1,4 @@
+import type { RetentionEstimate } from '../retention'
 import type { ImportantDateItem, StudyModeType } from '../../context/NotesContext'
 import { api } from './client'
 
@@ -60,6 +61,7 @@ export interface RevisionOccurrence {
   date: string
   state: 'scheduled' | 'tentative' | 'overdue' | 'completed'
   initialAssessment: boolean
+  retentionEstimate?: RetentionEstimate
   retentionScore: number | null
   explanation: string
   sourceSessionId?: string

@@ -1,3 +1,4 @@
+import { topicRetention } from './retention'
 import type { NoteItem, PracticeExplanation } from '../context/NotesContext'
 
 export function todayDateStr(): string {
@@ -53,11 +54,12 @@ export function computeSessionsLast7Days(explanations: PracticeExplanation[]): n
 }
 
 export function computeRetentionBars(notes: NoteItem[]): number[] {
-  if (notes.length === 0) return Array.from({ length: 30 }, () => 70)
+  const rated = notes.filter(n => topicRetention(n) !== null)
+  if (rated.length === 0) return []
 
   return Array.from({ length: 30 }, (_, index) => {
-    const note = notes[index % notes.length]
-    return note.retentionHealth ?? 70
+    const note = rated[index % rated.length]
+    return topicRetention(note)!
   })
 }
 

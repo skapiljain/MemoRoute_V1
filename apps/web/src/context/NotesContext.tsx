@@ -1,3 +1,5 @@
+import { averageRetention, type RetentionEstimate } from '../lib/retention'
+import { useRetentionRefresh } from '../lib/use-retention-refresh'
 import { browserTimeZone, calendarDay } from '../lib/calendar-day'
 import {
   createContext,
@@ -63,6 +65,7 @@ export interface NoteItem {
   lectorScore?: number
   practiceCount: number
   lastPracticed?: string
+  retentionEstimate?: RetentionEstimate
   retentionHealth: number
   nextReviewDate?: string
   interval?: number
@@ -139,7 +142,7 @@ interface NotesContextValue {
   deleteImportantDate: (id: string) => Promise<void>
   avgLectorScore: number
   totalSessionsToday: number
-  retentionAverage: number
+  retentionAverage: number | null
 }
 
 const NOTES_STORAGE_KEY = 'memoroute_notion_notes'
@@ -282,10 +285,11 @@ export function NotesProvider({ children }: { children: ReactNode }) {
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [refreshError, setRefreshError] = useState<string | null>(null)
-  const [dashboardStats, setDashboardStats] = useState({
+  const retentionTick = useRetentionRefresh()
+  const [dashboardStats, setDashboardStats] = useState<{ avgLectorScore: number; totalSessionsToday: number; retentionAverage: number | null }>({
     avgLectorScore: 0,
     totalSessionsToday: 0,
-    retentionAverage: 70,
+    retentionAverage: null,
   })
 
   const refreshFromApi = useCallback(async () => {
@@ -315,7 +319,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
       setDashboardStats({
         avgLectorScore: summary.avgLectorScore,
         totalSessionsToday: summary.totalSessionsToday,
-        retentionAverage: summary.retentionAverage,
+        retentionAverage: summary.retentionEstimate ? summary.retentionEstimate.score : averageRetention(syncedNotes),
       })
       if (notesData.length > 0) {
         setActiveNoteId((current) => current ?? notesData[0].id)
@@ -331,11 +335,12 @@ export function NotesProvider({ children }: { children: ReactNode }) {
     if (apiMode) {
       void refreshFromApi()
     }
-  }, [apiMode, refreshFromApi])
+  }, [apiMode, refreshFromApi, retentionTick])
 
   useEffect(() => {
     let previousDay = calendarDay(new Date(), timeZone)
     const checkDay = () => {
+      if (document.hidden) return
       const nextDay = calendarDay(new Date(), timeZone)
       if (nextDay !== previousDay) {
         previousDay = nextDay
@@ -343,7 +348,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         void refreshFromApi()
       }
     }
-    const focus = () => { checkDay(); void refreshFromApi() }
+    const focus = () => { if (!document.hidden) { checkDay(); void refreshFromApi() } }
     const timer = window.setInterval(checkDay, 30_000)
     window.addEventListener('focus', focus)
     return () => { window.clearInterval(timer); window.removeEventListener('focus', focus) }
@@ -628,8 +633,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
 
   const retentionAverage = useMemo(() => {
     if (apiMode) return dashboardStats.retentionAverage
-    if (notes.length === 0) return 70
-    return Math.round(notes.reduce((acc, n) => acc + (n.retentionHealth || 70), 0) / notes.length)
+    return averageRetention(notes)
   }, [apiMode, dashboardStats.retentionAverage, notes])
 
   const totalSessionsToday = useMemo(() => {
