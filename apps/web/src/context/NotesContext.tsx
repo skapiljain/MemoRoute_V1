@@ -1,9 +1,11 @@
+import { browserTimeZone, calendarDay } from '../lib/calendar-day'
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -20,17 +22,11 @@ import type { FeynmanEvaluationResponse } from '../lib/api/evaluations.api'
 import {
   createNote as createNoteApi,
   deleteNote as deleteNoteApi,
-  fetchNotes,
+  fetchAllNotes,
   updateNote as updateNoteApi,
 } from '../lib/api/notes.api'
 import { resolveNoteTitle } from '../lib/note-title'
 import { useAuth } from './AuthContext'
-
-function defaultExamTargetDate(): string {
-  const date = new Date()
-  date.setDate(date.getDate() + 30)
-  return date.toISOString().split('T')[0]
-}
 
 async function syncResolvedNoteTitles(notesData: NoteItem[]): Promise<NoteItem[]> {
   const nextNotes = [...notesData]
@@ -111,6 +107,8 @@ export interface ImportantDateItem {
 export type StudyModeType = 'exam' | 'skill'
 
 interface NotesContextValue {
+  timeZone: string
+  today: string
   notes: NoteItem[]
   explanations: PracticeExplanation[]
   importantDates: ImportantDateItem[]
@@ -278,6 +276,9 @@ export function NotesProvider({ children }: { children: ReactNode }) {
     }
   })
 
+  const [timeZone, setTimeZone] = useState(browserTimeZone)
+  const [today, setToday] = useState(() => calendarDay())
+  const refreshSequence = useRef(0)
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [refreshError, setRefreshError] = useState<string | null>(null)
@@ -289,28 +290,26 @@ export function NotesProvider({ children }: { children: ReactNode }) {
 
   const refreshFromApi = useCallback(async () => {
     if (!apiMode) return
+    const requestId = ++refreshSequence.current
     setIsLoading(true)
     setRefreshError(null)
     try {
-      const [notesData, settings, dates, summary] = await Promise.all([
-        fetchNotes(),
-        fetchCalendarSettings(),
-        fetchImportantDates(),
-        fetchDashboardSummary(),
+      let settings = await fetchCalendarSettings()
+      if (!settings.timeZoneConfigured) {
+        settings = await updateCalendarSettings({ timeZone: browserTimeZone() })
+      }
+      const [notesData, dates, summary] = await Promise.all([
+        fetchAllNotes(), fetchImportantDates(), fetchDashboardSummary(),
       ])
+      if (requestId !== refreshSequence.current) return
+      setTimeZone(settings.timeZone ?? 'UTC')
+      setToday(calendarDay(new Date(), settings.timeZone ?? 'UTC'))
       const syncedNotes = await syncResolvedNoteTitles(notesData)
+      if (requestId !== refreshSequence.current) return
       setNotes(syncedNotes)
       setStudyModeState(settings.studyMode)
-      if (settings.examTargetDate) {
-        setExamTargetDate(settings.examTargetDate)
-      } else if (settings.studyMode === 'exam') {
-        setExamTargetDate(defaultExamTargetDate())
-      }
-      if (settings.examTitle) {
-        setExamTitle(settings.examTitle)
-      } else if (settings.studyMode === 'exam') {
-        setExamTitle('Final Exam')
-      }
+      setExamTargetDate(settings.examTargetDate ?? '')
+      setExamTitle(settings.examTitle ?? '')
       setImportantDates(dates)
       setExplanations(summary.recentExplanations)
       setDashboardStats({
@@ -322,9 +321,9 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         setActiveNoteId((current) => current ?? notesData[0].id)
       }
     } catch (caught) {
-      setRefreshError(caught instanceof Error ? caught.message : 'Could not load your latest study data.')
+      if (requestId === refreshSequence.current) setRefreshError(caught instanceof Error ? caught.message : 'Could not load your latest study data.')
     } finally {
-      setIsLoading(false)
+      if (requestId === refreshSequence.current) setIsLoading(false)
     }
   }, [apiMode])
 
@@ -333,6 +332,22 @@ export function NotesProvider({ children }: { children: ReactNode }) {
       void refreshFromApi()
     }
   }, [apiMode, refreshFromApi])
+
+  useEffect(() => {
+    let previousDay = calendarDay(new Date(), timeZone)
+    const checkDay = () => {
+      const nextDay = calendarDay(new Date(), timeZone)
+      if (nextDay !== previousDay) {
+        previousDay = nextDay
+        setToday(nextDay)
+        void refreshFromApi()
+      }
+    }
+    const focus = () => { checkDay(); void refreshFromApi() }
+    const timer = window.setInterval(checkDay, 30_000)
+    window.addEventListener('focus', focus)
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', focus) }
+  }, [timeZone, refreshFromApi])
 
   useEffect(() => {
     if (!useApi) return
@@ -356,7 +371,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
     setExplanations(read(EXPLANATIONS_STORAGE_KEY, DEFAULT_EXPLANATIONS))
     setImportantDates(read(DATES_STORAGE_KEY, DEFAULT_IMPORTANT_DATES))
     setStudyModeState(read('memoroute_study_mode', 'exam'))
-    setExamTargetDate(read('memoroute_exam_target_date', defaultExamTargetDate()))
+    setExamTargetDate(read('memoroute_exam_target_date', ''))
     setExamTitle(read('memoroute_exam_title', 'Final Exam'))
   }, [isDemo])
 
@@ -401,10 +416,12 @@ export function NotesProvider({ children }: { children: ReactNode }) {
           studyMode: mode,
           examTargetDate: date ?? examTargetDate,
           examTitle: title ?? examTitle,
+          timeZone,
         })
+        await refreshFromApi()
       }
     },
-    [apiMode, examTargetDate, examTitle],
+    [apiMode, examTargetDate, examTitle, timeZone, refreshFromApi],
   )
 
   const addNote = useCallback(
@@ -444,6 +461,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         )
         const updated = await updateNoteApi(id, updates)
         setNotes((prev) => prev.map((n) => (n.id === id ? updated : n)))
+        await refreshFromApi()
         return
       }
 
@@ -452,7 +470,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         prev.map((n) => (n.id === id ? { ...n, ...updates, updatedAt: todayStr } : n)),
       )
     },
-    [apiMode],
+    [apiMode, refreshFromApi],
   )
 
   const deleteNote = useCallback(
@@ -461,13 +479,14 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         await deleteNoteApi(id)
         setNotes((prev) => prev.filter((n) => n.id !== id))
         setActiveNoteId((curr) => (curr === id ? null : curr))
+        await refreshFromApi()
         return
       }
 
       setNotes((prev) => prev.filter((n) => n.id !== id))
       setActiveNoteId((curr) => (curr === id ? null : curr))
     },
-    [apiMode],
+    [apiMode, refreshFromApi],
   )
 
   const addImportantDate = useCallback(
@@ -475,23 +494,25 @@ export function NotesProvider({ children }: { children: ReactNode }) {
       if (apiMode) {
         const created = await createImportantDate(item)
         setImportantDates((prev) => [created, ...prev])
+        await refreshFromApi()
         return
       }
 
       const newItem: ImportantDateItem = { ...item, id: `date-${Date.now()}` }
       setImportantDates((prev) => [newItem, ...prev])
     },
-    [apiMode],
+    [apiMode, refreshFromApi],
   )
 
   const deleteImportantDate = useCallback(
     async (id: string) => {
       if (apiMode) {
         await deleteImportantDateApi(id)
+        await refreshFromApi()
       }
       setImportantDates((prev) => prev.filter((d) => d.id !== id))
     },
-    [apiMode],
+    [apiMode, refreshFromApi],
   )
 
   const recordPracticeSession = useCallback(
@@ -618,6 +639,8 @@ export function NotesProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
+      timeZone,
+      today,
       notes,
       explanations,
       importantDates,
@@ -642,6 +665,8 @@ export function NotesProvider({ children }: { children: ReactNode }) {
       retentionAverage,
     }),
     [
+      timeZone,
+      today,
       notes,
       explanations,
       importantDates,

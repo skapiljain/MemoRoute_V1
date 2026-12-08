@@ -1,3 +1,5 @@
+import { rescheduleSubjects } from '../analytics/frequency.service.js'
+import { calendarDay, dayDate } from '../../shared/utils/calendar-day.js'
 import { ImportantDate, type ImportantDateDocument } from '../../models/ImportantDate.js'
 import { User } from '../../models/User.js'
 import { ApiError } from '../../shared/utils/api-error.js'
@@ -13,11 +15,6 @@ import { serializeCalendarSettings, serializeImportantDate } from './calendar.se
 
 function parseDateOnly(value: string): Date {
   return new Date(`${value}T00:00:00.000Z`)
-}
-
-function startOfTodayUtc(): Date {
-  const now = new Date()
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
 }
 
 async function findOwnedImportantDate(
@@ -47,16 +44,18 @@ export async function getCalendarSettings(publicUserId: string) {
 }
 
 export async function updateCalendarSettings(publicUserId: string, input: UpdateSettingsBody) {
-  if (input.studyMode === 'exam' && input.examTargetDate) {
+  const existing = await User.findById(fromPublicUserId(publicUserId))
+  if ((input.studyMode ?? existing?.calendarSettings?.studyMode) === 'exam' && input.examTargetDate) {
     const examDate = parseDateOnly(input.examTargetDate)
-    if (examDate < startOfTodayUtc()) {
+    if (examDate < dayDate(calendarDay(new Date(), input.timeZone ?? existing?.calendarSettings?.timeZone ?? 'UTC'))) {
       throw new ApiError(400, 'EXAM_DATE_INVALID', 'Exam target date must be today or in the future')
     }
   }
 
-  const updates: Record<string, unknown> = {
-    'calendarSettings.studyMode': input.studyMode,
-  }
+  const updates: Record<string, unknown> = {}
+  if (input.studyMode !== undefined) updates['calendarSettings.studyMode'] = input.studyMode
+
+  if (input.timeZone !== undefined) updates['calendarSettings.timeZone'] = input.timeZone
 
   if (input.examTargetDate !== undefined) {
     updates['calendarSettings.examTargetDate'] = input.examTargetDate
@@ -78,6 +77,7 @@ export async function updateCalendarSettings(publicUserId: string, input: Update
     throw new ApiError(404, 'USER_NOT_FOUND', 'User not found')
   }
 
+  await rescheduleSubjects(user._id.toString())
   return serializeCalendarSettings(user.calendarSettings)
 }
 
@@ -113,6 +113,7 @@ export async function createImportantDate(
     description: input.description,
   })
 
+  await rescheduleSubjects(fromPublicUserId(publicUserId).toString(), [item.subject])
   return serializeImportantDate(item)
 }
 
@@ -121,7 +122,7 @@ export async function updateImportantDate(
   dateId: string,
   input: UpdateImportantDateBody,
 ) {
-  await findOwnedImportantDate(publicUserId, dateId)
+  const previous = await findOwnedImportantDate(publicUserId, dateId)
 
   const updates: Record<string, unknown> = {}
   if (input.title !== undefined) updates.title = input.title
@@ -143,10 +144,12 @@ export async function updateImportantDate(
     throw new ApiError(404, 'IMPORTANT_DATE_NOT_FOUND', `Important date with id ${dateId} not found`)
   }
 
+  await rescheduleSubjects(fromPublicUserId(publicUserId).toString(), [previous.subject, item.subject])
   return serializeImportantDate(item)
 }
 
 export async function deleteImportantDate(publicUserId: string, dateId: string) {
+  const previous = await findOwnedImportantDate(publicUserId, dateId)
   const result = await ImportantDate.deleteOne({
     _id: fromPublicDateId(dateId),
     userId: fromPublicUserId(publicUserId),
@@ -156,6 +159,7 @@ export async function deleteImportantDate(publicUserId: string, dateId: string) 
     throw new ApiError(404, 'IMPORTANT_DATE_NOT_FOUND', `Important date with id ${dateId} not found`)
   }
 
+  await rescheduleSubjects(fromPublicUserId(publicUserId).toString(), [previous.subject])
   return {
     success: true,
     deletedId: toPublicDateId(fromPublicDateId(dateId)),

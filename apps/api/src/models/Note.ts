@@ -27,6 +27,7 @@ const noteSchema = new Schema(
     easinessFactor: { type: Number, default: 2.5 },
     interval: { type: Number, default: 0 },
     baseIntervalDays: { type: Number },
+    schedulingPolicyVersion: { type: Number },
     reviewCompletedAt: { type: Date },
     lastCompletedSessionId: { type: String },
     repetition: { type: Number, default: 0 },
