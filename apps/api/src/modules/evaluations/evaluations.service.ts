@@ -1,3 +1,5 @@
+import { recordMemoryReview } from '../analytics/retention-memory.service.js'
+import { scoreInterval } from '../analytics/revision-policy.js'
 import { ensureRetentionBaseline, recordRetention } from '../analytics/retention-history.service.js'
 import { PracticeSession } from '../../models/PracticeSession.js'
 import { completeRevision, rescheduleSubject } from '../analytics/frequency.service.js'
@@ -361,7 +363,11 @@ async function evaluateAnswer(
 
     await PipelineRun.findByIdAndUpdate(pipelineRun._id, { status: 'succeeded' })
 
-    if (!input.sessionId) await rescheduleSubject(note.userId.toString(), note.id)
+    if (!input.sessionId) {
+      const saved = await Evaluation.findById(evaluationId).select('createdAt').orFail()
+      await recordMemoryReview(note, publicEvalId, saved.createdAt, { score: reviewUpdate.retentionHealth, halfLifeDays: scoreInterval(reviewUpdate.retentionHealth) })
+      await rescheduleSubject(note.userId.toString(), note.id)
+    }
     if (!input.sessionId) await recordRetention(note.userId.toString(), 'Completed test', publicEvalId)
     const updatedNote = await Note.findById(note._id)
 

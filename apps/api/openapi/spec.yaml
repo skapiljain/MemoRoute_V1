@@ -286,7 +286,7 @@ paths:
   /api/v1/analytics/retention:
     get:
       tags: [Dashboard]
-      summary: Recorded retention history and current subject scores
+      summary: Recorded retention history and time-based retention estimates
       security: [{ bearerAuth: [] }]
       parameters:
         - in: query
@@ -297,7 +297,20 @@ paths:
           schema: { type: string }
       responses:
         '200':
-          description: Current overall retention and coverage, subjects with changes, opening value, timestamped points with reasons, completed test count, and UTC range boundaries. Scores are nullable for untested subjects.
+          description: Recorded fields are preserved. retentionEstimate is the current selected-subject or overall estimate; estimatedPoints contains sampled decay and exact event boundaries since model activation. estimatedChange and subject estimatedChange include inactivity. Scores are nullable for untested topics. No review dates are changed.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  retentionEstimate:
+                    $ref: '#/components/schemas/RetentionEstimate'
+                  estimatedFrom: { type: string, format: date-time, nullable: true }
+                  estimatedChange: { type: number, nullable: true }
+                  estimatedPoints:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EstimatedRetentionPoint'
         '400':
           description: Invalid range or subject
   /api/v1/subjects:
@@ -320,7 +333,7 @@ paths:
         '409':
           description: Subject already exists in this account
     get:
-      description: Each subject includes name, topicCount, resourceCount, retentionScore (0–100 or null if untested), ratedTopicCount, and dueTodayCount.
+      description: Each subject includes name, topicCount, resourceCount, recorded retentionScore (0–100 or null if untested), retentionEstimate (score/asOf/modelVersion), ratedTopicCount, and dueTodayCount. Estimates exclude untested topics and do not affect scheduling.
       tags: [Subjects]
       summary: List the authenticated user's subjects
       security: [{ bearerAuth: [] }]
@@ -656,7 +669,7 @@ paths:
   /api/v1/dashboard/summary:
     get:
       tags: [Dashboard]
-      summary: Dashboard aggregates (Phase 5)
+      summary: Dashboard aggregates including retentionEstimate alongside recorded retentionAverage
       security: [{ bearerAuth: [] }]
       responses:
         '200':
@@ -672,7 +685,7 @@ paths:
   /api/v1/dashboard/retention-health:
     get:
       tags: [Dashboard]
-      summary: Per-note retention health (Phase 5)
+      summary: Per-note recorded retention health with retentionEstimate per topic and aggregate
       security: [{ bearerAuth: [] }]
       responses:
         '200':
@@ -755,6 +768,24 @@ paths:
         '200':
           description: OK
 components:
+  schemas:
+    RetentionEstimate:
+      type: object
+      required: [score, asOf, modelVersion]
+      description: Versioned product estimate based on last test score and fractional elapsed days. This is not a trained probability of recall; stored test scores and review dates remain unchanged.
+      properties:
+        score: { type: number, minimum: 0, maximum: 100, nullable: true }
+        asOf: { type: string, format: date-time }
+        modelVersion: { type: string, enum: [half-life-v1] }
+    EstimatedRetentionPoint:
+      type: object
+      required: [at, score, rated, reason, kind]
+      properties:
+        at: { type: string, format: date-time }
+        score: { type: number, minimum: 0, maximum: 100, nullable: true }
+        rated: { type: integer, minimum: 0 }
+        reason: { type: string }
+        kind: { type: string, enum: [decay, baseline, review, move, delete] }
   securitySchemes:
     bearerAuth:
       type: http

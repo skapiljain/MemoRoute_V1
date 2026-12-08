@@ -29,7 +29,7 @@ describe('Subject and resource APIs', () => {
       headers: { authorization: `Bearer ${owner.token}` },
     })
     expect(subjects.statusCode).toBe(200)
-    expect(subjects.json()).toContainEqual({ name: 'Biology', topicCount: 1, resourceCount: 0, retentionScore: null, ratedTopicCount: 0, dueTodayCount: 0 })
+    expect(subjects.json()).toContainEqual({ retentionEstimate: { score: null, asOf: expect.any(String), modelVersion: 'half-life-v1' }, name: 'Biology', topicCount: 1, resourceCount: 0, retentionScore: null, ratedTopicCount: 0, dueTodayCount: 0 })
 
     const topics = await app.inject({
       method: 'GET',

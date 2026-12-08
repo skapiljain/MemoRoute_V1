@@ -12,6 +12,14 @@ const practiceQuestionSchema = new Schema(
   { _id: false },
 )
 
+export const memoryStateSchema = new Schema({
+  score: { type: Number, required: true, min: 0, max: 100 },
+  anchorAt: { type: Date, required: true },
+  halfLifeDays: { type: Number, required: true, min: 1 },
+  source: { type: String, required: true },
+  modelVersion: { type: String, required: true },
+}, { _id: false })
+
 const noteSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
@@ -23,6 +31,7 @@ const noteSchema = new Schema(
     practiceCount: { type: Number, default: 0 },
     lastPracticed: { type: Date },
     retentionHealth: { type: Number, default: 70, min: 0, max: 100 },
+    memoryState: { type: memoryStateSchema, default: undefined },
     nextReviewDate: { type: Date },
     easinessFactor: { type: Number, default: 2.5 },
     interval: { type: Number, default: 0 },

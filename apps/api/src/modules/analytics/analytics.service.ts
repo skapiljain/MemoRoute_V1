@@ -1,3 +1,4 @@
+import { estimateTopic, estimateTopics } from './retention-estimate.js'
 import { User } from '../../models/User.js'
 import { addDays, calendarDay, calendarDayStart, dayDate } from '../../shared/utils/calendar-day.js'
 import { Evaluation } from '../../models/Evaluation.js'
@@ -87,6 +88,7 @@ export async function getDashboardSummary(
   return {
     avgLectorScore,
     retentionAverage,
+    retentionEstimate: estimateTopics(notes, referenceDate),
     totalSessionsToday: evaluationsToday,
     dueTodayCount,
     recentExplanations,
@@ -115,6 +117,7 @@ export async function getRetentionHealth(publicUserId: string): Promise<Retentio
     title: note.title,
     subject: note.subject,
     retentionHealth: note.retentionHealth,
+    retentionEstimate: estimateTopic(note),
     ...(note.nextReviewDate
       ? { nextReviewDate: note.nextReviewDate.toISOString().slice(0, 10) }
       : {}),
@@ -127,6 +130,7 @@ export async function getRetentionHealth(publicUserId: string): Promise<Retentio
 
   return {
     average,
+    retentionEstimate: estimateTopics(notes),
     notes: noteItems,
   }
 }

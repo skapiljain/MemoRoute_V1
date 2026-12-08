@@ -1,3 +1,4 @@
+import { estimateTopic, type RetentionEstimate } from '../analytics/retention-estimate.js'
 import { ApiError } from '../../shared/utils/api-error.js'
 import { Note } from '../../models/Note.js'
 import { PracticeSession } from '../../models/PracticeSession.js'
@@ -17,6 +18,7 @@ export interface RevisionOccurrence {
   date: string
   state: 'scheduled' | 'tentative' | 'overdue' | 'completed'
   initialAssessment: boolean
+  retentionEstimate?: RetentionEstimate
   retentionScore: number | null
   explanation: string
   sourceSessionId?: string
@@ -66,9 +68,10 @@ export async function listRevisions(publicUserId: string, query: RevisionsQuery,
     const event: RevisionOccurrence = {
       id: `${note.id}:scheduled`, noteId: toPublicNoteId(note._id), title: note.title, subject: note.subject,
       date, state: date < today ? 'overdue' : 'scheduled', initialAssessment,
+      retentionEstimate: estimateTopic(note, now),
       retentionScore: initialAssessment ? null : note.retentionHealth,
       explanation: initialAssessment ? 'Complete an initial quiz to calculate your retention and revision spacing.'
-        : `Latest topic retention: ${note.retentionHealth}%. Subject retention: ${subjectScores[note.subject]}%. Current gap: ${interval} day${interval === 1 ? '' : 's'}.${deadline ? ` Upcoming deadline: ${deadline}.` : ''}`,
+        : `Last test score: ${note.retentionHealth}%. Subject test average: ${subjectScores[note.subject]}%. Current gap: ${interval} day${interval === 1 ? '' : 's'}.${deadline ? ` Upcoming deadline: ${deadline}.` : ''}`,
       sourceSessionId: note.lastCompletedSessionId ?? undefined, deadline, canPractice: true,
     }
     if (event.state === 'overdue') backlog.push(event)

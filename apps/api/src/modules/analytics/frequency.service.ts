@@ -1,3 +1,4 @@
+import { recordMemoryReview } from './retention-memory.service.js'
 import { Types } from 'mongoose'
 import { Note } from '../../models/Note.js'
 import { User } from '../../models/User.js'
@@ -41,7 +42,9 @@ export async function completeRevision(userId: string, noteId: string, sessionId
       $inc: { practiceCount: 1 },
     })
   }
-  return rescheduleSubject(userId, noteId, now, true)
+  const completed = await rescheduleSubject(userId, noteId, now, true)
+  if (completed.lastCompletedSessionId === sessionId) await recordMemoryReview(completed, sessionId, completed.reviewCompletedAt!, { sessionId })
+  return Note.findById(completed._id).orFail()
 }
 
 /** Re-read inputs after writes and compare-and-set dates: concurrent completions converge. */

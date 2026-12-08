@@ -5,7 +5,7 @@ Branch: frequency-calculation, based on develop.
 ## Agreed behavior
 - Topic performance primarily controls revision intervals; weak subjects shorten them modestly.
 - Schedule once after an entire 3–8 question test. Persist unfinished sessions and per-answer feedback.
-- Subject retention is the rounded mean of tested topics. New session scores reflect completed tests and are excluded from the legacy daily decay worker. Untested subjects display Not rated.
+- Subject retention is the rounded mean of tested topics. Recorded scores reflect completed tests. Versioned half-life estimates decay on read; the legacy destructive daily decay worker is retired. Untested subjects display Not rated.
 - Display every subject on both dashboards. Schedule only the next review per topic.
 
 ## Calculation
@@ -20,3 +20,10 @@ Subject summaries add retentionScore (nullable), ratedTopicCount and dueTodayCou
 
 ## Validation
 Test score bands, subject weighting, unanswered subjects, session completion/retry/resume, failed evaluations, isolation, overdue dates and subject rescheduling. Run API tests and API/web builds. Verify both dashboards and revision dates use persisted values.
+
+
+## Estimated retention (half-life-v1)
+
+See `RETENTION_DECAY_PLAN.md` and `RETENTION_DECAY_REPORT.md`. Display retention estimates separately from recorded assessment scores. A topic estimate is its last score multiplied by `2 ** (-fractionalElapsedDays / halfLifeDays)`, with the uncompressed base interval as an explicitly heuristic strength estimate. Untested topics are excluded from all estimated averages. Immutable memory events preserve review/membership history and the current anchor is cached on each note. User reads never decrement stored grades or reschedule dates; the original score-based spacing policy remains authoritative for scheduling.
+
+Initialization migrates existing tested notes once. Modern completion timestamps and legacy persisted evaluations are used where reliable; otherwise the stored value becomes a labeled baseline at activation time. Do not infer historical curves before the first recorded model event. Retention estimates are product estimates rather than empirically calibrated recall probabilities. Reads may show the current anchor for a migrated topic immediately; the modeled chart begins at activation, preserving earlier recorded history.

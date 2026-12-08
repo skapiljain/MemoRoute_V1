@@ -1,3 +1,4 @@
+import type { RetentionEstimate } from './retention-estimate.js'
 export interface RecentExplanationResponse {
   id: string
   noteId: string
@@ -14,6 +15,7 @@ export interface RecentExplanationResponse {
 export interface DashboardSummaryResponse {
   avgLectorScore: number
   retentionAverage: number
+  retentionEstimate: RetentionEstimate
   totalSessionsToday: number
   dueTodayCount: number
   recentExplanations: RecentExplanationResponse[]
@@ -24,10 +26,12 @@ export interface RetentionHealthItem {
   title: string
   subject: string
   retentionHealth: number
+  retentionEstimate: RetentionEstimate
   nextReviewDate?: string
 }
 
 export interface RetentionHealthResponse {
   average: number
+  retentionEstimate: RetentionEstimate
   notes: RetentionHealthItem[]
 }
