@@ -70,15 +70,25 @@ try {
   })
   let noteId
   await scenario('UI-03: topic creation persists chosen attachment', async () => {
-    await page.goto(`${base}/topics/new`)
+    await page.goto(`${base}/topics/new?subject=Computer%20Science`)
+    await page.getByRole('button', { name: 'Add a new subject', exact: true }).click()
+    assert.deepEqual(await page.getByLabel('Subject', { exact: true }).locator('option').evaluateAll(options => options.map(option => option.value).filter(Boolean)), [])
+    await page.getByLabel('New subject name', { exact: true }).fill('Computer Science')
     await page.getByLabel('Topic name', { exact: true }).fill('Binary Search Trees')
-    await page.getByLabel('Subject', { exact: true }).selectOption('Computer Science')
     await page.locator('input[type=file]').setInputFiles({ name: 'bst.txt', mimeType: 'text/plain', buffer: Buffer.from('Binary search trees put smaller values on the left and larger values on the right. Inorder traversal yields sorted keys.') })
     await page.getByRole('button', { name: 'Save and start learning' }).click()
     await page.waitForURL('**/practice/*')
     noteId = page.url().split('/').at(-1)
     const materials = await page.evaluate(async ({ apiBase, noteId }) => (await fetch(`${apiBase}/notes/${noteId}/materials`, { headers: { Authorization: `Bearer ${localStorage.getItem('memoroute_token')}` } })).json(), { apiBase, noteId })
     assert.equal(materials.length, 1)
+    const linked = await page.evaluate(async ({ apiBase, resourceId }) => {
+      const headers = { Authorization: `Bearer ${localStorage.getItem('memoroute_token')}` }
+      const listing = await (await fetch(`${apiBase}/subjects/Computer%20Science/resources`, { headers })).json()
+      const file = await (await fetch(`${apiBase}/subjects/Computer%20Science/resources/${resourceId}/file`, { headers })).text()
+      return { ids: listing.map(item => item.id), file }
+    }, { apiBase, resourceId: materials[0].id })
+    assert.deepEqual(linked.ids, [materials[0].id])
+    assert.equal(linked.file, 'Binary search trees put smaller values on the left and larger values on the right. Inorder traversal yields sorted keys.')
   })
   await scenario('UI-04: three-question quiz, refresh resume, completion and calendar', async () => {
     assert.ok(noteId)
@@ -199,34 +209,69 @@ try {
     await page.goto(`${base}/subjects`)
     await page.getByRole('heading',{name:'View Subjects',exact:true}).waitFor()
   }
-  await scenario('UI-11: subject dropdown lists every subject and supports a new subject', async () => {
+  await scenario('UI-11: only owned subjects appear and uploads stay with the chosen subject', async () => {
     await page.evaluate(async apiBase => {
-      for (const name of ['Physics', 'Astronomy']) {
-        const response = await fetch(`${apiBase}/subjects`, { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('memoroute_token')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) })
-        assertResponse(response)
+      const headers = { Authorization: `Bearer ${localStorage.getItem('memoroute_token')}`, 'Content-Type': 'application/json' }
+      for (const name of ['SPM', 'Astronomy']) {
+        const response = await fetch(`${apiBase}/subjects`, { method: 'POST', headers, body: JSON.stringify({ name }) })
+        if (response.status !== 201) throw new Error('Could not seed synthetic subjects')
       }
-      function assertResponse(response) { if (response.status !== 201) throw new Error('Could not seed synthetic subjects') }
+      const form = new FormData(); form.append('file', new Blob(['Project planning resource about schedules and software project milestones.'], { type: 'text/plain' }), 'spm-library.txt')
+      const response = await fetch(`${apiBase}/subjects/SPM/resources`, { method: 'POST', headers: { Authorization: headers.Authorization }, body: form })
+      if (response.status !== 201) throw new Error('Could not seed subject resource')
     }, apiBase)
-    await page.goto(`${base}/topics/new?subject=Computer%20Science`)
+    await page.goto(`${base}/topics/new?subject=SPM`)
     const subject = page.getByLabel('Subject', { exact: true })
-    await subject.locator('option[value="Physics"]').waitFor({ state: 'attached' })
-    assert.deepEqual(await subject.locator('option').allTextContents(), ['Astronomy', 'Biology', 'Computer Science', 'Mathematics', 'Physics', 'Add a new subject…'])
-    await subject.selectOption('Astronomy')
-    await subject.selectOption('Biology')
-    assert.equal(await subject.locator('option').count(), 6)
-    await page.goto(`${base}/topics/new?subject=History`)
-    assert.equal(await page.getByLabel('Subject', { exact: true }).inputValue(), 'History')
-    await page.getByLabel('Subject', { exact: true }).selectOption('')
-    await page.getByLabel('New subject name', { exact: true }).fill('Chemistry')
-    await page.getByLabel('Topic name', { exact: true }).fill('Atomic structure')
+    await subject.locator('option[value="SPM"]').waitFor({ state: 'attached' })
+    assert.deepEqual(await subject.locator('option').evaluateAll(options => options.map(option => option.value).filter(Boolean)), ['Astronomy', 'Computer Science', 'SPM'])
+    assert.equal(await subject.inputValue(), 'SPM')
+    await subject.selectOption('Astronomy'); await subject.selectOption('SPM')
+    await page.getByLabel('Topic name', { exact: true }).fill('Project planning')
+    await page.locator('input[type=file]').setInputFiles({ name: 'spm-topic.txt', mimeType: 'text/plain', buffer: Buffer.from('Project milestones split a software delivery plan into measurable stages.') })
     await page.getByRole('button', { name: 'Save and start learning', exact: true }).click()
     await page.waitForURL('**/practice/*')
-    const saved = await page.evaluate(async ({ apiBase, id }) => (await fetch(`${apiBase}/notes/${id}`, { headers: { Authorization: `Bearer ${localStorage.getItem('memoroute_token')}` } })).json(), { apiBase, id: page.url().split('/').at(-1) })
-    assert.equal(saved.subject, 'Chemistry')
     await page.getByRole('button', { name: 'Start 3 questions', exact: true }).waitFor()
+    const linked = await page.evaluate(async ({ apiBase, id }) => {
+      const headers = { Authorization: `Bearer ${localStorage.getItem('memoroute_token')}` }
+      const note = await (await fetch(`${apiBase}/notes/${id}`, { headers })).json()
+      const list = async subject => (await fetch(`${apiBase}/subjects/${encodeURIComponent(subject)}/resources`, { headers })).json()
+      return { subject: note.subject, spm: (await list('SPM')).map(r => r.originalName), other: (await list('Computer Science')).map(r => r.originalName) }
+    }, { apiBase, id: page.url().split('/').at(-1) })
+    assert.equal(linked.subject, 'SPM'); assert.deepEqual(linked.spm.sort(), ['spm-library.txt', 'spm-topic.txt']); assert.ok(!linked.other.includes('spm-topic.txt'))
+    await page.goto(`${base}/resources?subject=SPM`)
+    await page.getByRole('heading', { name: 'spm-topic', exact: true }).waitFor()
+    await page.getByRole('heading', { name: 'spm-library', exact: true }).waitFor()
+    await page.goto(`${base}/topics/new?subject=History`)
+    await page.getByLabel('Subject', { exact: true }).locator('option[value="SPM"]').waitFor({ state: 'attached' })
+    assert.equal(await page.getByLabel('Subject', { exact: true }).inputValue(), '')
+    assert.equal(await page.getByLabel('Subject', { exact: true }).locator('option[value="History"]').count(), 0)
+    await page.getByRole('button', { name: 'Add a new subject', exact: true }).click()
+    await page.getByLabel('New subject name', { exact: true }).fill('Chemistry')
+    await page.getByLabel('Topic name', { exact: true }).fill('Atomic structure')
+    await page.locator('input[type=file]').setInputFiles({ name: 'chemistry.txt', mimeType: 'text/plain', buffer: Buffer.from('Atoms have a nucleus containing protons and neutrons, with electrons around it.') })
+    await page.getByRole('button', { name: 'Save and start learning', exact: true }).click()
+    await page.waitForURL('**/practice/*')
+    await page.getByRole('button', { name: 'Start 3 questions', exact: true }).waitFor()
+    await page.goto(`${base}/resources?subject=Chemistry`)
+    await page.getByRole('heading', { name: 'chemistry', exact: true }).waitFor()
     await page.goto(`${base}/topics/new`)
     await page.getByLabel('Subject', { exact: true }).locator('option[value="Chemistry"]').waitFor({ state: 'attached' })
-    await page.screenshot({ path: resolve(dirname(output), `${engineName}-new-topic-subject.png`), fullPage: true })
+    assert.deepEqual(await page.getByLabel('Subject', { exact: true }).locator('option').evaluateAll(options => options.map(option => option.value).filter(Boolean)), ['Astronomy', 'Chemistry', 'Computer Science', 'SPM'])
+    await page.screenshot({ path: resolve(dirname(output), `${engineName}-owned-subjects.png`), fullPage: true })
+  })
+  await scenario('UI-12: subject loading failure retries without invented fallback subjects', async () => {
+    await page.route('**/api/v1/subjects', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'TEMPORARY_OUTAGE', message: 'Temporary outage' } }) }))
+    try {
+      await page.goto(`${base}/topics/new`)
+      await page.getByRole('button', { name: 'Retry loading subjects', exact: true }).waitFor()
+      assert.equal(await page.getByLabel('Subject', { exact: true }).isDisabled(), true)
+      assert.deepEqual(await page.getByLabel('Subject', { exact: true }).locator('option').evaluateAll(options => options.map(option => option.value).filter(Boolean)), [])
+      assert.equal(await page.getByRole('button', { name: 'Save and start learning', exact: true }).isDisabled(), true)
+      await page.unroute('**/api/v1/subjects')
+      await page.getByRole('button', { name: 'Retry loading subjects', exact: true }).click()
+      await page.getByLabel('Subject', { exact: true }).selectOption('SPM')
+      assert.equal(await page.getByLabel('Subject', { exact: true }).inputValue(), 'SPM')
+    } finally { await page.unroute('**/api/v1/subjects') }
   })
   if (process.env.QA_DEEP_CHECKS === 'true') { const {runDeepCases}=await import('./deep-browser-cases.mjs');await runDeepCases({page,apiBase,base,scenario,noteId,output}) }
   await scenario('UI-07: logout blocks protected page', async () => {

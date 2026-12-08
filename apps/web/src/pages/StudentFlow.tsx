@@ -178,15 +178,30 @@ export function RevisionSubjectsPage() {
 
 export function NewTopicPage() {
   const { isAuthenticated } = useAuth()
-  const { notes, addNote } = useNotes()
+  const { addNote } = useNotes()
   const navigate = useNavigate()
-  const [registeredSubjects, setRegisteredSubjects] = useState<string[]>([])
-  useEffect(() => { void fetchSubjects().then(items => setRegisteredSubjects(items.map(s => s.name))).catch(() => {}) }, [])
-  const subjects = Array.from(new Set([...registeredSubjects, ...notes.map(note => note.subject), 'Computer Science', 'Biology', 'Mathematics'])).filter(Boolean)
+  const [subjects, setSubjects] = useState<string[]>([])
+  const [subjectsLoading, setSubjectsLoading] = useState(true)
+  const [subjectsError, setSubjectsError] = useState('')
+  const [subjectsAttempt, setSubjectsAttempt] = useState(0)
+  const [requestedSubject] = useState(() => new URLSearchParams(window.location.search).get('subject') ?? '')
   const [topic, setTopic] = useState('')
-  const [subject, setSubject] = useState(() => new URLSearchParams(window.location.search).get('subject') ?? subjects[0] ?? 'Computer Science')
+  const [subject, setSubject] = useState('')
   const [addingSubject, setAddingSubject] = useState(false)
-  const subjectOptions = Array.from(new Set([...subjects, ...(!addingSubject && subject ? [subject] : [])])).sort((left, right) => left.localeCompare(right))
+
+  useEffect(() => {
+    let active = true
+    fetchSubjects()
+      .then(items => {
+        if (!active) return
+        const names = Array.from(new Set(items.map(item => item.name))).filter(Boolean).sort((left, right) => left.localeCompare(right))
+        setSubjects(names)
+        setSubject(current => names.includes(current) ? current : names.includes(requestedSubject) ? requestedSubject : '')
+      })
+      .catch(() => { if (active) setSubjectsError('Could not load your subjects. Please try again.') })
+      .finally(() => { if (active) setSubjectsLoading(false) })
+    return () => { active = false }
+  }, [requestedSubject, subjectsAttempt])
   const [notesText, setNotesText] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
@@ -201,8 +216,9 @@ export function NewTopicPage() {
       setError('Add a topic name to continue.')
       return
     }
-    if (!subject.trim()) {
-      setError('Choose a subject or enter a new subject name.')
+    if (subjectsLoading || subjectsError) return
+    if (!subject.trim() || (!addingSubject && !subjects.includes(subject))) {
+      setError('Choose one of your subjects or enter a new subject name.')
       return
     }
     setSaving(true)
@@ -235,10 +251,12 @@ export function NewTopicPage() {
           <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Topic name</span><input required disabled={saving || Boolean(savedNoteId)} value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="e.g. Photosynthesis" className="w-full rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/60 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
           <div>
             <label htmlFor="new-topic-subject" className="mb-2 block text-sm font-medium text-white/80">Subject</label>
-            <select id="new-topic-subject" disabled={saving || Boolean(savedNoteId)} value={addingSubject ? '' : subject} onChange={(event) => { setAddingSubject(event.target.value === ''); setSubject(event.target.value) }} className="w-full rounded-lg border border-white/12 bg-[#191b1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20">
-              {subjectOptions.map((item) => <option key={item} value={item}>{item}</option>)}
-              <option value="">Add a new subject…</option>
+            <select id="new-topic-subject" disabled={saving || Boolean(savedNoteId) || subjectsLoading || Boolean(subjectsError)} value={addingSubject ? '' : subject} onChange={(event) => { setAddingSubject(false); setSubject(event.target.value) }} className="w-full rounded-lg border border-white/12 bg-[#191b1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20">
+              <option value="" disabled>{subjectsLoading ? 'Loading your subjects…' : subjects.length ? 'Choose your subject' : 'No saved subjects yet'}</option>
+              {subjects.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
+            {subjectsError && <div className="mt-2 text-sm"><p role="alert" className="text-rose-300">{subjectsError}</p><button type="button" onClick={() => { setSubjectsLoading(true); setSubjectsError(''); setSubjectsAttempt(attempt => attempt + 1) }} className="mt-1 text-[#e8c89b] underline underline-offset-2">Retry loading subjects</button></div>}
+            {!addingSubject && <button type="button" disabled={saving || Boolean(savedNoteId) || subjectsLoading || Boolean(subjectsError)} onClick={() => { setAddingSubject(true); setSubject('') }} className="mt-2 text-sm text-[#e8c89b] underline underline-offset-2 disabled:opacity-50">Add a new subject</button>}
           </div>
           {addingSubject && <label className="block">
             <span className="mb-2 block text-sm font-medium text-white/80">New subject name</span>
@@ -257,7 +275,7 @@ export function NewTopicPage() {
             </div>
           </details>
           {error && <p className="text-sm text-rose-300">{error}</p>}
-          <button type="submit" disabled={saving} className="rounded-lg bg-[#e8c89b] px-5 py-3 text-sm font-semibold text-[#211b18] transition hover:bg-[#f0d8b6] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8c89b]">
+          <button type="submit" disabled={saving || subjectsLoading || Boolean(subjectsError)} className="rounded-lg bg-[#e8c89b] px-5 py-3 text-sm font-semibold text-[#211b18] transition hover:bg-[#f0d8b6] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8c89b]">
             {saving ? 'Saving topic…' : savedNoteId ? 'Retry attachment and continue' : 'Save and start learning'}
           </button>
         </GlassCard>
