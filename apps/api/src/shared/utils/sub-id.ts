@@ -1,4 +1,5 @@
 import { Types } from 'mongoose'
+import { ApiError } from './api-error.js'
 
 const PREFIX = 'sub_'
 
@@ -10,7 +11,7 @@ export function toPublicSubId(id: Types.ObjectId | string): string {
 export function fromPublicSubId(id: string): Types.ObjectId {
   const raw = id.startsWith(PREFIX) ? id.slice(PREFIX.length) : id
   if (!Types.ObjectId.isValid(raw)) {
-    throw new Error(`Invalid subscription id: ${id}`)
+    throw new ApiError(400, 'INVALID_SUB_ID', `Invalid subscription id: ${id}`)
   }
   return new Types.ObjectId(raw)
 }

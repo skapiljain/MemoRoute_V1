@@ -81,11 +81,11 @@ export async function loginUser(input: LoginBody): Promise<AuthResponse> {
 
 export async function refreshSession(refreshToken: string): Promise<AuthResponse> {
   const tokenHash = hashRefreshToken(refreshToken)
-  const stored = await RefreshToken.findOne({
+  const stored = await RefreshToken.findOneAndUpdate({
     tokenHash,
     revokedAt: { $exists: false },
     expiresAt: { $gt: new Date() },
-  })
+  }, { $set: { revokedAt: new Date() } }, { new: true })
 
   if (!stored) {
     throw new ApiError(401, 'INVALID_REFRESH_TOKEN', 'Refresh token is invalid or expired')
@@ -96,9 +96,6 @@ export async function refreshSession(refreshToken: string): Promise<AuthResponse
   if (!user) {
     throw new ApiError(401, 'INVALID_REFRESH_TOKEN', 'User no longer exists')
   }
-
-  stored.revokedAt = new Date()
-  await stored.save()
 
   return issueAuthResponse(user)
 }

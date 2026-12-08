@@ -1,0 +1,161 @@
+PASS CTR-01: production API starts with isolated MongoDB and runs as non-root
+PASS CTR-02: production image excludes local environment and agent credentials
+PASS CTR-03: production authentication, access isolation and mock-billing protection
+PASS CTR-04: distributed quiz finalization and retry schedule exactly once
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+PASS CTR-05: actual production web image serves SPA and proxies API
+PASS LOAD-01: authenticated read traffic across two production API replicas
+PASS CTR-06: weak JWT configuration prevents production startup
+Unable to find image 'adobe/s3mock:latest' locally
+latest: Pulling from adobe/s3mock
+5f656d3a9949: Pulling fs layer
+26140b720a92: Pulling fs layer
+16ac17a0db4d: Pulling fs layer
+8c794049b9a9: Pulling fs layer
+79f30cf50ede: Pulling fs layer
+9ad49796e8f6: Pulling fs layer
+3a4cb709502c: Pulling fs layer
+956200cea8a0: Pulling fs layer
+72e0b38a6c81: Pulling fs layer
+3d33cb6b0ba1: Pulling fs layer
+99b4bc7a0d7b: Pulling fs layer
+3743ae6bff6f: Pulling fs layer
+2848d41c2c84: Pulling fs layer
+c76fbc5b3f6c: Pulling fs layer
+402b53bbb0e2: Pulling fs layer
+008d744a849c: Pulling fs layer
+b30ac31ea093: Pulling fs layer
+bd9ddc54bea9: Pulling fs layer
+3ded598e8ccb: Pulling fs layer
+3724b44dd4f9: Pulling fs layer
+cb6e46de3a41: Pulling fs layer
+ec6f529ffaee: Pulling fs layer
+fbec4bc6e227: Pulling fs layer
+bd9ddc54bea9: Pulling fs layer
+3577a81a2ef4: Pulling fs layer
+50c0baa4af6e: Pulling fs layer
+d3ab655dea51: Pulling fs layer
+ee35f5c6fa22: Pulling fs layer
+228d316776e3: Pulling fs layer
+d03ea509c99d: Pulling fs layer
+32f322983c4f: Pulling fs layer
+d03ea509c99d: Download complete
+5f656d3a9949: Download complete
+99b4bc7a0d7b: Download complete
+79f30cf50ede: Download complete
+3724b44dd4f9: Download complete
+008d744a849c: Download complete
+3ded598e8ccb: Download complete
+9ad49796e8f6: Download complete
+d3ab655dea51: Download complete
+3577a81a2ef4: Download complete
+956200cea8a0: Download complete
+ec6f529ffaee: Download complete
+3a4cb709502c: Download complete
+bd9ddc54bea9: Download complete
+fbec4bc6e227: Download complete
+3d33cb6b0ba1: Download complete
+228d316776e3: Download complete
+2848d41c2c84: Download complete
+402b53bbb0e2: Download complete
+cb6e46de3a41: Download complete
+3743ae6bff6f: Download complete
+b30ac31ea093: Download complete
+c76fbc5b3f6c: Download complete
+16ac17a0db4d: Download complete
+16ac17a0db4d: Pull complete
+72e0b38a6c81: Download complete
+5f656d3a9949: Pull complete
+79f30cf50ede: Pull complete
+3724b44dd4f9: Pull complete
+3577a81a2ef4: Pull complete
+ec6f529ffaee: Pull complete
+3d33cb6b0ba1: Pull complete
+26140b720a92: Download complete
+26140b720a92: Pull complete
+ee35f5c6fa22: Download complete
+8c794049b9a9: Download complete
+72e0b38a6c81: Pull complete
+8c794049b9a9: Pull complete
+008d744a849c: Pull complete
+3ded598e8ccb: Pull complete
+d3ab655dea51: Pull complete
+fbec4bc6e227: Pull complete
+cb6e46de3a41: Pull complete
+3743ae6bff6f: Pull complete
+32f322983c4f: Download complete
+50c0baa4af6e: Download complete
+50c0baa4af6e: Pull complete
+d03ea509c99d: Pull complete
+99b4bc7a0d7b: Pull complete
+9ad49796e8f6: Pull complete
+956200cea8a0: Pull complete
+2848d41c2c84: Pull complete
+ee35f5c6fa22: Pull complete
+32f322983c4f: Pull complete
+b30ac31ea093: Pull complete
+3a4cb709502c: Pull complete
+bd9ddc54bea9: Pull complete
+228d316776e3: Pull complete
+402b53bbb0e2: Pull complete
+c76fbc5b3f6c: Pull complete
+Digest: sha256:ab01a6946750f451ca215a47e91030695b260e4003b8a5a6201d25029b8fca92
+Status: Downloaded newer image for adobe/s3mock:latest
+PASS S3-01: real S3 adapter round-trips audio and resources against isolated S3Mock
+PASS CTR-07: database outage marks readiness unhealthy while process remains live
+[
+  {
+    "name": "CTR-01: production API starts with isolated MongoDB and runs as non-root",
+    "status": "PASS",
+    "replicas": 2
+  },
+  {
+    "name": "CTR-02: production image excludes local environment and agent credentials",
+    "status": "PASS"
+  },
+  {
+    "name": "CTR-03: production authentication, access isolation and mock-billing protection",
+    "status": "PASS"
+  },
+  {
+    "name": "CTR-04: distributed quiz finalization and retry schedule exactly once",
+    "status": "PASS",
+    "concurrentStatuses": [
+      200,
+      409
+    ],
+    "practiceCount": 1
+  },
+  {
+    "name": "CTR-05: actual production web image serves SPA and proxies API",
+    "status": "PASS"
+  },
+  {
+    "name": "LOAD-01: authenticated read traffic across two production API replicas",
+    "status": "PASS",
+    "requests": 3662,
+    "concurrency": 10,
+    "durationMs": 60120,
+    "p50Ms": 10.829166999996232,
+    "p95Ms": 31.02191700000185,
+    "statuses": {
+      "200": 3662
+    },
+    "acceptance": "zero request errors; p95 below 1000 ms on this local machine; not production capacity"
+  },
+  {
+    "name": "CTR-06: weak JWT configuration prevents production startup",
+    "status": "PASS"
+  },
+  {
+    "name": "S3-01: real S3 adapter round-trips audio and resources against isolated S3Mock",
+    "status": "PASS",
+    "backend": "local Adobe S3Mock HTTP API; actual adapter network calls verified, no cloud S3 or configured external bucket touched"
+  },
+  {
+    "name": "CTR-07: database outage marks readiness unhealthy while process remains live",
+    "status": "PASS",
+    "readinessStatus": 503
+  }
+]

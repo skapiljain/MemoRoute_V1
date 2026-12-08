@@ -97,6 +97,7 @@ export async function submitTextEvaluation(input: {
 export async function submitVoiceEvaluation(input: {
   noteId: string
   audioBlob: Blob
+  explanationText?: string
   filename?: string
   selfRating?: number
   questionId?: string
@@ -104,6 +105,7 @@ export async function submitVoiceEvaluation(input: {
 }): Promise<FeynmanEvaluationResponse> {
   const formData = new FormData()
   formData.append('noteId', input.noteId)
+  if (input.explanationText?.trim()) formData.append('explanationText', input.explanationText.trim())
   if (input.questionId) formData.append('questionId', input.questionId)
   if (input.sessionId) formData.append('sessionId', input.sessionId)
   const ext = extensionForBlob(input.audioBlob)

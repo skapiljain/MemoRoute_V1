@@ -1,0 +1,7 @@
+[
+  {
+    "name": "REG-01: API and web images publish with matching build tags",
+    "status": "BLOCKED",
+    "message": "Command failed: docker push 127.0.0.1:49336/mindecho-api:qa-build\nfailed to do request: Head \"https://127.0.0.1:49336/v2/mindecho-api/blobs/sha256:bf48d220825961927daf318e21bae45fa36d57fd50e8bfdb12619d4ca7c2a98b\": dial tcp 127.0.0.1:49336: connect: connection refused\n"
+  }
+]

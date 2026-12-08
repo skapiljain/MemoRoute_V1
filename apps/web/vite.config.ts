@@ -18,12 +18,10 @@ export default defineConfig({
     port: 45002,
     strictPort: true,
     host: true,
-    allowedHosts: true,
   },
   preview: {
     port: 45002,
     strictPort: true,
     host: true,
-    allowedHosts: true,
   },
 })

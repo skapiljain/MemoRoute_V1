@@ -18,11 +18,11 @@ export function RetentionChart({ data }: { data: RetentionHistory }) {
   }
   if (last) path += ' H 760'
   return <>
-    <svg viewBox="0 0 800 310" className="mt-4 w-full" role="img" aria-label="Recorded retention over time. Vertical axis retention percent; horizontal axis UTC time.">
+    <svg viewBox="0 0 800 310" className="mt-4 w-full" role="group" aria-label="Recorded retention over time. Vertical axis retention percent; horizontal axis UTC time.">
       {[0,25,50,75,100].map(value => <g key={value}><line x1="60" x2="760" y1={y(value)} y2={y(value)} stroke="#ffffff20"/><text x="48" y={y(value)+4} textAnchor="end" fill="#aaa" fontSize="12">{value}%</text></g>)}
       <text x="12" y="145" transform="rotate(-90 12 145)" fill="#bbb" fontSize="12">Retention</text>
       <path d={path} fill="none" stroke="#e8c89b" strokeWidth="3" />
-      {rated.map((point, i) => <circle key={`${point.at}-${i}`} cx={x(point.at)} cy={y(point.score!)} r="5" fill="#e8c89b" stroke="#151719" strokeWidth="2" tabIndex={0} role="button" aria-label={`${date(point.at)} UTC: ${point.score}%, ${point.reason}`} onFocus={() => setFocused(point)} onMouseEnter={() => setFocused(point)} onClick={() => setFocused(point)}><title>{date(point.at)} UTC · {point.score}% · {point.reason}</title></circle>)}
+      {rated.map((point, i) => <circle key={`${point.at}-${i}`} cx={x(point.at)} cy={y(point.score!)} r="5" fill="#e8c89b" stroke="#151719" strokeWidth="2" tabIndex={0} role="button" aria-label={`${date(point.at)} UTC: ${point.score}%, ${point.reason}`} onFocus={() => setFocused(point)} onMouseEnter={() => setFocused(point)} onClick={() => setFocused(point)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setFocused(point) } }}><title>{date(point.at)} UTC · {point.score}% · {point.reason}</title></circle>)}
       <text x="60" y="275" fill="#aaa" fontSize="12">{date(new Date(start).toISOString())}</text><text x="760" y="275" textAnchor="end" fill="#aaa" fontSize="12">{date(data.end)}</text><text x="410" y="302" textAnchor="middle" fill="#bbb" fontSize="12">Time (UTC)</text>
     </svg>
     <p aria-live="polite" className="min-h-10 text-sm text-white/60">{focused ? `${date(focused.at)} UTC · ${focused.score}% · ${focused.rated} topics tested · ${focused.reason}` : 'Focus or hover over a point to view its recorded score.'}</p>

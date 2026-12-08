@@ -1,0 +1,413 @@
+{
+  "method": "Latest result per case and browser; original evidence retained. Measurement-only rows and repeated retests excluded. Earlier DEEP-10 failures were response-envelope probe errors, corrected and retested.",
+  "api": {
+    "passed": 149,
+    "failed": 0,
+    "skipped": 0,
+    "files": 28,
+    "evidence": "api-final.json"
+  },
+  "browsers": {
+    "chromium": [
+      {
+        "name": "UI-01: accessible login controls",
+        "status": "PASS",
+        "durationMs": 51,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "UI-02: register through browser",
+        "status": "PASS",
+        "durationMs": 1424,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "UI-03: topic creation persists chosen attachment",
+        "status": "PASS",
+        "durationMs": 376,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+        "status": "PASS",
+        "durationMs": 1791,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "UI-10: failed attachment upload retries without duplicating the topic",
+        "status": "PASS",
+        "durationMs": 407,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "UI-05: all student pages load",
+        "status": "PASS",
+        "durationMs": 4990,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "UI-06: mobile navigation and horizontal layout",
+        "status": "PASS",
+        "durationMs": 1225,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "UI-09: slow session restore keeps protected route",
+        "status": "PASS",
+        "durationMs": 917,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "SEC-01: development server rejects unknown hosts",
+        "status": "PASS",
+        "durationMs": 5,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "LIFE-01: Spotlight removes every listener across repeated mounts",
+        "status": "PASS",
+        "durationMs": 926,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "A11Y-01: active pages pass automated WCAG A/AA rules",
+        "status": "PASS",
+        "durationMs": 6268,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "DEEP-01: delayed subjects response cannot overwrite the selected subject",
+        "status": "PASS",
+        "durationMs": 888,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "DEEP-02: delayed resources response cannot overwrite the selected subject",
+        "status": "PASS",
+        "durationMs": 781,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "DEEP-03: transient and malformed refresh failures preserve the saved session",
+        "status": "PASS",
+        "durationMs": 19,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "DEEP-04: late refresh response cannot restore a logged-out session",
+        "status": "PASS",
+        "durationMs": 233,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "DEEP-07: initial auth outage retains credentials and offers recovery",
+        "status": "PASS",
+        "durationMs": 1103,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "DEEP-08: definitively rejected refresh tokens clear the session",
+        "status": "PASS",
+        "durationMs": 19,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "DEEP-09: old refresh success or rejection cannot overwrite a newer login",
+        "status": "PASS",
+        "durationMs": 14,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "DEEP-10: parallel requests share one valid rotating refresh",
+        "status": "PASS",
+        "durationMs": 136,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "DEEP-05: actual browser recording, transcription retry and edited-answer evaluation",
+        "status": "PASS",
+        "durationMs": 3671,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "DEEP-06: leaving the recorder stops active microphone tracks",
+        "status": "PASS",
+        "durationMs": 1337,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "UI-07: logout blocks protected page",
+        "status": "PASS",
+        "durationMs": 515,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "UI-08: no uncaught browser errors",
+        "status": "PASS",
+        "durationMs": 0,
+        "evidence": "chromium-final.json"
+      },
+      {
+        "name": "PERF-01: 30 sequential health HTTP requests",
+        "status": "PASS",
+        "medianMs": 0.5213750000002619,
+        "p95Ms": 3.108749999999418,
+        "browser": "158.0.8127.108",
+        "environment": "localhost, ephemeral MongoDB, development server, not production load",
+        "evidence": "chromium-final.json"
+      }
+    ],
+    "firefox": [
+      {
+        "name": "UI-01: accessible login controls",
+        "status": "PASS",
+        "durationMs": 38,
+        "evidence": "firefox-refresh-retest.json"
+      },
+      {
+        "name": "UI-02: register through browser",
+        "status": "PASS",
+        "durationMs": 1255,
+        "evidence": "firefox-refresh-retest.json"
+      },
+      {
+        "name": "UI-03: topic creation persists chosen attachment",
+        "status": "PASS",
+        "durationMs": 1316,
+        "evidence": "firefox-refresh-retest.json"
+      },
+      {
+        "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+        "status": "PASS",
+        "durationMs": 1596,
+        "evidence": "firefox-refresh-retest.json"
+      },
+      {
+        "name": "UI-10: failed attachment upload retries without duplicating the topic",
+        "status": "PASS",
+        "durationMs": 347,
+        "evidence": "firefox-refresh-retest.json"
+      },
+      {
+        "name": "UI-05: all student pages load",
+        "status": "PASS",
+        "durationMs": 5619,
+        "evidence": "firefox-refresh-retest.json"
+      },
+      {
+        "name": "UI-06: mobile navigation and horizontal layout",
+        "status": "PASS",
+        "durationMs": 1165,
+        "evidence": "firefox-refresh-retest.json"
+      },
+      {
+        "name": "UI-09: slow session restore keeps protected route",
+        "status": "PASS",
+        "durationMs": 940,
+        "evidence": "firefox-refresh-retest.json"
+      },
+      {
+        "name": "SEC-01: development server rejects unknown hosts",
+        "status": "PASS",
+        "durationMs": 3,
+        "evidence": "firefox-refresh-retest.json"
+      },
+      {
+        "name": "DEEP-01: delayed subjects response cannot overwrite the selected subject",
+        "status": "PASS",
+        "durationMs": 988,
+        "evidence": "firefox-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-02: delayed resources response cannot overwrite the selected subject",
+        "status": "PASS",
+        "durationMs": 958,
+        "evidence": "firefox-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-03: transient and malformed refresh failures preserve the saved session",
+        "status": "PASS",
+        "durationMs": 21,
+        "evidence": "firefox-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-04: late refresh response cannot restore a logged-out session",
+        "status": "PASS",
+        "durationMs": 253,
+        "evidence": "firefox-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-07: initial auth outage retains credentials and offers recovery",
+        "status": "PASS",
+        "durationMs": 2097,
+        "evidence": "firefox-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-08: definitively rejected refresh tokens clear the session",
+        "status": "PASS",
+        "durationMs": 24,
+        "evidence": "firefox-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-09: old refresh success or rejection cannot overwrite a newer login",
+        "status": "PASS",
+        "durationMs": 14,
+        "evidence": "firefox-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-10: parallel requests share one valid rotating refresh",
+        "status": "PASS",
+        "durationMs": 124,
+        "evidence": "firefox-refresh-retest.json"
+      },
+      {
+        "name": "UI-07: logout blocks protected page",
+        "status": "PASS",
+        "durationMs": 536,
+        "evidence": "firefox-refresh-retest.json"
+      },
+      {
+        "name": "UI-08: no uncaught browser errors",
+        "status": "PASS",
+        "durationMs": 1,
+        "evidence": "firefox-refresh-retest.json"
+      },
+      {
+        "name": "PERF-01: 30 sequential health HTTP requests",
+        "status": "PASS",
+        "medianMs": 0.5530830000025162,
+        "p95Ms": 2.1623339999969176,
+        "browser": "159.0",
+        "environment": "localhost, ephemeral MongoDB, development server, not production load",
+        "evidence": "firefox-refresh-retest.json"
+      }
+    ],
+    "webkit": [
+      {
+        "name": "UI-01: accessible login controls",
+        "status": "PASS",
+        "durationMs": 27,
+        "evidence": "webkit-refresh-retest.json"
+      },
+      {
+        "name": "UI-02: register through browser",
+        "status": "PASS",
+        "durationMs": 961,
+        "evidence": "webkit-refresh-retest.json"
+      },
+      {
+        "name": "UI-03: topic creation persists chosen attachment",
+        "status": "PASS",
+        "durationMs": 553,
+        "evidence": "webkit-refresh-retest.json"
+      },
+      {
+        "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+        "status": "PASS",
+        "durationMs": 724,
+        "evidence": "webkit-refresh-retest.json"
+      },
+      {
+        "name": "UI-10: failed attachment upload retries without duplicating the topic",
+        "status": "PASS",
+        "durationMs": 472,
+        "evidence": "webkit-refresh-retest.json"
+      },
+      {
+        "name": "UI-05: all student pages load",
+        "status": "PASS",
+        "durationMs": 5281,
+        "evidence": "webkit-refresh-retest.json"
+      },
+      {
+        "name": "UI-06: mobile navigation and horizontal layout",
+        "status": "PASS",
+        "durationMs": 1175,
+        "evidence": "webkit-refresh-retest.json"
+      },
+      {
+        "name": "UI-09: slow session restore keeps protected route",
+        "status": "PASS",
+        "durationMs": 1006,
+        "evidence": "webkit-refresh-retest.json"
+      },
+      {
+        "name": "SEC-01: development server rejects unknown hosts",
+        "status": "PASS",
+        "durationMs": 5,
+        "evidence": "webkit-refresh-retest.json"
+      },
+      {
+        "name": "DEEP-01: delayed subjects response cannot overwrite the selected subject",
+        "status": "PASS",
+        "durationMs": 1018,
+        "evidence": "webkit-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-02: delayed resources response cannot overwrite the selected subject",
+        "status": "PASS",
+        "durationMs": 883,
+        "evidence": "webkit-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-03: transient and malformed refresh failures preserve the saved session",
+        "status": "PASS",
+        "durationMs": 30,
+        "evidence": "webkit-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-04: late refresh response cannot restore a logged-out session",
+        "status": "PASS",
+        "durationMs": 254,
+        "evidence": "webkit-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-07: initial auth outage retains credentials and offers recovery",
+        "status": "PASS",
+        "durationMs": 1409,
+        "evidence": "webkit-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-08: definitively rejected refresh tokens clear the session",
+        "status": "PASS",
+        "durationMs": 52,
+        "evidence": "webkit-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-09: old refresh success or rejection cannot overwrite a newer login",
+        "status": "PASS",
+        "durationMs": 23,
+        "evidence": "webkit-before-probe-correction.json"
+      },
+      {
+        "name": "DEEP-10: parallel requests share one valid rotating refresh",
+        "status": "PASS",
+        "durationMs": 151,
+        "evidence": "webkit-refresh-retest.json"
+      },
+      {
+        "name": "UI-07: logout blocks protected page",
+        "status": "PASS",
+        "durationMs": 569,
+        "evidence": "webkit-refresh-retest.json"
+      },
+      {
+        "name": "UI-08: no uncaught browser errors",
+        "status": "PASS",
+        "durationMs": 1,
+        "evidence": "webkit-refresh-retest.json"
+      },
+      {
+        "name": "PERF-01: 30 sequential health HTTP requests",
+        "status": "PASS",
+        "medianMs": 0.7791250000009313,
+        "p95Ms": 2.483916000001045,
+        "browser": "27.2",
+        "environment": "localhost, ephemeral MongoDB, development server, not production load",
+        "evidence": "webkit-refresh-retest.json"
+      }
+    ]
+  },
+  "browserCases": 64,
+  "currentDefinedExecutions": 213
+}

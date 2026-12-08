@@ -1,0 +1,2036 @@
+{
+  "method": "tracked paths plus API/web source and test additions; content-free hashes, source physical lines include blanks/comments",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "bytes": 251,
+      "sha256": "befd3f5451da10e018d8c0759f2e546be572ff967fc2c9df4fed74885bf579a9",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "bytes": 498,
+      "sha256": "2eda9b66e16f52d2da0ab0c1eaf7118464e0c17f1986350d4612f91ede043e51",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "bytes": 1171,
+      "sha256": "e79b84a0211dedafceea9360e0cbaad867feebd715756ef2047febd7b5a10c5e",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 407,
+      "sha256": "109a74bdf2502bfbee5ae2ada417fad5e518f9dfed4371526e40795f93ae2369",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "AUDIT_PROGRESS.md",
+      "bytes": 1752,
+      "sha256": "25b6ebe9455c27ff47aaf0e09dbbd65d80ec1d98b8de55884efd5e9285bd7c78",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "Dockerfile.api",
+      "bytes": 1651,
+      "sha256": "4e30ee1fafb8085c4341ce47fef37618435251de899b5b1e8514cb5715b748c7",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "Dockerfile.jenkins",
+      "bytes": 802,
+      "sha256": "d852f5b57b408b6ae1992c399d4d6a7fd407fcd5f474d31a91afefdd0cc9bc82",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "Dockerfile.web",
+      "bytes": 974,
+      "sha256": "b86d679b0533e57eca33e10df1c8e0eb04338a62dfb7b946c78a12b524cb771a",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "Jenkinsfile",
+      "bytes": 3833,
+      "sha256": "eb38649e8dfd59e78a137349529ed6ec09d6adb369b04286c000676ce05059cd",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "QA_AUDIT_REPORT.md",
+      "bytes": 3147,
+      "sha256": "f3822510820f30258a0227cb1d860454e1934bb02c84cb0f66991d1a758e90fd",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "README.md",
+      "bytes": 15767,
+      "sha256": "81b9afed221119a2c400e9575d4f8b3eef59a23b4d9300bdd8dbfcd02c6b0ee6",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "TESTING_REPORT.md",
+      "bytes": 690,
+      "sha256": "5c30687f358530401b0b6267cb29f8c0e5e44eff0c684767e0a91f07ab1f54ef",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/.env.example",
+      "bytes": 2145,
+      "sha256": "9ec63676e666e0124d34859caac3469139b2dcbf3b9124b33328b5109143a6cc",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/migrate-mongo-config.cjs",
+      "bytes": 406,
+      "sha256": "8e7a0896eed1eef3fa8dbe5ed9c63b46e6630c8cb6dcea4db8ced716176316d5",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/migrations/20260918000000-init-indexes.cjs",
+      "bytes": 1115,
+      "sha256": "18d3da002f9140fe12281b5002e8c21f34ed0c58ab31f6c8bf05a9e20b0d1894",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/migrations/20260918010000-refresh-token-indexes.cjs",
+      "bytes": 518,
+      "sha256": "9e34dbdea16a5832d4d83acb5da7352f3d706cf3d63bee9f87058c6f1f15fad2",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/migrations/20261129000000-study-material-indexes.cjs",
+      "bytes": 855,
+      "sha256": "8dc8117358ea2ee3e6e5cb0505b77fa3c63d4129a00d7f6b43e61d76bd5c8db7",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/openapi/spec.yaml",
+      "bytes": 22865,
+      "sha256": "c601cf9c70c29ee6fe8c7716b7ba7e5a16734f9314fc6d4833924839b7a0da36",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/package.json",
+      "bytes": 1375,
+      "sha256": "655c1aa0e1870ddc0eb260452bdf494904d4e969b08905c7413af1b459b6ae33",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/src/app.ts",
+      "bytes": 3138,
+      "sha256": "4b2e6b00e242a308ce5498c004c023e1fdff2c3e6bc01666f319995a50ea0e29",
+      "source": true,
+      "physicalLines": 88
+    },
+    {
+      "path": "apps/api/src/config/env.ts",
+      "bytes": 4965,
+      "sha256": "4750300e3c2cfc846d5a824977268e01d93cfc725eacdfe267a05f30fcadfa06",
+      "source": true,
+      "physicalLines": 106
+    },
+    {
+      "path": "apps/api/src/config/features.ts",
+      "bytes": 182,
+      "sha256": "400ad83587c7becffd1644eaa15916ce8e21b5d55b6b58504dfe38528f7117ed",
+      "source": true,
+      "physicalLines": 8
+    },
+    {
+      "path": "apps/api/src/config/flags.ts",
+      "bytes": 1333,
+      "sha256": "d6732a72da941573c6309854ea0ac6c89d29201be10ae4b99aeb92f613f7b7d5",
+      "source": true,
+      "physicalLines": 55
+    },
+    {
+      "path": "apps/api/src/config/plans.ts",
+      "bytes": 1206,
+      "sha256": "ad4987409d0e3586815daa2b6483908e9c462e3795c9c344f15e3718983e977b",
+      "source": true,
+      "physicalLines": 49
+    },
+    {
+      "path": "apps/api/src/db/connection.ts",
+      "bytes": 1849,
+      "sha256": "cef72c87a49b9d86eb9b959f5a4d3c41c73a9b7fb6e3dcdf7d98f9143f1dda6b",
+      "source": true,
+      "physicalLines": 81
+    },
+    {
+      "path": "apps/api/src/models/Evaluation.ts",
+      "bytes": 2585,
+      "sha256": "06ded27124cfcff76ea1e9045fb83eb80d6ea799aa81e7d097ed6dbcf340730b",
+      "source": true,
+      "physicalLines": 76
+    },
+    {
+      "path": "apps/api/src/models/ImportantDate.ts",
+      "bytes": 812,
+      "sha256": "5eba3ef74cffafc161bbdfbb3d83da8c09c9cbb51605dc492b6f0cd9a059f34c",
+      "source": true,
+      "physicalLines": 22
+    },
+    {
+      "path": "apps/api/src/models/Note.ts",
+      "bytes": 1978,
+      "sha256": "90398a4d2069831746bee14c6c82f91f756e2b0383f06f085c144dbb1ba9e579",
+      "source": true,
+      "physicalLines": 50
+    },
+    {
+      "path": "apps/api/src/models/Notification.ts",
+      "bytes": 879,
+      "sha256": "28cdd5c682a05340e1c42a49b5624dfa7a2410fbf7888ac55039d58225d70ea0",
+      "source": true,
+      "physicalLines": 28
+    },
+    {
+      "path": "apps/api/src/models/PipelineRun.ts",
+      "bytes": 3582,
+      "sha256": "d4cbf64a90f71d92df196f56596995ee4af6ae3a8caba4ea70b53a3b0feafd55",
+      "source": true,
+      "physicalLines": 128
+    },
+    {
+      "path": "apps/api/src/models/PracticeSession.ts",
+      "bytes": 781,
+      "sha256": "06e04acd30e61fe0415e628448ae5c95dc999e80cca3d6582549e90cc9cad51e",
+      "source": true,
+      "physicalLines": 17
+    },
+    {
+      "path": "apps/api/src/models/RefreshToken.ts",
+      "bytes": 678,
+      "sha256": "31f2aa9666a1e63ad99569fea9b8027d15a4538aa18f17ff1e96eeab6da8d6ac",
+      "source": true,
+      "physicalLines": 20
+    },
+    {
+      "path": "apps/api/src/models/RetentionSnapshot.ts",
+      "bytes": 643,
+      "sha256": "7f6e4927d9b93d4cb168dc42ebc19a6c42774938e3ff296b2dc54e4b7f45ad4a",
+      "source": true,
+      "physicalLines": 10
+    },
+    {
+      "path": "apps/api/src/models/StudyMaterial.ts",
+      "bytes": 1492,
+      "sha256": "1f0a3c473e2de16141ad4914a7d63d8554134cbf937b5c6773b19f39c85df3a4",
+      "source": true,
+      "physicalLines": 33
+    },
+    {
+      "path": "apps/api/src/models/Subject.ts",
+      "bytes": 321,
+      "sha256": "a1e4cea34bc68a4a9b71f6127e6cd705b323c465d8789b72b340787b3f736c26",
+      "source": true,
+      "physicalLines": 4
+    },
+    {
+      "path": "apps/api/src/models/Subscription.ts",
+      "bytes": 824,
+      "sha256": "5e6392d8fc2f5ecb1f6e4236b0fa864bb3ac0eebf968caf599646688cd08bfcb",
+      "source": true,
+      "physicalLines": 25
+    },
+    {
+      "path": "apps/api/src/models/UsageRecord.ts",
+      "bytes": 700,
+      "sha256": "354026cac0134eaaf4625b6ab3f6a88c48efec352334d86f6245c122edd0a7a0",
+      "source": true,
+      "physicalLines": 20
+    },
+    {
+      "path": "apps/api/src/models/User.ts",
+      "bytes": 1323,
+      "sha256": "038e71915ad0a48b511275f3bbabef03abca3081f612a5ad28be2fd7adc88f68",
+      "source": true,
+      "physicalLines": 46
+    },
+    {
+      "path": "apps/api/src/models/index.ts",
+      "bytes": 716,
+      "sha256": "30b16b672602d4de82a4f7fa970bceeceb32bc944c423e6b43695436c9950a8c",
+      "source": true,
+      "physicalLines": 10
+    },
+    {
+      "path": "apps/api/src/modules/analytics/analytics.routes.ts",
+      "bytes": 839,
+      "sha256": "bcd014b6ebfcb0821861fc28d84c34f66b00330556ae5ab2443bc95dc65846d6",
+      "source": true,
+      "physicalLines": 24
+    },
+    {
+      "path": "apps/api/src/modules/analytics/analytics.schemas.ts",
+      "bytes": 677,
+      "sha256": "79117caa682ceab72b963e581048d384c6c289d9dac1e78d51f7d594957f1977",
+      "source": true,
+      "physicalLines": 33
+    },
+    {
+      "path": "apps/api/src/modules/analytics/analytics.service.ts",
+      "bytes": 4522,
+      "sha256": "6ac01dccb65eea44d7196f19199276f36d63834c3767e2e9c8b0198bc0e1a97f",
+      "source": true,
+      "physicalLines": 132
+    },
+    {
+      "path": "apps/api/src/modules/analytics/frequency.service.ts",
+      "bytes": 6101,
+      "sha256": "78e01bf77ca7eeea2792c567b625c9c05fd76edec6105fb208511900eeb1faf9",
+      "source": true,
+      "physicalLines": 79
+    },
+    {
+      "path": "apps/api/src/modules/analytics/index.ts",
+      "bytes": 962,
+      "sha256": "097278a7b45871ec4fccafbeeff8dfcbea09558fe328e061f9c945bda5f90d0b",
+      "source": true,
+      "physicalLines": 15
+    },
+    {
+      "path": "apps/api/src/modules/analytics/retention-history.service.ts",
+      "bytes": 3865,
+      "sha256": "02c0a5cebbe3ad16e2ab4eb5c0a80a83085b1752ea5513692b8a2b1494bd81f9",
+      "source": true,
+      "physicalLines": 57
+    },
+    {
+      "path": "apps/api/src/modules/analytics/revision-policy.ts",
+      "bytes": 1383,
+      "sha256": "63d29cb978b5b9447feddd8943a43232c5a8ce670464659925b369da9b6d88d5",
+      "source": true,
+      "physicalLines": 28
+    },
+    {
+      "path": "apps/api/src/modules/analytics/spaced-repetition.service.ts",
+      "bytes": 4209,
+      "sha256": "3dfb32dba314002c406b21d1d7c227208e43f7755d8c49a6cb8c5bd6b6e106e9",
+      "source": true,
+      "physicalLines": 151
+    },
+    {
+      "path": "apps/api/src/modules/auth/auth.routes.ts",
+      "bytes": 1959,
+      "sha256": "407f99d0e77fff1bed48ed2b0c786cfd0cac554956420beb73831da35061b283",
+      "source": true,
+      "physicalLines": 73
+    },
+    {
+      "path": "apps/api/src/modules/auth/auth.schemas.ts",
+      "bytes": 1169,
+      "sha256": "55907e3d87de5e0da3d9a9c7d8c47d2b0e47938553c4d3864b2e4802c8cc6d1f",
+      "source": true,
+      "physicalLines": 37
+    },
+    {
+      "path": "apps/api/src/modules/auth/auth.service.ts",
+      "bytes": 3616,
+      "sha256": "457998ee1b4190313ce11d84384d78c6cea4064a12248e94322d03a2eec5b299",
+      "source": true,
+      "physicalLines": 122
+    },
+    {
+      "path": "apps/api/src/modules/auth/demo-account.ts",
+      "bytes": 2234,
+      "sha256": "af460047255445a7edd1404058c6116204c174b739e812e167230eacf16dbcf4",
+      "source": true,
+      "physicalLines": 57
+    },
+    {
+      "path": "apps/api/src/modules/auth/index.ts",
+      "bytes": 710,
+      "sha256": "3bbd01e330346b6aef756da8ba139fa601e0af1e5ea596e2bba553c6cc4fd963",
+      "source": true,
+      "physicalLines": 21
+    },
+    {
+      "path": "apps/api/src/modules/billing/billing.routes.ts",
+      "bytes": 1220,
+      "sha256": "623c87dc42275f71943cf17bff728e414d2daa5882d6257b993ee528a5be98f2",
+      "source": true,
+      "physicalLines": 39
+    },
+    {
+      "path": "apps/api/src/modules/billing/billing.schemas.ts",
+      "bytes": 863,
+      "sha256": "ae29d85b79359d26e71326cb138b62cdb0af6fe9ae372e79bacb693e995723fe",
+      "source": true,
+      "physicalLines": 38
+    },
+    {
+      "path": "apps/api/src/modules/billing/billing.service.ts",
+      "bytes": 3772,
+      "sha256": "1c09be53c149c9d87396b89bb021ad8c8a5a9c9aa51a78abe7b853ba8816040d",
+      "source": true,
+      "physicalLines": 132
+    },
+    {
+      "path": "apps/api/src/modules/billing/index.ts",
+      "bytes": 250,
+      "sha256": "9978e7413117a8795cf5851865df30072e66275844006304e954492b736d33b4",
+      "source": true,
+      "physicalLines": 6
+    },
+    {
+      "path": "apps/api/src/modules/billing/usage-policy.service.ts",
+      "bytes": 3370,
+      "sha256": "5829507ad1ad80924885a0557bc59a20b320745b74536c6fdb8282dd10cf75c2",
+      "source": true,
+      "physicalLines": 106
+    },
+    {
+      "path": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "bytes": 2926,
+      "sha256": "cb232ab4088f012b579a3e0bfdbbad7a9c34ff15109c4cc3dcaffab7a866a9bc",
+      "source": true,
+      "physicalLines": 81
+    },
+    {
+      "path": "apps/api/src/modules/calendar/calendar.schemas.ts",
+      "bytes": 2500,
+      "sha256": "65fd8f58db9f4515180c6217b61b1d5bd5932abbf1f6ae151be0f92eb61baeb2",
+      "source": true,
+      "physicalLines": 58
+    },
+    {
+      "path": "apps/api/src/modules/calendar/calendar.serializer.ts",
+      "bytes": 1337,
+      "sha256": "b4541a59e788845c03a265c017da9e12600a01e9e36d5a6e48c29fdf3531c831",
+      "source": true,
+      "physicalLines": 41
+    },
+    {
+      "path": "apps/api/src/modules/calendar/calendar.service.ts",
+      "bytes": 5578,
+      "sha256": "b65f3edade55b518f8ca6da459b0532a812be40a56b1df21c087b08c14408088",
+      "source": true,
+      "physicalLines": 167
+    },
+    {
+      "path": "apps/api/src/modules/calendar/completion-history.service.ts",
+      "bytes": 1003,
+      "sha256": "83618dfb3cc7b2f78e2cd0d91c3149bd5ac03436d82c9a4c729790fab45beaf1",
+      "source": true,
+      "physicalLines": 12
+    },
+    {
+      "path": "apps/api/src/modules/calendar/index.ts",
+      "bytes": 249,
+      "sha256": "34ab0acc0a9b3b5e5ed0eaf40885a2bd9040f65c5e2bc2c9cddd84320610c894",
+      "source": true,
+      "physicalLines": 6
+    },
+    {
+      "path": "apps/api/src/modules/calendar/revisions.service.ts",
+      "bytes": 6193,
+      "sha256": "76a87c33213e8264b2adf1856dc218b0f0f88346e0cc01b8687dce519ee5ed89",
+      "source": true,
+      "physicalLines": 100
+    },
+    {
+      "path": "apps/api/src/modules/evaluations/evaluation-evidence.service.ts",
+      "bytes": 5282,
+      "sha256": "3476f1cbd02909fc5f1c23ceb031627ded209649e8be8b29272e1e09cee2a014",
+      "source": true,
+      "physicalLines": 163
+    },
+    {
+      "path": "apps/api/src/modules/evaluations/evaluations.routes.ts",
+      "bytes": 3765,
+      "sha256": "9daeb335057cf376120c9daf3896a467cb4a0f108f50f037d9495bd6222d76cc",
+      "source": true,
+      "physicalLines": 115
+    },
+    {
+      "path": "apps/api/src/modules/evaluations/evaluations.schemas.ts",
+      "bytes": 2127,
+      "sha256": "f3a638f8a95f163f7b18fbeb4b12b5b8aa4afe88c3e3c19a5746b237616d75af",
+      "source": true,
+      "physicalLines": 92
+    },
+    {
+      "path": "apps/api/src/modules/evaluations/evaluations.serializer.ts",
+      "bytes": 1927,
+      "sha256": "969fe390731c20cc0820005f81cae048db090cb5bd22698497b78baa124de5c3",
+      "source": true,
+      "physicalLines": 48
+    },
+    {
+      "path": "apps/api/src/modules/evaluations/evaluations.service.ts",
+      "bytes": 19218,
+      "sha256": "90b83fc17f39d66d8e6e3b46b11601797d3d197b3a5c534c8141854f60a6d2e5",
+      "source": true,
+      "physicalLines": 440
+    },
+    {
+      "path": "apps/api/src/modules/evaluations/index.ts",
+      "bytes": 482,
+      "sha256": "c3b16edd952d264557115e1f6533a515ee9082c920593566cb7020d3e8800683",
+      "source": true,
+      "physicalLines": 15
+    },
+    {
+      "path": "apps/api/src/modules/health/health.routes.ts",
+      "bytes": 718,
+      "sha256": "2aca74bfa1eabb7c6be1bdfa22e70bc1a48832e79a1ac8f6ac7f75156d4d4ba9",
+      "source": true,
+      "physicalLines": 22
+    },
+    {
+      "path": "apps/api/src/modules/notes/index.ts",
+      "bytes": 473,
+      "sha256": "cc002d9249386ea6e2d44849e5000a48bc57102ee24b67f157ef895392bdd4d7",
+      "source": true,
+      "physicalLines": 15
+    },
+    {
+      "path": "apps/api/src/modules/notes/notes.routes.ts",
+      "bytes": 7867,
+      "sha256": "1ae691c230f4e315b909998b54e97d8ec8bd006d91ecb07190a98e547f0360f4",
+      "source": true,
+      "physicalLines": 229
+    },
+    {
+      "path": "apps/api/src/modules/notes/notes.schemas.ts",
+      "bytes": 2689,
+      "sha256": "fe190a662c216f8db6a6d0f62d8981553e719217115e3e72727d19ab3b00e13c",
+      "source": true,
+      "physicalLines": 89
+    },
+    {
+      "path": "apps/api/src/modules/notes/notes.serializer.ts",
+      "bytes": 1634,
+      "sha256": "b9011283b7c2d410c8c16875148a5fa0b6c43e4431b306c5fa6fb8f129825565",
+      "source": true,
+      "physicalLines": 39
+    },
+    {
+      "path": "apps/api/src/modules/notes/notes.service.ts",
+      "bytes": 17230,
+      "sha256": "3e2b51fe9758e1a783ed99da55de400ecbbb92f52fb3fd62876bd9c7a1c59758",
+      "source": true,
+      "physicalLines": 475
+    },
+    {
+      "path": "apps/api/src/modules/notes/study-materials.extraction.ts",
+      "bytes": 16710,
+      "sha256": "8ce8c41afce608e3adbf2a3ebc1f6eabbbb652c06978ba653bab3518d20b8f3f",
+      "source": true,
+      "physicalLines": 375
+    },
+    {
+      "path": "apps/api/src/modules/notes/study-materials.schemas.ts",
+      "bytes": 827,
+      "sha256": "80828b9c6da69e7baa7938d74d5ee58ff35d1d7f02912792b07f9de72db43c8a",
+      "source": true,
+      "physicalLines": 32
+    },
+    {
+      "path": "apps/api/src/modules/notes/study-materials.serializer.ts",
+      "bytes": 1074,
+      "sha256": "ca704f59f52a9a66384c1d8696808fbe9c362acd2ec20a979827006966c54b12",
+      "source": true,
+      "physicalLines": 27
+    },
+    {
+      "path": "apps/api/src/modules/notes/study-materials.service.ts",
+      "bytes": 11264,
+      "sha256": "827345e362a569cbbd06fe922be9649fbea62d2d3a260cd5dce4b3efb56db292",
+      "source": true,
+      "physicalLines": 297
+    },
+    {
+      "path": "apps/api/src/modules/notifications/index.ts",
+      "bytes": 274,
+      "sha256": "03ff74e987369b39bfdd718d2685ddafdada48263f1bcff26316d38c4d32a1af",
+      "source": true,
+      "physicalLines": 6
+    },
+    {
+      "path": "apps/api/src/modules/notifications/notifications.routes.ts",
+      "bytes": 713,
+      "sha256": "d40d8da3d175d257e50b78911e1a99cfbc16aab9b3c9fae750313f9745674559",
+      "source": true,
+      "physicalLines": 18
+    },
+    {
+      "path": "apps/api/src/modules/notifications/notifications.schemas.ts",
+      "bytes": 336,
+      "sha256": "26c87e107fd409e0d0d2eeb80296a0bd0029e35d08091a5f6c04ab821ba3c641",
+      "source": true,
+      "physicalLines": 15
+    },
+    {
+      "path": "apps/api/src/modules/notifications/notifications.service.ts",
+      "bytes": 2153,
+      "sha256": "8e6f738a09fe5194d59ef9048a719ebc287ce07ec1b7b80d15557e2b11b55939",
+      "source": true,
+      "physicalLines": 64
+    },
+    {
+      "path": "apps/api/src/modules/subjects/index.ts",
+      "bytes": 488,
+      "sha256": "1aee7f89d4063e8d407c958a12dc6a7b94986bcf1d2a2bc686a1d477b5d4fb81",
+      "source": true,
+      "physicalLines": 15
+    },
+    {
+      "path": "apps/api/src/modules/subjects/subjects.routes.ts",
+      "bytes": 4145,
+      "sha256": "64fa1996b541065f57bf207f002892355ec50fd170b13f638fe3e23c43fa36a1",
+      "source": true,
+      "physicalLines": 96
+    },
+    {
+      "path": "apps/api/src/modules/subjects/subjects.service.ts",
+      "bytes": 3713,
+      "sha256": "3b4a4572462ecccc44f07ae9e22e97ba9010077359f76e5e1f3d177321ba6e59",
+      "source": true,
+      "physicalLines": 79
+    },
+    {
+      "path": "apps/api/src/modules/transcription/index.ts",
+      "bytes": 4257,
+      "sha256": "7a5b7cc5636b7193cf41a5c7c3237f74964bbfa5f3574da7e56b6ad6cd5d512f",
+      "source": true,
+      "physicalLines": 139
+    },
+    {
+      "path": "apps/api/src/modules/transcription/transcription-rate-limit.ts",
+      "bytes": 992,
+      "sha256": "d8bf2c60019e8e56a3f36de9bff65e614f9e324d9fc158d9e38c5859202558a7",
+      "source": true,
+      "physicalLines": 39
+    },
+    {
+      "path": "apps/api/src/modules/transcription/transcription.schemas.ts",
+      "bytes": 613,
+      "sha256": "2ebb24d00708785db13c0f85eb9a99b56b48ef742a1042b38d8b9a2607d56555",
+      "source": true,
+      "physicalLines": 25
+    },
+    {
+      "path": "apps/api/src/modules/transcription/transcription.service.ts",
+      "bytes": 6816,
+      "sha256": "e243f636077a53f8cc554260e36ad609d066987c9c9c631fe0c85a887f4f93ba",
+      "source": true,
+      "physicalLines": 204
+    },
+    {
+      "path": "apps/api/src/modules/users/index.ts",
+      "bytes": 234,
+      "sha256": "4a1c9a55feb02d0f9e0831e85390f873df66e4462bd3dbee25df9c395a05c260",
+      "source": true,
+      "physicalLines": 6
+    },
+    {
+      "path": "apps/api/src/modules/users/users.routes.ts",
+      "bytes": 1040,
+      "sha256": "b5bcfe5df0e21bd982877b6ed9aabf92add0b523bd2d9288bccd5696daec1dd2",
+      "source": true,
+      "physicalLines": 27
+    },
+    {
+      "path": "apps/api/src/modules/users/users.schemas.ts",
+      "bytes": 551,
+      "sha256": "ee5882901550663f98f1bd8187cfa80f2c8044115798c0e1ac06375bb995069e",
+      "source": true,
+      "physicalLines": 19
+    },
+    {
+      "path": "apps/api/src/modules/users/users.service.ts",
+      "bytes": 1638,
+      "sha256": "1fdbe57dcfc90f3efdbdfb0011f918307b0d5c037f0ac790abc177c2e0b07656",
+      "source": true,
+      "physicalLines": 54
+    },
+    {
+      "path": "apps/api/src/modules/webhooks/index.ts",
+      "bytes": 249,
+      "sha256": "71687703dd37781cde4b6691cb69179b5ca88d7f67b491314647ef230a32a981",
+      "source": true,
+      "physicalLines": 6
+    },
+    {
+      "path": "apps/api/src/modules/webhooks/webhooks.routes.ts",
+      "bytes": 465,
+      "sha256": "711aabf9b1f329bd699278468608181d9867c21b71c59496660484b1c250baa4",
+      "source": true,
+      "physicalLines": 10
+    },
+    {
+      "path": "apps/api/src/plugins/request-context.ts",
+      "bytes": 788,
+      "sha256": "af4c5fcd1072fb02ae2e548e90e5c7fa414592a27acc7fe3876a1dfbb2b96606",
+      "source": true,
+      "physicalLines": 25
+    },
+    {
+      "path": "apps/api/src/server.ts",
+      "bytes": 1744,
+      "sha256": "6db6f71a4900059ceeb192cc7ac03542344b1289a4b813e5aba2102ed15ef7ed",
+      "source": true,
+      "physicalLines": 54
+    },
+    {
+      "path": "apps/api/src/shared/ai/embedding.service.ts",
+      "bytes": 2018,
+      "sha256": "552a39098aacf8cbf7034125ec40694345f96259a978b1276890534bd53b8886",
+      "source": true,
+      "physicalLines": 70
+    },
+    {
+      "path": "apps/api/src/shared/ai/practice-questions.service.ts",
+      "bytes": 4824,
+      "sha256": "14e42ac27e1feb3875746fe5b3a2f5550c2062df0b40487d2dad982581e50416",
+      "source": true,
+      "physicalLines": 135
+    },
+    {
+      "path": "apps/api/src/shared/audio/audio-file.ts",
+      "bytes": 3355,
+      "sha256": "a7fac28b841403a1690771a624a6647d457e00eaf14ba11884df328d82ef7f80",
+      "source": true,
+      "physicalLines": 110
+    },
+    {
+      "path": "apps/api/src/shared/events/domain-events.ts",
+      "bytes": 714,
+      "sha256": "2cdabbb3bf3b6b3d861340a1479784d979b260e313c5d0cbe62c4b2e8c4eec64",
+      "source": true,
+      "physicalLines": 31
+    },
+    {
+      "path": "apps/api/src/shared/middleware/auth-guard.ts",
+      "bytes": 876,
+      "sha256": "e8dd182d60272cb9dd51c3ceb3f0551028ff8f42edd70efab7f3a8ec823fbde3",
+      "source": true,
+      "physicalLines": 37
+    },
+    {
+      "path": "apps/api/src/shared/middleware/error-handler.ts",
+      "bytes": 2409,
+      "sha256": "1c054754078891d0191b80571a1f46d0cf214fbc63cc0ec801e02aba04babf20",
+      "source": true,
+      "physicalLines": 88
+    },
+    {
+      "path": "apps/api/src/shared/middleware/usage-limit-guard.ts",
+      "bytes": 557,
+      "sha256": "a9a6bc35d85fc5b0442ee6a76614562fb61668487944244a340ba149475bbb6a",
+      "source": true,
+      "physicalLines": 20
+    },
+    {
+      "path": "apps/api/src/shared/middleware/user-rate-limit-guard.ts",
+      "bytes": 886,
+      "sha256": "708ebf8d0d0f18932fa30240d5ee00d865e98fce51673e4241da05e2b5f0bb2b",
+      "source": true,
+      "physicalLines": 34
+    },
+    {
+      "path": "apps/api/src/shared/middleware/validate-body.ts",
+      "bytes": 538,
+      "sha256": "83e480c3f54bd8c396561353ed18d6c2a52722bd62a23b1f2912e0c010b52f2d",
+      "source": true,
+      "physicalLines": 17
+    },
+    {
+      "path": "apps/api/src/shared/middleware/validate-query.ts",
+      "bytes": 563,
+      "sha256": "8ec9ee47a00e0dba4d3d38ad9c59dc98eb1311c368cfc2e63f8afedb10e6ab86",
+      "source": true,
+      "physicalLines": 17
+    },
+    {
+      "path": "apps/api/src/shared/ports/feynman-evaluation.ts",
+      "bytes": 4680,
+      "sha256": "35c56151bef1aec5b90fb9cc9645b1021bc0f0d265d8aa212b7ab46e90fbcf81",
+      "source": true,
+      "physicalLines": 106
+    },
+    {
+      "path": "apps/api/src/shared/ports/gemini-llm-provider.ts",
+      "bytes": 1341,
+      "sha256": "21655ab0ec92c16613c8fd0f39c197250e4b4de5f9719321f90863ed758d4be6",
+      "source": true,
+      "physicalLines": 34
+    },
+    {
+      "path": "apps/api/src/shared/ports/groq-llm-provider.ts",
+      "bytes": 2086,
+      "sha256": "8b6c074f8fea1e89b8ff46b33f3ea12632e0bfa05c69ded217794789f2ee04c8",
+      "source": true,
+      "physicalLines": 57
+    },
+    {
+      "path": "apps/api/src/shared/ports/groq-stt-provider.ts",
+      "bytes": 7948,
+      "sha256": "7d19071a08f2c0028ea2b11f17f8c67db1868e26a72f42ed8aee174367109f29",
+      "source": true,
+      "physicalLines": 249
+    },
+    {
+      "path": "apps/api/src/shared/ports/index.ts",
+      "bytes": 3507,
+      "sha256": "57b25d16e3e06467109e439d4b41ac35bad6ea8384511bd90d66a821e446923c",
+      "source": true,
+      "physicalLines": 91
+    },
+    {
+      "path": "apps/api/src/shared/ports/lector-calibration.service.ts",
+      "bytes": 2374,
+      "sha256": "5bcc4c704b944f76d255106ebd002f9f8c60bf5ec5bd2cae8047f2cda1222050",
+      "source": true,
+      "physicalLines": 76
+    },
+    {
+      "path": "apps/api/src/shared/ports/llm-provider.ts",
+      "bytes": 803,
+      "sha256": "ee60d4c18a46d5df92c0120e3fe0b77eb4f53f207d8d0dd24ea91ee49e196beb",
+      "source": true,
+      "physicalLines": 35
+    },
+    {
+      "path": "apps/api/src/shared/ports/llm-settings.ts",
+      "bytes": 576,
+      "sha256": "cfc960fe81d56d8162d7fa10e672aa2111a26eaec55cdd1ec54442298d5455be",
+      "source": true,
+      "physicalLines": 19
+    },
+    {
+      "path": "apps/api/src/shared/ports/mock-llm-provider.ts",
+      "bytes": 2304,
+      "sha256": "8dd9b556b82aaa01a2f64e55fddbb52255dd1d532d67a05e0a204adc792a6fd3",
+      "source": true,
+      "physicalLines": 56
+    },
+    {
+      "path": "apps/api/src/shared/ports/mock-notification-provider.ts",
+      "bytes": 304,
+      "sha256": "d067db47b2fb357b4c1f3be1d30d288fab8de2965541eba73317b0dc639ad5ff",
+      "source": true,
+      "physicalLines": 9
+    },
+    {
+      "path": "apps/api/src/shared/ports/mock-payment-provider.ts",
+      "bytes": 493,
+      "sha256": "ee3ca3997f645e52ec208bd2f62ff49703c50d1a52813b1d04a8deb1c1fd5f31",
+      "source": true,
+      "physicalLines": 14
+    },
+    {
+      "path": "apps/api/src/shared/ports/mock-stt-provider.ts",
+      "bytes": 446,
+      "sha256": "969bced9ada7a5a37876c51bfdf6edea10619aa4a28a8f62bf14236e2618d2b8",
+      "source": true,
+      "physicalLines": 8
+    },
+    {
+      "path": "apps/api/src/shared/ports/notification-provider.ts",
+      "bytes": 255,
+      "sha256": "a466568ef1c833ef285932e50e989fbd357b5fe59897e787570b6cf5e3d62765",
+      "source": true,
+      "physicalLines": 11
+    },
+    {
+      "path": "apps/api/src/shared/ports/openai-llm-provider.ts",
+      "bytes": 3415,
+      "sha256": "69c98b238f7fd892cdb321447eadce39f4ae7199783608b055b8751ab6d44a7b",
+      "source": true,
+      "physicalLines": 66
+    },
+    {
+      "path": "apps/api/src/shared/ports/payment-provider.ts",
+      "bytes": 346,
+      "sha256": "2c29036ae293aefa93c80406625744b82cf3c57e89d8dcd69ccc23617e60077e",
+      "source": true,
+      "physicalLines": 16
+    },
+    {
+      "path": "apps/api/src/shared/ports/stripe-payment-provider.ts",
+      "bytes": 446,
+      "sha256": "0bcc0a9cc55fbba6dd6fa9558bfe38e56eaf0b3f794a6abc04ed3248167e5a6c",
+      "source": true,
+      "physicalLines": 12
+    },
+    {
+      "path": "apps/api/src/shared/ports/stt-provider.ts",
+      "bytes": 102,
+      "sha256": "acf5acd669b4873e53a5ca61c57ab2ea8b2ff723feba90ea61cf61f95474fa95",
+      "source": true,
+      "physicalLines": 3
+    },
+    {
+      "path": "apps/api/src/shared/ports/whisper-stt-provider.ts",
+      "bytes": 5359,
+      "sha256": "7525ad1295d63483adfa9c35624e0db73c30f199aec8aed3fb48b33af543a56e",
+      "source": true,
+      "physicalLines": 162
+    },
+    {
+      "path": "apps/api/src/shared/utils/api-error.ts",
+      "bytes": 594,
+      "sha256": "890216a3886edb32c8a967477bdd029104b54c878b439f6fafbacb77e58c75e4",
+      "source": true,
+      "physicalLines": 26
+    },
+    {
+      "path": "apps/api/src/shared/utils/audio-format.ts",
+      "bytes": 1566,
+      "sha256": "c838b278ef77133c7d2a12f03e41a3e6d23b5ad082aff4be3bb625a7b7092797",
+      "source": true,
+      "physicalLines": 68
+    },
+    {
+      "path": "apps/api/src/shared/utils/calendar-day.ts",
+      "bytes": 1285,
+      "sha256": "6d8a395e61b4f1e30eb9a417aa0de843c72385775369b1b8b2b093d393a6cdf3",
+      "source": true,
+      "physicalLines": 33
+    },
+    {
+      "path": "apps/api/src/shared/utils/cosine-similarity.ts",
+      "bytes": 436,
+      "sha256": "6148be837a5433a5cd20a8b3a397fe9f55b8c8209213ec0c23126610bc44a94b",
+      "source": true,
+      "physicalLines": 21
+    },
+    {
+      "path": "apps/api/src/shared/utils/date-id.ts",
+      "bytes": 579,
+      "sha256": "827a07f796e71c2586171d954f5801b22cd4426911a93ed90e999ae4a84b7af8",
+      "source": true,
+      "physicalLines": 17
+    },
+    {
+      "path": "apps/api/src/shared/utils/eval-id.ts",
+      "bytes": 575,
+      "sha256": "1ea187d4fc6f5cf32d1f47651bc535651d5819b67211ef769ef9ea73f78721d2",
+      "source": true,
+      "physicalLines": 17
+    },
+    {
+      "path": "apps/api/src/shared/utils/not-implemented-route.ts",
+      "bytes": 324,
+      "sha256": "11fbc25c17b017835e19a55591cf63b797eb59addf003362a573451e80ee7ed2",
+      "source": true,
+      "physicalLines": 11
+    },
+    {
+      "path": "apps/api/src/shared/utils/note-id.ts",
+      "bytes": 569,
+      "sha256": "8997b0428e01672ce98897f332976ec4e691ce4e480ac3e487d5c02ec28c245a",
+      "source": true,
+      "physicalLines": 17
+    },
+    {
+      "path": "apps/api/src/shared/utils/notif-id.ts",
+      "bytes": 579,
+      "sha256": "6ea120a37feda20495d3c462a484fccc34b3d751f143abbb8acd7ff74aaaf602",
+      "source": true,
+      "physicalLines": 17
+    },
+    {
+      "path": "apps/api/src/shared/utils/password.ts",
+      "bytes": 319,
+      "sha256": "3e23e968cbf5e512d590ebdab5129eb90136f25b40ef7fc0b3bc7563aaaaa50c",
+      "source": true,
+      "physicalLines": 11
+    },
+    {
+      "path": "apps/api/src/shared/utils/resource-id.ts",
+      "bytes": 524,
+      "sha256": "698ca730ba8a3ca85a7b3126a2a5e1026d9ad497bf91527e3a7b11c01121c00e",
+      "source": true,
+      "physicalLines": 16
+    },
+    {
+      "path": "apps/api/src/shared/utils/sub-id.ts",
+      "bytes": 573,
+      "sha256": "2bd563d12c2300690aa3544ad323ef767f61847601fe88a00c116b2fadcde1e5",
+      "source": true,
+      "physicalLines": 17
+    },
+    {
+      "path": "apps/api/src/shared/utils/tokens.ts",
+      "bytes": 2002,
+      "sha256": "3ad9a3a7f93168f39c927fbf286f712d2932a6dbe811321008cd0654066afb13",
+      "source": true,
+      "physicalLines": 70
+    },
+    {
+      "path": "apps/api/src/shared/utils/user-id.ts",
+      "bytes": 568,
+      "sha256": "1f87b53df2ae057272cdf0792154e090935315a3b22b2dc3925ad1a748ea6d91",
+      "source": true,
+      "physicalLines": 17
+    },
+    {
+      "path": "apps/api/src/worker.ts",
+      "bytes": 710,
+      "sha256": "ec3c637d298c55b74ac35976663d3f54f9dd9b7046c449fa6c671c0532880242",
+      "source": true,
+      "physicalLines": 24
+    },
+    {
+      "path": "apps/api/src/workers/evaluation-queue.ts",
+      "bytes": 1024,
+      "sha256": "067e4209e294a95195eeaccc600ee4df6e7c6cbfcdc132d3f5b4c98b0be348fb",
+      "source": true,
+      "physicalLines": 40
+    },
+    {
+      "path": "apps/api/src/workers/jobs/due-review-reminder.job.ts",
+      "bytes": 2596,
+      "sha256": "c3ca8641e9c54908752d078de5984d228d4c85b8c8ff2834e1d32c1bc42432e1",
+      "source": true,
+      "physicalLines": 80
+    },
+    {
+      "path": "apps/api/src/workers/jobs/retention-decay.job.ts",
+      "bytes": 1920,
+      "sha256": "aed3f7dd23b930118b746efc9dc75425093000085d279ca93e9ba9b6fa859fc0",
+      "source": true,
+      "physicalLines": 46
+    },
+    {
+      "path": "apps/api/src/workers/jobs/usage-reset.job.ts",
+      "bytes": 483,
+      "sha256": "051f7e1fb6a948dc7d355b46a88c91a5042717debcc17599bf4769146e7c20f6",
+      "source": true,
+      "physicalLines": 18
+    },
+    {
+      "path": "apps/api/src/workers/scheduler.ts",
+      "bytes": 1565,
+      "sha256": "09e587f9cfe9677914ac13357214253ff9e7317b6c7b8a40168a6347b036018b",
+      "source": true,
+      "physicalLines": 41
+    },
+    {
+      "path": "apps/api/tests/analytics.test.ts",
+      "bytes": 4250,
+      "sha256": "c482531e1364008656fdb76f22bbad9aafeb72c09d85965acb07a7e634b1eac3",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/audio-file.test.ts",
+      "bytes": 4631,
+      "sha256": "b01bedb4f2b6e6fedf1a87f05576f0984b71a7137135750e01d1f4ec81ff0e56",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/audit-security.test.ts",
+      "bytes": 6191,
+      "sha256": "7d78915bb0877b0d1eebe3ac690b71d74b6ebd9d35fb90b5153c84d301cd63b0",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/audit-workflows.test.ts",
+      "bytes": 3366,
+      "sha256": "a2ccff6e3a47eb068156ef8046f6def7e993c4b3d60b09762e9246ebc8e58a94",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/auth.test.ts",
+      "bytes": 4179,
+      "sha256": "a7bc1db4077c0de4a2334afe66d713d65282b9b0416d16c323b5f51b3c7efae1",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/billing.test.ts",
+      "bytes": 3706,
+      "sha256": "a9f7bcc91df16fe5d90f0d8e52b23a1be8b51722290760d6a1a5b38999073474",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/calendar.test.ts",
+      "bytes": 5626,
+      "sha256": "c879a2e65fd1cf104a5c99017d1472aa5959007b8ca7d245208b869d413d0ae6",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/demo-account.test.ts",
+      "bytes": 1656,
+      "sha256": "2959f7258240ef445c0a3e8f72088cd69c334539354732d0dfd355e9d32059c9",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/embedding.test.ts",
+      "bytes": 686,
+      "sha256": "48e1015da056877f4f8c141aceb3c609770588618c1139598ae5ba9a26114a9d",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/evaluation-subject-resources.test.ts",
+      "bytes": 2661,
+      "sha256": "a3a5d6111981a768bcd940bf2ced9a3bbf65161889e83c8741dcf5bfb988b1d0",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/evaluations.test.ts",
+      "bytes": 6043,
+      "sha256": "703358e561db38d5e3c8baa96aaf353d509118e0673c09735363e67a877c611d",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/feynman-evaluation.test.ts",
+      "bytes": 2535,
+      "sha256": "447c660635c25be155bea87611a2cb9f709800fb9e46d35b444e0357c15186b3",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/flags.test.ts",
+      "bytes": 2310,
+      "sha256": "d23ba04dfee324911c230815e7ab57ade9b874b104853b71129e8f67b62abeec",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/frequency.test.ts",
+      "bytes": 8991,
+      "sha256": "572079b9e06bce9fcace890d999b49bfdb2a19a289752da6801b991dfcb817e3",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/health.test.ts",
+      "bytes": 1259,
+      "sha256": "dc74a80df6fd687080ff778f0cc54720d5713299859a72588910d63dab7db508",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/helpers/auth.ts",
+      "bytes": 804,
+      "sha256": "dbe7a6c596fb653bfe56653c4b0df5090780fba1d9e345e323275174959c5ce9",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/helpers/multipart.ts",
+      "bytes": 991,
+      "sha256": "138beb16e9ea4548cf808db72a6184934cc894de75917bfc8b0326ad950266f9",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/helpers/notes.ts",
+      "bytes": 939,
+      "sha256": "6c54352dadc4dcc3f0e35746ad7c1f249b4f967ef9ca2e726b992591b02f632f",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/notes.test.ts",
+      "bytes": 4327,
+      "sha256": "9602317ced714518e9a6ba713430e912c0af3083805b315eded4dd85513bf676",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/notifications.test.ts",
+      "bytes": 3345,
+      "sha256": "4c42e76ca4564e0a0daf41eb478e480e08334bfcf28e96b99a745660af06a614",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/openai-evaluation.test.ts",
+      "bytes": 4016,
+      "sha256": "a9a4fc59e3f0fcf92edcd6721d63f51b73c4554c61932ec50f5d14f5ca360d0f",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/practice-session.test.ts",
+      "bytes": 4690,
+      "sha256": "4a74fb9fa2af3477153a2190530edcee92ce610c0698add34b02f5fde55c8808",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/retention-decay.test.ts",
+      "bytes": 1409,
+      "sha256": "c13e8d5bef18cecb53ed045785027e2eaf9c6461c469121617d0df0daed0a7a6",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/retention-history.test.ts",
+      "bytes": 5153,
+      "sha256": "57a8937f4851209c6d146deaba904ec86ed8965910584e3ac96dd9cc4d1e5518",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/revision-calendar.test.ts",
+      "bytes": 15712,
+      "sha256": "bf7bd0f1aa3a1b4d61ff7319d29ac093c3e90d7cc30aab5f565ac301471bc1d7",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/setup.ts",
+      "bytes": 2027,
+      "sha256": "abe23881ccccd57789e62b607125957d5ed27236e8b0990bb0f0c2136e0b296e",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/spaced-repetition.test.ts",
+      "bytes": 2839,
+      "sha256": "c5a700277dd601da3d54318580b745adda1b71662465fcc8a35878804e8fc525",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/subjects.test.ts",
+      "bytes": 7779,
+      "sha256": "ee4c7edaa9318935f7bcbccdd101de0ddea9fa469ade560fdf9830e1f5628583",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/transcription.test.ts",
+      "bytes": 6305,
+      "sha256": "842497966ef6318dfa658433a88b6714fbe370988f7e890f68630c399eedfd99",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/voice-evaluations.test.ts",
+      "bytes": 18252,
+      "sha256": "78bceefec759a0cb5c6c08425928fcc2a54f36abed935b80121a01fc4ad4c093",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tests/whisper-stt.test.ts",
+      "bytes": 9137,
+      "sha256": "c60b4ce3f092f73fd538eb68b8350900a419b9a9aafabcea27c07978feca52c6",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tsconfig.build.json",
+      "bytes": 203,
+      "sha256": "4da1783b0b5d35590ad521e463d2ac86ed2136cc614bc26f1152f5931198816c",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/tsconfig.json",
+      "bytes": 387,
+      "sha256": "4fbbfb5522a89435e0880caa26eb1aa29cf6218a667030162e31c322d51d499e",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/api/vitest.config.ts",
+      "bytes": 421,
+      "sha256": "b3f0dc49c74dd6e5857aaae89e9d11083be7ce147754c992ab5ebfa8ad33b5c8",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/.env.example",
+      "bytes": 208,
+      "sha256": "dadb3d050a725dfdc6a0e0742af8f7a84699c2cec8c6bd9081f0a2dceaef19a7",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/.oxlintrc.json",
+      "bytes": 245,
+      "sha256": "b4d344818a1e1bf43997e4744a9153c8eef770c98b58229cd86363dabb85ded4",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/assets/c15019f6-fd4a-4682-b6fc-d1d9260ae865.png",
+      "bytes": 1972461,
+      "sha256": "82664c8dcd5abaa133e460ed99d301cb03837192328645940e577f9bff0d840b",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/components.json",
+      "bytes": 426,
+      "sha256": "6e94b7742765792c58b51aed1d98e78988ef468a8906f7bb723417f98f2b29e3",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/index.html",
+      "bytes": 773,
+      "sha256": "eeadd4fa6728d38eb86111216170125e68a0b0d8b31983b6f71eebc68e498f8c",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/nginx.conf",
+      "bytes": 908,
+      "sha256": "e902e7d7018585a450073bded707480e5b715713cfc17217b2eeb74f5d89706c",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/package.json",
+      "bytes": 1041,
+      "sha256": "da004583c1ec9c4889a20203aa1fb2ac11dc52c7d234168ab6ca57ecac4e6fc7",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/public/favicon.svg",
+      "bytes": 9522,
+      "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/public/hero-character.png",
+      "bytes": 1972461,
+      "sha256": "82664c8dcd5abaa133e460ed99d301cb03837192328645940e577f9bff0d840b",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/public/icons.svg",
+      "bytes": 5031,
+      "sha256": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/src/App.tsx",
+      "bytes": 3437,
+      "sha256": "92e732d41a4b716940c94432946ccfd87c51aeb36cd406c84bc42bcce191938d",
+      "source": true,
+      "physicalLines": 90
+    },
+    {
+      "path": "apps/web/src/assets/hero.png",
+      "bytes": 13057,
+      "sha256": "881ffbcaafc212e49addad08846a5b82761355fa20624253af3477ba33262c5c",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/src/assets/react.svg",
+      "bytes": 4126,
+      "sha256": "35ef61ed53b323ae94a16a8ec659b3d0af3880698791133f23b084085ab1c2e5",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/src/assets/vite.svg",
+      "bytes": 8709,
+      "sha256": "5be21acd42eb7b896e517f4e0f0f11eb5c5d9e54fbbcebe9453f033008fcca6f",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/src/components/AIBotModal.tsx",
+      "bytes": 8055,
+      "sha256": "f179a76ef1fbb9df40ff7c969fad5e72a9e5f80690ebc7260f79b897f5a76a1c",
+      "source": true,
+      "physicalLines": 194
+    },
+    {
+      "path": "apps/web/src/components/AboutUsSection.tsx",
+      "bytes": 12969,
+      "sha256": "ce67d407fe1032cf4f1585c883034f61a9f0f18455b6e909e03ed3ad0a2a19be",
+      "source": true,
+      "physicalLines": 301
+    },
+    {
+      "path": "apps/web/src/components/AddSubjectButton.tsx",
+      "bytes": 2262,
+      "sha256": "8b1b26dda164bf725224b90c27801fd8fb45d1bf768cb6ce166624e9df0df36a",
+      "source": true,
+      "physicalLines": 32
+    },
+    {
+      "path": "apps/web/src/components/AnimatedCharacter.tsx",
+      "bytes": 5118,
+      "sha256": "99969e20cdb42b6c6900cd4899c48f2a1fb9982bf3b3b67c907c026fb5ac9947",
+      "source": true,
+      "physicalLines": 113
+    },
+    {
+      "path": "apps/web/src/components/BlogSection.tsx",
+      "bytes": 5803,
+      "sha256": "d829ea1d39aae1687368183b563131924e29c7d179c1a465233d19091ab13703",
+      "source": true,
+      "physicalLines": 126
+    },
+    {
+      "path": "apps/web/src/components/ContactSection.tsx",
+      "bytes": 10295,
+      "sha256": "a9be6e4397535cf23850cd9615f677868180bdc9ff5e4ab4057ac33e15e4ac99",
+      "source": true,
+      "physicalLines": 238
+    },
+    {
+      "path": "apps/web/src/components/DeferredAnimatedCharacter.tsx",
+      "bytes": 1899,
+      "sha256": "7037a7e1c7e27e27156658ab5614cd9565c0c2b4a187950fc52584adc3f6dc87",
+      "source": true,
+      "physicalLines": 55
+    },
+    {
+      "path": "apps/web/src/components/FeatureBar.tsx",
+      "bytes": 11893,
+      "sha256": "5ad50d8b8eb62426540f5f670da6d85117aa1657f9f21ca963a66907aacf7b9d",
+      "source": true,
+      "physicalLines": 285
+    },
+    {
+      "path": "apps/web/src/components/FloatingAIBot.tsx",
+      "bytes": 1859,
+      "sha256": "9c62763c1af52e89de1a8209f29180134381090279c10bc92ae42c5445ecb959",
+      "source": true,
+      "physicalLines": 46
+    },
+    {
+      "path": "apps/web/src/components/Footer.tsx",
+      "bytes": 2299,
+      "sha256": "deac6453c24dd85c8f7e025eaff01e3e080effa753db9039f7043e4a0a03d14e",
+      "source": true,
+      "physicalLines": 47
+    },
+    {
+      "path": "apps/web/src/components/GlassCard.tsx",
+      "bytes": 483,
+      "sha256": "b74936cba9e4de018ea0ce31182cdad68da07fd70490622dba6cce6bc36667b4",
+      "source": true,
+      "physicalLines": 23
+    },
+    {
+      "path": "apps/web/src/components/Hero.tsx",
+      "bytes": 4687,
+      "sha256": "5833f46b7d7a1c2acd478a0d88c67b6314f08a03f08803d36134708461175465",
+      "source": true,
+      "physicalLines": 107
+    },
+    {
+      "path": "apps/web/src/components/HeroCharacter.tsx",
+      "bytes": 2866,
+      "sha256": "03e2e588fb906c1d32f13bc648b7437be5bd04845488ca869f22ca9c5e014c38",
+      "source": true,
+      "physicalLines": 76
+    },
+    {
+      "path": "apps/web/src/components/HowItWorks.tsx",
+      "bytes": 13451,
+      "sha256": "61357d314e60d44b4410f5cc70f69491f1352adc0f2499e405b9a4eeef1d3c1b",
+      "source": true,
+      "physicalLines": 267
+    },
+    {
+      "path": "apps/web/src/components/Navbar.tsx",
+      "bytes": 3905,
+      "sha256": "6e0a728d5975e084b27b8dfce7fae75e250e185625864d762c48715135fc89ae",
+      "source": true,
+      "physicalLines": 69
+    },
+    {
+      "path": "apps/web/src/components/ProblemSection.tsx",
+      "bytes": 14722,
+      "sha256": "613d7843a942e5480af13f0f6c53db62e810d49d76401d263e7e3b25f40c7a98",
+      "source": true,
+      "physicalLines": 300
+    },
+    {
+      "path": "apps/web/src/components/ServicesSection.tsx",
+      "bytes": 10224,
+      "sha256": "1ddabde8db90a7db6214f051ea6533b08bf848dae8f1a010709a23eb4d59b9eb",
+      "source": true,
+      "physicalLines": 253
+    },
+    {
+      "path": "apps/web/src/components/StudentNavigation.tsx",
+      "bytes": 1679,
+      "sha256": "d2d972840e2a55b1f46d4bcc674c664ccd34094f95ef0c457d18f98065c2e5f4",
+      "source": true,
+      "physicalLines": 18
+    },
+    {
+      "path": "apps/web/src/components/ThemeToggle.tsx",
+      "bytes": 1105,
+      "sha256": "859e5d02591621041969a169761ff3aa1f6b00292a9efa2491c9d91e1ff1c604",
+      "source": true,
+      "physicalLines": 34
+    },
+    {
+      "path": "apps/web/src/components/dashboard/AuthenticatedAudioPlayer.tsx",
+      "bytes": 943,
+      "sha256": "dfab885d8607df1e5f3ac24c40c87b9f2615cefbc70c902dcc2ab8ceea234cf6",
+      "source": true,
+      "physicalLines": 34
+    },
+    {
+      "path": "apps/web/src/components/dashboard/EvaluationHistoryPanel.tsx",
+      "bytes": 3418,
+      "sha256": "fd2c5e4b0098d798efc474eca8118265e2181c695488f391f3b7700b8e79833d",
+      "source": true,
+      "physicalLines": 87
+    },
+    {
+      "path": "apps/web/src/components/dashboard/LearningDashboardGrid.tsx",
+      "bytes": 15300,
+      "sha256": "bedc776f0dc82f6a048081f5b148e514bf4100205e80c0772542321f17b08947",
+      "source": true,
+      "physicalLines": 529
+    },
+    {
+      "path": "apps/web/src/components/dashboard/RetentionChart.tsx",
+      "bytes": 3509,
+      "sha256": "db06dc9466fee29840012c9ec217261a814b844c6a927f7594f632b472074341",
+      "source": true,
+      "physicalLines": 32
+    },
+    {
+      "path": "apps/web/src/components/dashboard/StudentCalendar.tsx",
+      "bytes": 26047,
+      "sha256": "1ca8b7293eab689d8a531341eaab3a1c889df811abca7d42ab0661e185f1ef98",
+      "source": true,
+      "physicalLines": 383
+    },
+    {
+      "path": "apps/web/src/components/dashboard/SubjectRetention.tsx",
+      "bytes": 2271,
+      "sha256": "32fe55ee5507199d3346b502570b4e82306719cc292a64686775e8e758ee6eaa",
+      "source": true,
+      "physicalLines": 32
+    },
+    {
+      "path": "apps/web/src/components/explanation/VoiceExplanationRecorder.tsx",
+      "bytes": 20166,
+      "sha256": "06b4dae415b07fe350c4fe6bb90c4b969a9698956418383bae5763f1285deea4",
+      "source": true,
+      "physicalLines": 523
+    },
+    {
+      "path": "apps/web/src/components/ui/card.tsx",
+      "bytes": 1879,
+      "sha256": "44bba2588d42d870c19ca7c841ea4938a5e48e85b10bc35707bec3da5d51058e",
+      "source": true,
+      "physicalLines": 79
+    },
+    {
+      "path": "apps/web/src/components/ui/draggable-widget-grid.tsx",
+      "bytes": 22830,
+      "sha256": "88ae168094d68a3b5816fb1649c5f9ec33245a23a0dd8cccb0e3e12744c3346a",
+      "source": true,
+      "physicalLines": 843
+    },
+    {
+      "path": "apps/web/src/components/ui/page-loader.tsx",
+      "bytes": 2202,
+      "sha256": "9ff851968338f46d79de6c45a68b868cdbba290cff9b90cc66a045b166ed1a10",
+      "source": true,
+      "physicalLines": 71
+    },
+    {
+      "path": "apps/web/src/components/ui/pricing.tsx",
+      "bytes": 13987,
+      "sha256": "39f4f4b0b286df4e4f35d0571f2548a4e3fad55bce9fcb14376a8e098eb6c625",
+      "source": true,
+      "physicalLines": 476
+    },
+    {
+      "path": "apps/web/src/components/ui/reading-progress.tsx",
+      "bytes": 7074,
+      "sha256": "53f7461e8ef48a3d660e4a5683b0a6219f3bf0021ca2772d8b023db0c962a63c",
+      "source": true,
+      "physicalLines": 241
+    },
+    {
+      "path": "apps/web/src/components/ui/shiny-button.tsx",
+      "bytes": 8067,
+      "sha256": "c75d39d28f50ceb6ee72dd1de7a090a60aeb608de79097b5fe7578034d7f23ec",
+      "source": true,
+      "physicalLines": 297
+    },
+    {
+      "path": "apps/web/src/components/ui/splite.tsx",
+      "bytes": 396,
+      "sha256": "78079ac57ca6e6c3fcfdb8202ac1b0510500234ca9ecd3fd42c22f63dec11dec",
+      "source": true,
+      "physicalLines": 18
+    },
+    {
+      "path": "apps/web/src/components/ui/spotlight.tsx",
+      "bytes": 2615,
+      "sha256": "af92f3660bb9abe3937c5d4877c7e096b8b8a59af71a77f18a2171f5702c7d7b",
+      "source": true,
+      "physicalLines": 83
+    },
+    {
+      "path": "apps/web/src/context/AuthContext.tsx",
+      "bytes": 6252,
+      "sha256": "b099f841883c72eb90da2ca89c49890b77b2cd53d85a89c7d763c01a24176daf",
+      "source": true,
+      "physicalLines": 213
+    },
+    {
+      "path": "apps/web/src/context/NotesContext.tsx",
+      "bytes": 21115,
+      "sha256": "9defc0754ad387d9ca24b1312e2979ec313ea3db24aa32ced43fb9b9a4de96d9",
+      "source": true,
+      "physicalLines": 701
+    },
+    {
+      "path": "apps/web/src/context/SubscriptionContext.tsx",
+      "bytes": 2451,
+      "sha256": "2fe51d550b61d2b2317d9d06b4c402894e538eb4550433a42e02be2b265f979f",
+      "source": true,
+      "physicalLines": 92
+    },
+    {
+      "path": "apps/web/src/context/ThemeContext.tsx",
+      "bytes": 1600,
+      "sha256": "ab7691f81b3369d8341af9c2a1cceb5ae996b3ec9e8dc96099afd21573abdf5a",
+      "source": true,
+      "physicalLines": 68
+    },
+    {
+      "path": "apps/web/src/index.css",
+      "bytes": 10838,
+      "sha256": "b8015581280b51e242f7ee80273f2432c9e9aeb8e355b4a49320205e6f7b2406",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/src/lib/api/analytics.api.ts",
+      "bytes": 732,
+      "sha256": "6fb016077f665d029c2eb7c267449d9d91168bfc5326220b96782c6b453f931c",
+      "source": true,
+      "physicalLines": 16
+    },
+    {
+      "path": "apps/web/src/lib/api/auth.api.ts",
+      "bytes": 1118,
+      "sha256": "bd15ecca2e45d080c6ce0a547827680a2812deba6fe73952f03df1f99abb1a31",
+      "source": true,
+      "physicalLines": 47
+    },
+    {
+      "path": "apps/web/src/lib/api/calendar.api.ts",
+      "bytes": 2409,
+      "sha256": "14fe1dedbf3f6f07f4c7e1e8eabfad7405ff7f6956a9006ce92811bbb28380c5",
+      "source": true,
+      "physicalLines": 84
+    },
+    {
+      "path": "apps/web/src/lib/api/client.ts",
+      "bytes": 5131,
+      "sha256": "9d18f5d1556935a72340eac643997ca3bf7f6391b360826025ff0dd2d32684b5",
+      "source": true,
+      "physicalLines": 200
+    },
+    {
+      "path": "apps/web/src/lib/api/dashboard.api.ts",
+      "bytes": 1102,
+      "sha256": "2f90a1501f9cea58bb328ff18e18094304b9c1e8bb22605cd6309b01682cd0dd",
+      "source": true,
+      "physicalLines": 39
+    },
+    {
+      "path": "apps/web/src/lib/api/evaluations.api.ts",
+      "bytes": 4076,
+      "sha256": "9d30001500605d29b32088c34dc90a42994ec219e6ae1e0bba1fa5cf7cce731e",
+      "source": true,
+      "physicalLines": 152
+    },
+    {
+      "path": "apps/web/src/lib/api/notes.api.ts",
+      "bytes": 5444,
+      "sha256": "f1c55fdd7a9f75c5911d51ed9067b76594911590234c2fabea1b1615df20bf32",
+      "source": true,
+      "physicalLines": 185
+    },
+    {
+      "path": "apps/web/src/lib/api/subjects.api.ts",
+      "bytes": 2931,
+      "sha256": "a85673d1a9e57bb2621e3546b430029b3d393dd9b975d85a2112b1cfc2f3f99d",
+      "source": true,
+      "physicalLines": 75
+    },
+    {
+      "path": "apps/web/src/lib/api/subscriptions.api.ts",
+      "bytes": 1324,
+      "sha256": "3c7e7c77f924e3c8eb37bee2c94f2a705a3394858b0e1b5e2e6daab774d9ba58",
+      "source": true,
+      "physicalLines": 53
+    },
+    {
+      "path": "apps/web/src/lib/api/transcription.api.ts",
+      "bytes": 1895,
+      "sha256": "86f610291e60f7716f719686d1660c17f36d2f06e12a4b5ce875b764ecadcd53",
+      "source": true,
+      "physicalLines": 61
+    },
+    {
+      "path": "apps/web/src/lib/audio/recording-format.ts",
+      "bytes": 886,
+      "sha256": "3e67367bce4f4960e81aa238db04e2c1c939bf29460ee54a9d9e8ef57c500841",
+      "source": true,
+      "physicalLines": 27
+    },
+    {
+      "path": "apps/web/src/lib/calendar-day.ts",
+      "bytes": 466,
+      "sha256": "4a142c77905697e1fdd4c0cbc603e9081ce5763792091db279fee4aa85ec3906",
+      "source": true,
+      "physicalLines": 8
+    },
+    {
+      "path": "apps/web/src/lib/dashboard-stats.ts",
+      "bytes": 2652,
+      "sha256": "1626abb048889d80db8df0fb31fd70ec94a8b8cb0d386b38d878cddbf48f7e8d",
+      "source": true,
+      "physicalLines": 86
+    },
+    {
+      "path": "apps/web/src/lib/note-title.ts",
+      "bytes": 3028,
+      "sha256": "ef857ec287f19a53be85d8d21a2208ce84ca903493fec6387abcfe3a6919d87c",
+      "source": true,
+      "physicalLines": 116
+    },
+    {
+      "path": "apps/web/src/lib/revision-order.ts",
+      "bytes": 645,
+      "sha256": "106db7c3ba9a87b78f099a534d1559ef3fc32a2998065cbae1b57f6264fbfd97",
+      "source": true,
+      "physicalLines": 9
+    },
+    {
+      "path": "apps/web/src/lib/utils.ts",
+      "bytes": 166,
+      "sha256": "e46429536f43f5910f5b2b0c50bb2769b510a4558bb4b5d20a3b0a9091dbf7c3",
+      "source": true,
+      "physicalLines": 6
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "bytes": 404,
+      "sha256": "6738f05f372187f1559005205734f8c5443cd5caa56aa82e549f5a6a03631045",
+      "source": true,
+      "physicalLines": 16
+    },
+    {
+      "path": "apps/web/src/pages/AdaptiveCalendar.tsx",
+      "bytes": 36646,
+      "sha256": "fe4f15de919413c535f40a9beea22a3740c36b0cf3b5b2444a20fcc873ee680c",
+      "source": true,
+      "physicalLines": 827
+    },
+    {
+      "path": "apps/web/src/pages/Analytics.tsx",
+      "bytes": 5560,
+      "sha256": "45af2657a5efd22b58e757d4efbe3f973bb5de24e5bde1dadf094f80d75e1830",
+      "source": true,
+      "physicalLines": 44
+    },
+    {
+      "path": "apps/web/src/pages/Dashboard.tsx",
+      "bytes": 3087,
+      "sha256": "ab0831fb5e056085baf8466b9e039d7723baf691b36fd252b895d11dd382da0d",
+      "source": true,
+      "physicalLines": 77
+    },
+    {
+      "path": "apps/web/src/pages/EvaluationsPage.tsx",
+      "bytes": 5035,
+      "sha256": "1a7a45b8bb3e095d7d156b0f47d4efa6dd5b265bd7ee725f91c432366b774c57",
+      "source": true,
+      "physicalLines": 120
+    },
+    {
+      "path": "apps/web/src/pages/Home.tsx",
+      "bytes": 6253,
+      "sha256": "8c2408ea5ec5583c523cbf018e4105fc56ec1474dcf11dc79f23dddd8072c24b",
+      "source": true,
+      "physicalLines": 102
+    },
+    {
+      "path": "apps/web/src/pages/LLMPayment.tsx",
+      "bytes": 6812,
+      "sha256": "ca23339db68eef24fb47bf9db9165afc528bd7214868c1dd22ac214cad2ba177",
+      "source": true,
+      "physicalLines": 191
+    },
+    {
+      "path": "apps/web/src/pages/Login.tsx",
+      "bytes": 8043,
+      "sha256": "5e4ef30a8ec7127278459924cf49af72b867822056599433c0d48830442b4bc8",
+      "source": true,
+      "physicalLines": 187
+    },
+    {
+      "path": "apps/web/src/pages/NewConcept.tsx",
+      "bytes": 50940,
+      "sha256": "15b87886e267853f03a8c2db4239512f330625dc3ba4a198d0482fa7905139b0",
+      "source": true,
+      "physicalLines": 1166
+    },
+    {
+      "path": "apps/web/src/pages/NotionWorkspace.tsx",
+      "bytes": 22680,
+      "sha256": "900f9c659377d180623213a0641d53ef60b7db8fd8ecab2baec0d528f01a50fa",
+      "source": true,
+      "physicalLines": 541
+    },
+    {
+      "path": "apps/web/src/pages/RevisionCalendarPage.tsx",
+      "bytes": 4413,
+      "sha256": "e61b96f9c992193a323f91fff86b046bad911e61adc88cf9cc248e795879e2aa",
+      "source": true,
+      "physicalLines": 55
+    },
+    {
+      "path": "apps/web/src/pages/StudentFlow.tsx",
+      "bytes": 28657,
+      "sha256": "f21062e29a4d3239af49c79918ec80480b703753fd63a15d2f3983fb45774ce4",
+      "source": true,
+      "physicalLines": 406
+    },
+    {
+      "path": "apps/web/src/pages/SubjectResources.tsx",
+      "bytes": 16997,
+      "sha256": "db3c854ad05c17e3cc9f5bd1faca45fe9f401fab4ecb5fd154b21a1ecb1c2733",
+      "source": true,
+      "physicalLines": 271
+    },
+    {
+      "path": "apps/web/src/types/api.ts",
+      "bytes": 370,
+      "sha256": "4ddd96b4b533cf67487d1f9655f0768369ee354258f23619b9d26c5cabbe4c9b",
+      "source": true,
+      "physicalLines": 11
+    },
+    {
+      "path": "apps/web/tsconfig.app.json",
+      "bytes": 755,
+      "sha256": "05bf3114413d39c414c0b5844195cfbe3f0015c7254099a5ab2f787bab356d76",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/tsconfig.json",
+      "bytes": 119,
+      "sha256": "770b4140bbb581e2dfd9ea9946ffc9c75a1d86ba7d2db5f77c83e37cbdf9d808",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/tsconfig.node.json",
+      "bytes": 558,
+      "sha256": "d366cc0827139db39c61815f22491bbfda56c654354a42ad7795143d314e45e8",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "apps/web/vite.config.ts",
+      "bytes": 530,
+      "sha256": "d432e486940af28c53cec44b1b54add74acce6499cff24609f98d8d74ef93f9d",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "docker-compose.yml",
+      "bytes": 1941,
+      "sha256": "93ea31287adf9b68ca57cd2410a277e42726500f6bbbc4a65180bfcb70b690db",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "docs/DynamicRevisionPlan.md",
+      "bytes": 7295,
+      "sha256": "1ca31b69844ff6e4e8267c315652b72a03fe33730dcdcfcf38164998a60194a5",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "docs/Frequency.md",
+      "bytes": 2081,
+      "sha256": "4e78356d77d1d89acfe062195a68c6dd343aff7c50f33ae5ce18fb390b6fc49a",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "docs/LLM_EVALUATION_SCORING_PLAN.md",
+      "bytes": 3415,
+      "sha256": "01f1caa3a1e5a4413ff06191197f206ec67c6271b05bf18a20fbd2dfc59ff163",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "docs/PRODUCT.md",
+      "bytes": 9706,
+      "sha256": "52ddeabd70f7aa2814dc41590ae771b670bcb4816423555cdb30d4ca21b603d0",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "docs/SETUP.txt",
+      "bytes": 1052,
+      "sha256": "891aa44b4233b148e00f20bf6927915eaa8b8a687ddba2ae4ea8c5d043fb427a",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "docs/graph.md",
+      "bytes": 1488,
+      "sha256": "6d0838c49c8ba329c4f8b9beae7efb0c2044877c150263f2de825dbe0f507a47",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "docs/phases.md",
+      "bytes": 42000,
+      "sha256": "5f0204db6871c27afc67469652f0078d2130228e02736e9ceebaf9cad608c623",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "docs/report.md",
+      "bytes": 16756,
+      "sha256": "4e17e164c3402de1ac279bb71bc58f0413fcc00b9e4e8fa5a5e6e850cd5dfb1a",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "k8s/api-deployment.yaml",
+      "bytes": 1312,
+      "sha256": "aa15cd3c8a07ed05b062d98919253293a763fb95f6c329a54076bc162d027965",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "k8s/configmap.yaml",
+      "bytes": 434,
+      "sha256": "b0ea84cd47eb959c52af7eeca9f9a89f68e6178dfc0fdecc795fd38972741da8",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "k8s/ingress.yaml",
+      "bytes": 606,
+      "sha256": "f6c02751c0003e9361d6dd7c6c9238b78d753efd204bd7a7206af1dd192a8e3c",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "k8s/mongodb.yaml",
+      "bytes": 1307,
+      "sha256": "cf8fa912435bd6d27ae57fa4872ec697ed984b3449a7ed2b7768fd271d1bfca5",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "k8s/namespace.yaml",
+      "bytes": 58,
+      "sha256": "0baf9ecc61b6facef9cba3c06ca0939918c2dfff30ab315a7f34c497b29765af",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "k8s/redis.yaml",
+      "bytes": 844,
+      "sha256": "6c8b8f60b091c8ba5dfa0ea8f9d6bc91681517db12929b8ebf6338be4d39380e",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "k8s/secrets.yaml",
+      "bytes": 1167,
+      "sha256": "3add29e926229b8e8f2090c3886f84c19e0b67ddea871f7a0433f2f3825a2ab1",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "k8s/web-deployment.yaml",
+      "bytes": 990,
+      "sha256": "817115b25d91fcd8f9240439f67741449474005fcca02abbb63528805ccbd0bf",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 215907,
+      "sha256": "a8f39481924d53e485df982b1fb25f57b2c8281d85bfd1d96da2f9a9ca4cb2b4",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "package.json",
+      "bytes": 974,
+      "sha256": "b347c866434166e3d7159dbe1f6124182b0e6234641421f228735cd99318a776",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "scripts/qa/browser-smoke.mjs",
+      "bytes": 10997,
+      "sha256": "7003f5a4324ecd1552943d8b4b20160b572ab1044aa66b585b4d83aba57f6cab",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "scripts/qa/inventory.py",
+      "bytes": 1402,
+      "sha256": "3d11618cb404b8605d4eea7bd76ec68daaa54977ccdb1262bb42383630ccdf37",
+      "source": false,
+      "physicalLines": null
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 100,
+      "sha256": "bb2f8032787fdb203ff70130a977a98a4a20f1a541f87d271b30f190f48ecea7",
+      "source": false,
+      "physicalLines": null
+    }
+  ],
+  "sourcePhysicalLines": 20709
+}

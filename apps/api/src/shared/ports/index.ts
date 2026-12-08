@@ -68,6 +68,9 @@ export function createNotificationProvider(): NotificationProvider {
 }
 
 export function createPaymentProvider(): PaymentProvider {
+  if (env.NODE_ENV === 'production' && env.PAYMENT_PROVIDER === 'mock') {
+    throw new ApiError(503, 'PAYMENT_NOT_CONFIGURED', 'Production payments are not configured.')
+  }
   switch (env.PAYMENT_PROVIDER) {
     case 'mock':
       return new MockPaymentProvider()

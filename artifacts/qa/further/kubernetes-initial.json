@@ -1,0 +1,13 @@
+[
+  {
+    "name": "K8S-01: actual MongoDB manifest provisions a persistent claim and becomes ready",
+    "status": "PASS",
+    "storage": "10Gi",
+    "storageClass": "standard"
+  },
+  {
+    "name": "K8S-02: pod replacement preserves synthetic database records",
+    "status": "FAIL",
+    "message": "Command failed: kubectl --kubeconfig /tmp/mindecho-qa-kubeconfig --context kind-mindecho-qa-further -n mindecho exec deployment/mindecho-mongodb -- mongosh --quiet --eval db.getSiblingDB('qa_audit').samples.replaceOne({_id:'audit-sample'}, {_id:'audit-sample',value:42}, {upsert:true})\nMongoNetworkError: connect ECONNREFUSED 127.0.0.1:27017\ncommand terminated with exit code 1\n"
+  }
+]

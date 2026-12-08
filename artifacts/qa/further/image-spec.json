@@ -1,0 +1,5 @@
+{
+  "name": "IMAGE-SPEC-01: production API image includes the validated OpenAPI file",
+  "status": "PASS",
+  "sha256": "e818191b46e69b01166a9304e1ca6d664d7bdfeb6ac8973a2405c33678fa3cf2"
+}

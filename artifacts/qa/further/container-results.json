@@ -1,0 +1,55 @@
+[
+  {
+    "name": "CTR-01: production API starts with isolated MongoDB and runs as non-root",
+    "status": "PASS",
+    "replicas": 2
+  },
+  {
+    "name": "CTR-02: production image excludes local environment and agent credentials",
+    "status": "PASS"
+  },
+  {
+    "name": "CTR-03: production authentication, access isolation and mock-billing protection",
+    "status": "PASS"
+  },
+  {
+    "name": "CTR-04: distributed quiz finalization and retry schedule exactly once",
+    "status": "PASS",
+    "concurrentStatuses": [
+      200,
+      409
+    ],
+    "practiceCount": 1
+  },
+  {
+    "name": "CTR-05: actual production web image serves SPA and proxies API",
+    "status": "PASS"
+  },
+  {
+    "name": "LOAD-01: authenticated read traffic across two production API replicas",
+    "status": "PASS",
+    "requests": 3662,
+    "concurrency": 10,
+    "durationMs": 60120,
+    "p50Ms": 10.829166999996232,
+    "p95Ms": 31.02191700000185,
+    "statuses": {
+      "200": 3662
+    },
+    "acceptance": "zero request errors; p95 below 1000 ms on this local machine; not production capacity"
+  },
+  {
+    "name": "CTR-06: weak JWT configuration prevents production startup",
+    "status": "PASS"
+  },
+  {
+    "name": "S3-01: real S3 adapter round-trips audio and resources against isolated S3Mock",
+    "status": "PASS",
+    "backend": "local Adobe S3Mock HTTP API; actual adapter network calls verified, no cloud S3 or configured external bucket touched"
+  },
+  {
+    "name": "CTR-07: database outage marks readiness unhealthy while process remains live",
+    "status": "PASS",
+    "readinessStatus": 503
+  }
+]

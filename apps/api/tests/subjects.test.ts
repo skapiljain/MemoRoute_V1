@@ -77,6 +77,8 @@ describe('Subject and resource APIs', () => {
     const topicResourceId = attachedToTopic.json().id as string
     const topicResource = await StudyMaterial.findById(topicResourceId.replace('resource_', ''))
     expect(topicResource?.storageKey).toBeTruthy()
+    expect(topicResource?.subject).toBe('Biology')
+    expect(topicResource?.noteId?.toString()).toBe(topic.id.replace('note_', ''))
 
     const pastedText = 'Membranes contain proteins that move selected molecules across the cell boundary.'
     const textMaterial = await app.inject({

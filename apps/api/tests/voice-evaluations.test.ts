@@ -150,6 +150,53 @@ describe('Voice Evaluations API (Tasks 1, 2, 5, 6, 8)', () => {
       expect(run?.stages.length).toBeGreaterThan(0)
     })
 
+    it('evaluates and persists the learner-confirmed voice transcript while retaining STT validation', async () => {
+      const session = await registerTestUser(app, { email: 'voice-confirmed@test.com' })
+      await upgradeToPro(app, session)
+      const note = await createTestNote(app, session)
+      const confirmed = 'Learner correction: smaller keys are in the left subtree and larger keys are in the right subtree.'
+      const payload = multipart([
+        { name: 'noteId', value: note.id },
+        { name: 'audioFile', value: Buffer.alloc(1024, 0x12), filename: 'answer.webm', type: 'audio/webm' },
+        { name: 'explanationText', value: `  ${confirmed}  ` },
+      ])
+      const response = await app.inject({
+        method: 'POST', url: '/api/v1/evaluations/feynman',
+        headers: { authorization: `Bearer ${session.token}`, 'content-type': payload.contentType },
+        payload: payload.body,
+      })
+      expect(response.statusCode).toBe(200)
+      expect(response.json().transcript).toBe(confirmed)
+      const saved = await Evaluation.findById(fromPublicEvalId(response.json().evaluationId))
+      expect(saved?.transcript).toBe(confirmed)
+      expect(ports.createSTTProvider().transcribe).toHaveBeenCalledOnce()
+      expect(ports.createLLMProvider().evaluateFeynman).toHaveBeenCalledWith(expect.objectContaining({ userExplanation: confirmed }))
+    })
+
+    it('still rejects unprocessable audio when a confirmed transcript is supplied', async () => {
+      const session = await registerTestUser(app, { email: 'voice-confirmed-invalid@test.com' })
+      await upgradeToPro(app, session)
+      const note = await createTestNote(app, session)
+      vi.spyOn(ports, 'createSTTProvider').mockReturnValue({
+        transcribe: vi.fn(async () => { throw new SttError('bad_audio', 'Synthetic invalid audio') }),
+      })
+      const payload = multipart([
+        { name: 'noteId', value: note.id },
+        { name: 'audioFile', value: Buffer.alloc(1024, 0x12), filename: 'answer.webm', type: 'audio/webm' },
+        { name: 'explanationText', value: 'This text must not bypass audio processing.' },
+      ])
+      const response = await app.inject({
+        method: 'POST', url: '/api/v1/evaluations/feynman',
+        headers: { authorization: `Bearer ${session.token}`, 'content-type': payload.contentType },
+        payload: payload.body,
+      })
+      expect(response.statusCode).toBe(422)
+      expect(response.json().error.code).toBe('AUDIO_UNPROCESSABLE')
+      expect(await Evaluation.countDocuments({ noteId: fromPublicNoteId(note.id) })).toBe(0)
+      expect((await Note.findById(fromPublicNoteId(note.id)))?.practiceCount).toBe(0)
+      expect(ports.createLLMProvider().evaluateFeynman).not.toHaveBeenCalled()
+    })
+
     it('returns 403 VOICE_NOT_INCLUDED for Starter plan users', async () => {
       const session = await registerTestUser(app, { email: 'starter-voice@test.com' })
       const note = await createTestNote(app, session)

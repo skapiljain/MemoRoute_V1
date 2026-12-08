@@ -1,0 +1,70 @@
+[
+  {
+    "name": "UI-01: accessible login controls",
+    "status": "PASS",
+    "durationMs": 266
+  },
+  {
+    "name": "UI-02: register through browser",
+    "status": "PASS",
+    "durationMs": 1624
+  },
+  {
+    "name": "UI-03: topic creation persists chosen attachment",
+    "status": "PASS",
+    "durationMs": 2021
+  },
+  {
+    "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+    "status": "PASS",
+    "durationMs": 3297
+  },
+  {
+    "name": "UI-10: failed attachment upload retries without duplicating the topic",
+    "status": "PASS",
+    "durationMs": 2693
+  },
+  {
+    "name": "UI-05: all student pages load",
+    "status": "PASS",
+    "durationMs": 10527
+  },
+  {
+    "name": "UI-06: mobile navigation and horizontal layout",
+    "status": "PASS",
+    "durationMs": 2655
+  },
+  {
+    "name": "UI-09: slow session restore keeps protected route",
+    "status": "PASS",
+    "durationMs": 1686
+  },
+  {
+    "name": "SEC-01: development server rejects unknown hosts",
+    "status": "PASS",
+    "durationMs": 20
+  },
+  {
+    "name": "UI-11: subject dropdown lists every subject and supports a new subject",
+    "status": "PASS",
+    "durationMs": 3587
+  },
+  {
+    "name": "UI-07: logout blocks protected page",
+    "status": "PASS",
+    "durationMs": 942
+  },
+  {
+    "name": "UI-08: no uncaught browser errors",
+    "status": "PASS",
+    "durationMs": 3
+  },
+  {
+    "name": "PERF-01: 30 sequential health HTTP requests",
+    "status": "PASS",
+    "medianMs": 1.0702079999973648,
+    "p95Ms": 2.5403750000041327,
+    "browser": "158.0.8127.108",
+    "environment": "localhost, ephemeral MongoDB, development server, not production load"
+  }
+]

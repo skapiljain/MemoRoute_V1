@@ -1,19 +1,9 @@
+import { addDays, calendarDay, dayDate } from '../../shared/utils/calendar-day.js'
 import { Note } from '../../models/Note.js'
 import { User } from '../../models/User.js'
 import { createNotificationProvider } from '../../shared/ports/index.js'
 import { toPublicUserId } from '../../shared/utils/user-id.js'
 import { createInAppNotification } from '../../modules/notifications/notifications.service.js'
-
-function startOfTodayUtc(referenceDate = new Date()): Date {
-  return new Date(
-    Date.UTC(referenceDate.getUTCFullYear(), referenceDate.getUTCMonth(), referenceDate.getUTCDate()),
-  )
-}
-
-function endOfTodayUtc(referenceDate = new Date()): Date {
-  const start = startOfTodayUtc(referenceDate)
-  return new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1)
-}
 
 export interface DueReviewReminderResult {
   usersNotified: number
@@ -23,7 +13,8 @@ export interface DueReviewReminderResult {
 export async function runDueReviewReminderJob(
   referenceDate = new Date(),
 ): Promise<DueReviewReminderResult> {
-  const todayEnd = endOfTodayUtc(referenceDate)
+  // Read the widest possible local day, then filter using each user's timezone.
+  const todayEnd = dayDate(addDays(calendarDay(referenceDate, 'UTC'), 1))
   const dueNotes = await Note.find({
     nextReviewDate: { $lte: todayEnd },
   })
@@ -41,11 +32,12 @@ export async function runDueReviewReminderJob(
   let usersNotified = 0
   let notificationsCreated = 0
 
-  for (const [userObjectId, notes] of notesByUser.entries()) {
-    if (notes.length === 0) continue
-
+  for (const [userObjectId, candidates] of notesByUser.entries()) {
     const user = await User.findById(userObjectId)
     if (!user) continue
+    const today = calendarDay(referenceDate, user.calendarSettings?.timeZone ?? 'UTC')
+    const notes = candidates.filter(note => note.nextReviewDate && note.nextReviewDate <= dayDate(today))
+    if (!notes.length) continue
 
     const preferences = user.notificationSettings
     if (preferences && !preferences.inAppEnabled && !preferences.emailEnabled) {

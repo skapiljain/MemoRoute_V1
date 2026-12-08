@@ -1,0 +1,16 @@
+
+> memoroute@0.1.0 test
+> npm run test --workspace=@lector/api -- tests/deployment-health.test.ts --reporter=json --outputFile=../../artifacts/qa/further/readiness-initial.json
+
+
+> @lector/api@0.1.0 test
+> vitest run tests/deployment-health.test.ts --reporter=json --outputFile=../../artifacts/qa/further/readiness-initial.json
+
+JSON report written to /Users/rajput/Desktop/DEV/MindEcho-version-1/artifacts/qa/further/readiness-initial.json
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /Users/rajput/Desktop/DEV/MindEcho-version-1/apps/api
+npm error workspace @lector/api@0.1.0
+npm error location /Users/rajput/Desktop/DEV/MindEcho-version-1/apps/api
+npm error command failed
+npm error command sh -c vitest run tests/deployment-health.test.ts --reporter=json --outputFile=../../artifacts/qa/further/readiness-initial.json

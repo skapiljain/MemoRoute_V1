@@ -1,0 +1,17 @@
+
+> memoroute@0.1.0 test
+> npm run test --workspace=@lector/api -- tests/audit-security.test.ts tests/audit-workflows.test.ts --reporter=json --outputFile=../../artifacts/qa/workflow-retest.json
+
+
+> @lector/api@0.1.0 test
+> vitest run tests/audit-security.test.ts tests/audit-workflows.test.ts --reporter=json --outputFile=../../artifacts/qa/workflow-retest.json
+
+{"level":50,"time":1796533354727,"pid":33239,"hostname":"Saishs-MacBook.local","reqId":"bc571220-a35d-4e6c-b423-34e00e3a4133","req":{"method":"POST","url":"/api/v1/auth/login","host":"localhost:80","remoteAddress":"127.0.0.1"},"res":{"statusCode":500},"err":{"type":"TypeError","message":"Cannot read properties of undefined (reading 'startsWith')","stack":"TypeError: Cannot read properties of undefined (reading 'startsWith')\n    at isMongoError (/Users/rajput/Desktop/DEV/MindEcho-version-1/apps/api/src/shared/middleware/error-handler.ts:6:21)\n    at Object.errorHandler (/Users/rajput/Desktop/DEV/MindEcho-version-1/apps/api/src/shared/middleware/error-handler.ts:63:7)\n    at handleError (/Users/rajput/Desktop/DEV/MindEcho-version-1/node_modules/fastify/lib/error-handler.js:81:20)\n    at onErrorHook (/Users/rajput/Desktop/DEV/MindEcho-version-1/node_modules/fastify/lib/reply.js:971:5)\n    at Reply.send (/Users/rajput/Desktop/DEV/MindEcho-version-1/node_modules/fastify/lib/reply.js:168:5)\n    at runPreParsing (/Users/rajput/Desktop/DEV/MindEcho-version-1/node_modules/fastify/lib/route.js:683:11)\n    at handleReject (/Users/rajput/Desktop/DEV/MindEcho-version-1/node_modules/fastify/lib/hooks.js:261:7)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)"},"msg":"Cannot read properties of undefined (reading 'startsWith')"}
+JSON report written to /Users/rajput/Desktop/DEV/MindEcho-version-1/artifacts/qa/workflow-retest.json
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /Users/rajput/Desktop/DEV/MindEcho-version-1/apps/api
+npm error workspace @lector/api@0.1.0
+npm error location /Users/rajput/Desktop/DEV/MindEcho-version-1/apps/api
+npm error command failed
+npm error command sh -c vitest run tests/audit-security.test.ts tests/audit-workflows.test.ts --reporter=json --outputFile=../../artifacts/qa/workflow-retest.json

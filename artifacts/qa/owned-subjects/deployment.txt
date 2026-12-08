@@ -1,0 +1,5 @@
+time="2026-12-08T21:44:13+05:30" level=warning msg="Found orphan containers ([lector-minio]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container mindecho-web  Recreate
+ Container mindecho-web  Recreated
+ Container mindecho-web  Starting
+ Container mindecho-web  Started

@@ -1,0 +1,33 @@
+[
+  {
+    "name": "CTR-01: production API starts with isolated MongoDB and runs as non-root",
+    "status": "PASS",
+    "replicas": 2
+  },
+  {
+    "name": "CTR-02: production image excludes local environment and agent credentials",
+    "status": "PASS"
+  },
+  {
+    "name": "CTR-03: production authentication, access isolation and mock-billing protection",
+    "status": "PASS"
+  },
+  {
+    "name": "CTR-04: distributed quiz finalization and retry schedule exactly once",
+    "status": "PASS",
+    "concurrentStatuses": [
+      200,
+      409
+    ],
+    "practiceCount": 1
+  },
+  {
+    "name": "CTR-05: actual production web image serves SPA and proxies API",
+    "status": "PASS"
+  },
+  {
+    "name": "LOAD-01: authenticated read traffic across two production API replicas",
+    "status": "FAIL",
+    "message": "Expected values to be strictly equal:\n\n'200,404' !== '200'\n"
+  }
+]

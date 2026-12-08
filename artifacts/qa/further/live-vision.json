@@ -1,0 +1,16 @@
+[
+  {
+    "name": "LIVE-04: image OCR",
+    "status": "PASS",
+    "durationMs": 4361,
+    "extractionMethod": "vision",
+    "content": "# Photosynthesis\n\nPlants use sunlight, water, and carbon dioxide to produce glucose and oxygen."
+  },
+  {
+    "name": "LIVE-05: image-only PDF OCR",
+    "status": "PASS",
+    "durationMs": 3227,
+    "extractionMethod": "vision",
+    "content": "**Photosynthesis**\n\nPlants use sunlight, water, and carbon dioxide to produce glucose and oxygen."
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "mode": "before",
+    "nestedEnvironmentIncluded": true,
+    "awsCredentialsIncluded": true
+  },
+  {
+    "mode": "after",
+    "nestedEnvironmentIncluded": false,
+    "awsCredentialsIncluded": false
+  },
+  {
+    "name": "CTX-01: nested secrets excluded from actual Docker build context",
+    "status": "PASS",
+    "scope": "synthetic canaries only; no real secret files read"
+  }
+]

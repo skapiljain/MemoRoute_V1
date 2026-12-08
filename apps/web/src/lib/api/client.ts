@@ -22,7 +22,7 @@ interface AuthResponse {
   user: { id: string; name: string; email: string }
 }
 
-let refreshPromise: Promise<string | null> | null = null
+let pendingRefresh: { token: string; promise: Promise<string | null> } | null = null
 
 function clearStoredSession(): void {
   localStorage.removeItem(TOKEN_KEY)
@@ -31,44 +31,45 @@ function clearStoredSession(): void {
 }
 
 async function refreshAccessToken(): Promise<string | null> {
-  if (refreshPromise) {
-    return refreshPromise
-  }
+  const refreshToken = localStorage.getItem(REFRESH_KEY)
+  if (!refreshToken) return null
+  if (pendingRefresh?.token === refreshToken) return pendingRefresh.promise
 
-  refreshPromise = (async () => {
-    const refreshToken = localStorage.getItem(REFRESH_KEY)
-    if (!refreshToken) {
-      return null
-    }
-
+  const promise = (async () => {
     const response = await fetch(`${API_BASE}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
     })
-
-    const data = (await response.json().catch(() => ({}))) as Partial<AuthResponse> & {
-      error?: { message?: string }
+    const raw = await response.json().catch(() => null)
+    const data = (raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}) as Partial<AuthResponse> & {
+      error?: { code?: string; message?: string }
     }
 
-    if (!response.ok || !data.token || !data.refreshToken) {
+    // Logout or another login owns storage now. Never clear or resurrect that session.
+    if (localStorage.getItem(REFRESH_KEY) !== refreshToken) return null
+    if (response.status === 401 || response.status === 403) {
       clearStoredSession()
       return null
+    }
+    if (!response.ok) {
+      throw new ApiError(response.status, data.error?.code ?? 'REFRESH_UNAVAILABLE', data.error?.message ?? 'Could not refresh your session. Please retry.')
+    }
+    if (typeof data.token !== 'string' || !data.token || typeof data.refreshToken !== 'string' || !data.refreshToken) {
+      throw new ApiError(502, 'INVALID_REFRESH_RESPONSE', 'Could not refresh your session. Please retry.')
     }
 
     localStorage.setItem(TOKEN_KEY, data.token)
     localStorage.setItem(REFRESH_KEY, data.refreshToken)
-    if (data.user) {
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data.user))
-    }
-
+    if (data.user) localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data.user))
     return data.token
   })()
-
+  const current = { token: refreshToken, promise }
+  pendingRefresh = current
   try {
-    return await refreshPromise
+    return await promise
   } finally {
-    refreshPromise = null
+    if (pendingRefresh === current) pendingRefresh = null
   }
 }
 

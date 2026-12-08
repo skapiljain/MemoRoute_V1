@@ -1,0 +1,29 @@
+Unable to find image 'registry:2' locally
+2: Pulling from library/registry
+ddcb6d98388d: Pulling fs layer
+8bbaad1488a8: Pulling fs layer
+95459497489f: Pulling fs layer
+bd39ca3613a6: Pulling fs layer
+9a6b3f59ebc2: Pulling fs layer
+ddcb6d98388d: Download complete
+8bbaad1488a8: Download complete
+bd39ca3613a6: Download complete
+94a5ce400b19: Download complete
+9a6b3f59ebc2: Download complete
+c4472e68032e: Download complete
+95459497489f: Download complete
+95459497489f: Pull complete
+ddcb6d98388d: Pull complete
+8bbaad1488a8: Pull complete
+bd39ca3613a6: Pull complete
+9a6b3f59ebc2: Pull complete
+Digest: sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+Status: Downloaded newer image for registry:2
+failed to do request: Head "https://localhost:65492/v2/mindecho-api/blobs/sha256:bf48d220825961927daf318e21bae45fa36d57fd50e8bfdb12619d4ca7c2a98b": dial tcp [::1]:65492: i/o timeout
+[
+  {
+    "name": "REG-01: API and web images publish with matching build tags",
+    "status": "BLOCKED",
+    "message": "Command failed: docker push localhost:65492/mindecho-api:qa-build\nfailed to do request: Head \"https://localhost:65492/v2/mindecho-api/blobs/sha256:bf48d220825961927daf318e21bae45fa36d57fd50e8bfdb12619d4ca7c2a98b\": dial tcp [::1]:65492: i/o timeout\n"
+  }
+]

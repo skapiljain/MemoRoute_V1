@@ -92,7 +92,7 @@ function DateItemsList({ items, compact = false }: { items: DateItems; compact?:
           </>}
         </div>
       ))}
-      {hiddenCount > 0 && <p className="text-[11px] text-white/45">And {hiddenCount} more</p>}
+      {hiddenCount > 0 && <p className="text-[11px] text-white/60">And {hiddenCount} more</p>}
     </div>
   )
 }
@@ -267,14 +267,14 @@ export function StudentCalendar({
           <form onSubmit={(event) => void handleAddDate(event)} className="mb-5 rounded-lg border border-white/10 bg-black/10 p-4" aria-label="Add a test or important date">
             <div className="mb-3 flex items-center justify-between gap-3">
               <h3 className="text-sm font-semibold text-white">Add a test or important date</h3>
-              <button type="button" onClick={() => { setShowAddForm(false); setDateError('') }} className="rounded-md px-2 py-1 text-xs text-white/45 hover:bg-white/5 hover:text-white">Cancel</button>
+              <button type="button" onClick={() => { setShowAddForm(false); setDateError('') }} className="rounded-md px-2 py-1 text-xs text-white/60 hover:bg-white/5 hover:text-white">Cancel</button>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block sm:col-span-2"><span className="mb-1.5 block text-xs text-white/60">Title</span><input required maxLength={120} value={newTitle} onChange={(event) => setNewTitle(event.target.value)} placeholder="e.g. Biology midterm" className="w-full rounded-md border border-white/10 bg-[#151719] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
+              <label className="block sm:col-span-2"><span className="mb-1.5 block text-xs text-white/60">Title</span><input required maxLength={120} value={newTitle} onChange={(event) => setNewTitle(event.target.value)} placeholder="e.g. Biology midterm" className="w-full rounded-md border border-white/10 bg-[#151719] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/60 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
               <label className="block"><span className="mb-1.5 block text-xs text-white/60">Date</span><input required min={todayKey} type="date" value={newDate} onChange={(event) => setNewDate(event.target.value)} className="w-full rounded-md border border-white/10 bg-[#151719] px-3 py-2.5 text-sm text-white outline-none focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
-              <label className="block"><span className="mb-1.5 block text-xs text-white/60">Subject</span><input value={newSubject} onChange={(event) => setNewSubject(event.target.value)} placeholder="Optional" className="w-full rounded-md border border-white/10 bg-[#151719] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
+              <label className="block"><span className="mb-1.5 block text-xs text-white/60">Subject</span><input value={newSubject} onChange={(event) => setNewSubject(event.target.value)} placeholder="Optional" className="w-full rounded-md border border-white/10 bg-[#151719] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/60 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
               <label className="block"><span className="mb-1.5 block text-xs text-white/60">Priority</span><select value={newPriority} onChange={(event) => setNewPriority(event.target.value as ImportantDateItem['priority'])} className="w-full rounded-md border border-white/10 bg-[#151719] px-3 py-2.5 text-sm text-white outline-none focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
-              <label className="block"><span className="mb-1.5 block text-xs text-white/60">Short note <span className="text-white/35">(optional)</span></span><input value={newDescription} onChange={(event) => setNewDescription(event.target.value)} placeholder="Room, chapters, or reminder" className="w-full rounded-md border border-white/10 bg-[#151719] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
+              <label className="block"><span className="mb-1.5 block text-xs text-white/60">Short note <span className="text-white/60">(optional)</span></span><input value={newDescription} onChange={(event) => setNewDescription(event.target.value)} placeholder="Room, chapters, or reminder" className="w-full rounded-md border border-white/10 bg-[#151719] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/60 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
             </div>
             {dateError && <p className="mt-3 text-xs text-rose-300" role="alert">{dateError}</p>}
             <button type="submit" disabled={savingDate} className="mt-4 rounded-md bg-[#e8c89b] px-4 py-2.5 text-xs font-semibold text-[#211b18] transition hover:bg-[#f0d8b6] disabled:cursor-not-allowed disabled:opacity-60">{savingDate ? 'Saving…' : 'Save date'}</button>
@@ -289,10 +289,10 @@ export function StudentCalendar({
         </div>
 
         {loading ? (
-          <p className="flex min-h-40 items-center justify-center text-sm text-white/45" role="status">Loading your calendar…</p>
+          <p className="flex min-h-40 items-center justify-center text-sm text-white/60" role="status">Loading your calendar…</p>
         ) : (
           <>
-            <div className="mb-2 grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-white/40 sm:gap-2 sm:text-xs" aria-hidden="true">
+            <div className="mb-2 grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-white/60 sm:gap-2 sm:text-xs" aria-hidden="true">
               {WEEKDAYS.map((day) => <span key={day} className="py-1">{day}</span>)}
             </div>
             <div className="grid grid-cols-7 gap-1 sm:gap-2" role="group" aria-label={`${monthName} dates`}>
@@ -361,23 +361,23 @@ export function StudentCalendar({
                 <button type="button" onClick={() => { setRetry(v => v + 1); void onRetry() }} disabled={loading} className="w-fit rounded-md border border-rose-200/20 px-3 py-1.5 text-xs font-medium text-rose-100 transition hover:bg-rose-200/10 disabled:opacity-50">{loading ? 'Retrying…' : 'Retry'}</button>
               </div>
             )}
-            {!loadError && monthEventsCount === 0 && <p className="mt-4 text-xs text-white/40">No revisions or important dates scheduled this month.</p>}
+            {!loadError && monthEventsCount === 0 && <p className="mt-4 text-xs text-white/60">No revisions or important dates scheduled this month.</p>}
             {selectedDate && (
               <div className="mt-4 max-h-[32rem] overflow-y-auto rounded-lg border border-white/10 bg-black/10 p-4" aria-live="polite">
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-white/40">Selected date</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-white/60">Selected date</p>
                     <p className="mt-1 text-sm font-medium text-white">{formatDate(selectedDate, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
                   </div>
-                  <button type="button" onClick={() => setSelectedDate(null)} className="rounded-md px-2 py-1 text-xs text-white/45 hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e8c89b]">Close</button>
+                  <button type="button" onClick={() => setSelectedDate(null)} className="rounded-md px-2 py-1 text-xs text-white/60 hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e8c89b]">Close</button>
                 </div>
-                {selectedHasItems && selectedItems ? <DateItemsList items={selectedItems} /> : <p className="text-xs text-white/45">Nothing scheduled for this date.</p>}
+                {selectedHasItems && selectedItems ? <DateItemsList items={selectedItems} /> : <p className="text-xs text-white/60">Nothing scheduled for this date.</p>}
               </div>
             )}
           </>
         )}
       </div>
-      <p className="mt-2 text-xs text-white/40">Select a day to see every session. Tentative repeats assume you complete earlier revisions; actual quiz results update your plan.</p>
+      <p className="mt-2 text-xs text-white/60">Select a day to see every session. Tentative repeats assume you complete earlier revisions; actual quiz results update your plan.</p>
     </section>
   )
 }

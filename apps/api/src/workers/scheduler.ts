@@ -17,7 +17,7 @@ export function startWorkerScheduler(logger: Pick<Console, 'info' | 'error'> = c
       void runUsageResetJob()
         .then((result) => logger.info({ job: 'usage-reset', ...result }, 'Usage reset job completed'))
         .catch((error) => logger.error({ job: 'usage-reset', error }, 'Usage reset job failed'))
-    }),
+    }, { timezone: 'UTC' }),
     cron.schedule('0 8 * * *', () => {
       void runDueReviewReminderJob()
         .then((result) =>
@@ -26,7 +26,7 @@ export function startWorkerScheduler(logger: Pick<Console, 'info' | 'error'> = c
         .catch((error) =>
           logger.error({ job: 'due-review-reminder', error }, 'Due review reminder job failed'),
         )
-    }),
+    }, { timezone: 'UTC' }),
   ]
 
   logger.info('Worker scheduler started (retention-decay + usage-reset at 00:00 UTC, reminders at 08:00 UTC)')

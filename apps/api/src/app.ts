@@ -1,5 +1,4 @@
 import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import cors from '@fastify/cors'
 import helmet from '@fastify/helmet'
@@ -81,7 +80,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   }))
 
   app.get('/api/v1/openapi', async (_request, reply) => {
-    const spec = await readFile(join(process.cwd(), 'openapi', 'spec.yaml'), 'utf-8')
+    const spec = await readFile(new URL('../openapi/spec.yaml', import.meta.url), 'utf-8')
     return reply.type('application/yaml').send(spec)
   })
 

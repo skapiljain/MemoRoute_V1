@@ -1,0 +1,83 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.api
+#1 transferring dockerfile: 1.69kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:20-alpine
+#2 DONE 1.6s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 450B done
+#3 DONE 0.0s
+
+#4 [builder 1/8] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#4 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 153.13kB 1.0s done
+#5 DONE 1.0s
+
+#6 [builder 4/8] COPY apps/api/package.json ./apps/api/
+#6 CACHED
+
+#7 [builder 5/8] COPY apps/web/package.json ./apps/web/
+#7 CACHED
+
+#8 [builder 2/8] WORKDIR /app
+#8 CACHED
+
+#9 [builder 3/8] COPY package.json package-lock.json ./
+#9 CACHED
+
+#10 [builder 6/8] RUN npm ci
+#10 CACHED
+
+#11 [builder 7/8] COPY . .
+#11 DONE 0.1s
+
+#12 [builder 8/8] RUN npm run build:api
+#12 0.731
+#12 0.731 > memoroute@0.1.0 build:api
+#12 0.731 > npm run build --workspace=@lector/api
+#12 0.731
+#12 0.849
+#12 0.849 > @lector/api@0.1.0 build
+#12 0.849 > tsc -p tsconfig.build.json
+#12 0.849
+#12 DONE 5.7s
+
+#13 [runner  6/12] RUN npm ci --omit=dev --workspace=@lector/api
+#13 CACHED
+
+#14 [runner  7/12] COPY --from=builder /app/apps/api/dist ./apps/api/dist
+#14 DONE 0.0s
+
+#15 [runner  8/12] COPY --from=builder /app/apps/api/openapi ./openapi
+#15 DONE 0.0s
+
+#16 [runner  9/12] COPY --from=builder /app/apps/api/openapi ./apps/api/openapi
+#16 DONE 0.0s
+
+#17 [runner 10/12] COPY --from=builder /app/apps/api/migrations ./apps/api/migrations
+#17 DONE 0.0s
+
+#18 [runner 11/12] RUN mkdir -p /app/apps/api/storage/audio && chown -R node:node /app
+#18 DONE 5.4s
+
+#19 [runner 12/12] WORKDIR /app/apps/api
+#19 DONE 0.0s
+
+#20 exporting to image
+#20 exporting layers
+#20 exporting layers 0.9s done
+#20 exporting manifest sha256:2bfb0873f4eaa29f9dd873ebc62805c7e20e73ecf50264de23890153e0e46fa1
+#20 exporting manifest sha256:2bfb0873f4eaa29f9dd873ebc62805c7e20e73ecf50264de23890153e0e46fa1 done
+#20 exporting config sha256:87fc9cc450bfcbf839139c8e679a48466420639534c40d7309d72523a01bf0e4 done
+#20 exporting attestation manifest sha256:d9a331fdb4e33b8c5969386e61b607c45fb312aa108740ae4bc3f7607d3e7cea done
+#20 exporting manifest list sha256:96827efef2ff56df4515774abf67ef8a0af3d21ebb2ac9a3baf13e32538e9c4e done
+#20 naming to docker.io/library/mindecho-qa-api:local done
+#20 unpacking to docker.io/library/mindecho-qa-api:local
+#20 unpacking to docker.io/library/mindecho-qa-api:local 0.4s done
+#20 DONE 1.4s

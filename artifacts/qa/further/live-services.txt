@@ -1,0 +1,25 @@
+[
+  {
+    "name": "LIVE-01: configured LLM validates a synthetic correct explanation",
+    "status": "PASS",
+    "durationMs": 4776,
+    "provider": "openai",
+    "correctness": 100,
+    "clarity": 90,
+    "completeness": 100
+  },
+  {
+    "name": "LIVE-02: configured embedding service returns a finite vector",
+    "status": "PASS",
+    "durationMs": 2759,
+    "dimensions": 1536
+  },
+  {
+    "name": "LIVE-03: configured speech service recognizes synthesized audio",
+    "status": "PASS",
+    "durationMs": 5272,
+    "audioBytes": 137632,
+    "transcript": "A binary search tree puts smaller values on the left and larger values on the right.",
+    "source": "macOS synthesized voice; physical microphone not exercised"
+  }
+]

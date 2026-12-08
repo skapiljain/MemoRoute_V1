@@ -1,0 +1,82 @@
+
+> memoroute@0.1.0 test
+> npm run test --workspace=@lector/api --reporter=json --outputFile=../../artifacts/qa/baseline-tests.json
+
+
+> @lector/api@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/rajput/Desktop/DEV/MindEcho-version-1/apps/api
+
+ ✓ tests/voice-evaluations.test.ts (19 tests) 4971ms
+   ✓ Voice Evaluations API (Tasks 1, 2, 5, 6, 8) > Voice evaluation flows (Task 8c) > voice upload returns 200 with a transcript for Pro plan  324ms
+   ✓ Voice Evaluations API (Tasks 1, 2, 5, 6, 8) > Voice evaluation flows (Task 8c) > returns 404 for another user's evaluation audio  454ms
+ ✓ tests/revision-calendar.test.ts (14 tests) 3702ms
+   ✓ Dynamic revisions for every subject > reproduces the example for any subject and keeps forecasts read-only  313ms
+   ✓ Dynamic revisions for every subject > lists more than 50 topics, protects ownership and rejects invalid dates/timezones  478ms
+ ✓ tests/frequency.test.ts (5 tests) 1925ms
+   ✓ Revision frequency > resumes a partial test and schedules once after completion, including duplicate retries  349ms
+   ✓ Revision frequency > keeps failed answers and foreign sessions from changing revision state  452ms
+ ✓ tests/calendar.test.ts (6 tests) 2095ms
+   ✓ Calendar API (Phase 3) > returns default calendar settings for a new user  374ms
+   ✓ Calendar API (Phase 3) > prevents cross-user important date access  442ms
+ ✓ tests/evaluations.test.ts (4 tests) 1680ms
+   ✓ Evaluations API (Phase 4) > evaluates a text explanation and updates note state  368ms
+   ✓ Evaluations API (Phase 4) > rejects evaluation for another users note  446ms
+ ✓ tests/auth.test.ts (7 tests) 1874ms
+   ✓ Auth API (Phase 1) > registers a new user  411ms
+   ✓ Auth API (Phase 1) > logs in with valid credentials  440ms
+ ✓ tests/billing.test.ts (5 tests) 1777ms
+   ✓ Billing API (Phase 6) > blocks starter users after daily evaluation limit  360ms
+stderr | tests/whisper-stt.test.ts > WhisperSTTProvider with local HTTP server (real fetch) > throws SttError with kind "auth" for 401 without leaking API key
+[WhisperSTT] Error 401: {"error":{"message":"Invalid API key: [TEST_CANARY]"}}
+
+stderr | tests/whisper-stt.test.ts > WhisperSTTProvider with local HTTP server (real fetch) > retries once on 429 then succeeds
+[WhisperSTT] Error 429: Rate limit exceeded
+
+stderr | tests/whisper-stt.test.ts > WhisperSTTProvider with local HTTP server (real fetch) > throws SttError with kind "bad_audio" for 400 responses without retry
+[WhisperSTT] Error 400: {"error":{"message":"Corrupt audio file"}}
+
+stderr | tests/whisper-stt.test.ts > WhisperSTTProvider with local HTTP server (real fetch) > retries once on 500 then throws upstream if second attempt fails
+[WhisperSTT] Error 500: Internal Server Error
+
+stderr | tests/whisper-stt.test.ts > WhisperSTTProvider with local HTTP server (real fetch) > retries once on 500 then throws upstream if second attempt fails
+[WhisperSTT] Retry error 500: Internal Server Error
+
+ ✓ tests/whisper-stt.test.ts (12 tests) 1569ms
+   ✓ WhisperSTTProvider with local HTTP server (real fetch) > retries once on 429 then succeeds  508ms
+   ✓ WhisperSTTProvider with local HTTP server (real fetch) > retries once on 500 then throws upstream if second attempt fails  510ms
+ ✓ tests/analytics.test.ts (4 tests) 1514ms
+   ✓ Analytics API (Phase 5) > returns dashboard summary after an evaluation  364ms
+ ✓ tests/retention-history.test.ts (3 tests) 1448ms
+   ✓ Subject creation and retention history > persists empty subjects, validates names and permits resources before topics  550ms
+ ✓ tests/practice-session.test.ts (3 tests) 1506ms
+   ✓ Multi-question practice > creates three questions, expands old topics to eight unique questions, and preserves scores  548ms
+ ✓ tests/notes.test.ts (4 tests) 1440ms
+   ✓ Notes API (Phase 2) > creates, lists, updates, and deletes a note  370ms
+   ✓ Notes API (Phase 2) > prevents cross-user note access  450ms
+ ✓ tests/notifications.test.ts (3 tests) 1255ms
+   ✓ Notifications API (Phase 8) > creates due-review notifications from the worker job  375ms
+ ✓ tests/demo-account.test.ts (1 test) 1249ms
+   ✓ Persistent demo account > initializes Alex once and authenticates through the stored password hash  906ms
+ ✓ tests/subjects.test.ts (1 test) 1172ms
+   ✓ Subject and resource APIs > lists owned subjects and topics, persists subject files across login, and isolates resources  753ms
+ ✓ tests/transcription.test.ts (3 tests) 1176ms
+   ✓ Transcription API > rejects unauthenticated uploads  301ms
+ ✓ tests/evaluation-subject-resources.test.ts (1 test) 910ms
+   ✓ Subject resources in evaluation evidence > uses subject-level resources for matching topics and keeps them private per user  509ms
+ ✓ tests/retention-decay.test.ts (1 test) 757ms
+   ✓ Retention decay worker (Phase 8) > decreases retention health for overdue notes  357ms
+ ✓ tests/health.test.ts (3 tests) 746ms
+ ✓ tests/embedding.test.ts (2 tests) 284ms
+ ✓ tests/feynman-evaluation.test.ts (3 tests) 294ms
+ ✓ tests/spaced-repetition.test.ts (6 tests) 284ms
+ ✓ tests/flags.test.ts (5 tests) 283ms
+ ✓ tests/openai-evaluation.test.ts (4 tests) 285ms
+ ✓ tests/audio-file.test.ts (5 tests) 279ms
+
+ Test Files  25 passed (25)
+      Tests  124 passed (124)
+   Start at  10:21:13
+   Duration  42.63s (transform 320ms, setup 2.86s, collect 2.74s, tests 34.48s, environment 2ms, prepare 653ms)

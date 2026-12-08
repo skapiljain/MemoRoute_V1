@@ -1,18 +1,10 @@
 import type { FastifyInstance } from 'fastify'
-import { handleStripeWebhook } from '../billing/billing.service.js'
+import { ApiError } from '../../shared/utils/api-error.js'
 
 export async function webhooksRoutes(app: FastifyInstance): Promise<void> {
-  app.post('/stripe', async (request, reply) => {
-    const event = request.body as {
-      type: string
-      data?: {
-        subscriptionId?: string
-        status?: 'active' | 'canceled' | 'past_due' | 'trialing'
-        currentPeriodEnd?: string
-      }
-    }
-
-    await handleStripeWebhook(event)
-    return reply.send({ received: true })
+  app.post('/stripe', async () => {
+    // Stripe checkout is not implemented. Until raw-body signature verification
+    // is configured, no external event may change billing state.
+    throw new ApiError(503, 'STRIPE_NOT_CONFIGURED', 'Stripe webhooks are not configured.')
   })
 }

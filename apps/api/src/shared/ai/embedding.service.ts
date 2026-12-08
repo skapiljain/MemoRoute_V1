@@ -27,8 +27,7 @@ async function openAiEmbed(text: string): Promise<number[]> {
   })
 
   if (!response.ok) {
-    const errorText = await response.text()
-    throw new Error(`Embedding request failed (${response.status}): ${errorText}`)
+    throw new Error(`Embedding request failed (${response.status})`)
   }
 
   const payload = (await response.json()) as {

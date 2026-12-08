@@ -1,0 +1,17 @@
+{
+  "mindecho-web": {
+    "containerId": "5d0a7b819892452a8eef2d114ad7b870d1d10b603e6b12f3b0ba7c24a37d7b71",
+    "imageId": "sha256:5bbab8cc6fd9d4c81d0fea801a87b0ea0bdf56e868fc412bd2aa2a9ad93e7f3f",
+    "imageTag": "captainkj12/mindecho-web:v0.1.0"
+  },
+  "mindecho-api": {
+    "containerId": "2c8cdcb452ea4f89364804a84e93c8c0d97f304e3ced03e21d319c41b7133db6",
+    "imageId": "sha256:e189e15c7aab18c4222d9a2899c750ccb26f71e20cf168f5d0b72729acd0ff9c",
+    "imageTag": "captainkj12/mindecho-api:v0.1.0"
+  },
+  "lector-mongodb": {
+    "containerId": "2018b08574972ba3951aaea33855d05f402c940a6ac9087b873cfb81d6998f44",
+    "imageId": "sha256:ff35930c973ac3b35e0a8cd41b565f7ed2384237e3c498186fdc5a3795cfde25",
+    "imageTag": "mongo:7"
+  }
+}

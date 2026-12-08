@@ -14,7 +14,7 @@ import {
   logoutRequest,
   registerRequest,
 } from '../lib/api/auth.api'
-import { useApi } from '../lib/api/client'
+import { ApiError, useApi } from '../lib/api/client'
 
 interface User {
   id?: string
@@ -66,8 +66,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(() => (useApi ? null : loadUser()))
   const [isLoading, setIsLoading] = useState(useApi)
 
+  const [restoreAttempt, setRestoreAttempt] = useState(0)
+  const [restoreError, setRestoreError] = useState(false)
+
   useEffect(() => {
     if (!useApi) return
+    let active = true
 
     localStorage.removeItem(DEMO_KEY)
 
@@ -79,18 +83,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     fetchCurrentUser()
       .then((current) => {
+        if (!active) return
         setUser({ id: current.id, name: current.name, email: current.email })
         localStorage.setItem(
           STORAGE_KEY,
           JSON.stringify({ id: current.id, name: current.name, email: current.email }),
         )
       })
-      .catch(() => {
-        clearSession()
+      .catch((error) => {
+        if (!active) return
+        if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+          clearSession()
+        } else {
+          setRestoreError(true)
+        }
         setUser(null)
       })
-      .finally(() => setIsLoading(false))
-  }, [])
+      .finally(() => { if (active) setIsLoading(false) })
+    return () => { active = false }
+  }, [restoreAttempt])
 
   const login = useCallback(async (email: string, password: string) => {
     if (!email.trim() || !password.trim()) return { ok: false as const, error: 'Email and password are required.' }
@@ -177,16 +188,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [login])
 
   const logout = useCallback(async () => {
-    if (useApi) {
-      const refreshToken = localStorage.getItem(REFRESH_KEY)
-      if (refreshToken) {
-        await logoutRequest(refreshToken).catch(() => {})
-      }
-    }
+    const refreshToken = localStorage.getItem(REFRESH_KEY)
     clearSession()
     localStorage.removeItem(DEMO_KEY)
     setIsDemo(false)
     setUser(null)
+    if (useApi && refreshToken) await logoutRequest(refreshToken).catch(() => {})
   }, [])
 
   const value = useMemo(
@@ -203,6 +210,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user, isDemo, isLoading, login, loginDemo, register, logout],
   )
 
+  if (restoreError) {
+    return <div className="theme-page flex min-h-screen items-center justify-center p-6 text-white">
+      <div className="max-w-md rounded-xl border border-white/15 p-6 text-center">
+        <p role="alert">We couldn’t restore your session. Check your connection and try again.</p>
+        <button type="button" className="mt-4 rounded-lg bg-[#e8c89b] px-4 py-3 font-semibold text-[#211b18]" onClick={() => { setRestoreError(false); setIsLoading(true); setRestoreAttempt(attempt => attempt + 1) }}>Retry connection</button>
+      </div>
+    </div>
+  }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
