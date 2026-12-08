@@ -1,6 +1,6 @@
 # QA audit progress — latest checkpoint
 
-Updated 2026-12-08. Branch: `audit/full-project-qa`. Original baseline `95aad2a`; previous checkpoint `b5ed08e`. The user's `testing_prompt.txt` is preserved and untracked. No remote source/image push or merge occurred; main is unchanged. The December 8 frontend-only local update is recorded below.
+Updated 2026-12-08. Branch: `audit/full-project-qa`. Original baseline `95aad2a`; previous checkpoint `b5ed08e`. The user's `testing_prompt.txt` is preserved and untracked. The source audit branch is now published in PR #12; main remains unchanged pending required review. No project image registry push occurred. The December 8 frontend-only local update is recorded below.
 
 ## Completed
 
@@ -57,3 +57,11 @@ git log -5 --oneline
 - 42/42 browser case/environment executions (14 each in Chrome/Firefox/WebKit), plus 1/1 targeted subject API case pass. Attachments verified under the selected existing/new subject, exact uploaded bytes retrieved, Resources UI checked, and other-subject/other-user isolation retained. API upload implementation was already correct and was not changed.
 - Build/type checks, Docker web build and lint pass; 51 existing warnings. Full API/deep suites were not repeated. Only the local frontend was updated; API/database container identities and existing data remain unchanged. No remote push or merge.
 - [Current focused evidence/report](artifacts/qa/owned-subjects/README.md). This supersedes the previous dropdown's default/unknown-query subject behavior. Refresh `http://localhost/topics/new` for the latest UI. External/manual release gates remain open.
+
+
+## Publication checkpoint — 2026-12-08
+
+- User authorized publishing and merging the complete audit branch. Fetched current `origin/main` (`8773985`) and merged it into the audit branch in `d9a06eb`; the integration changed history only, with an identical Git tree before/after and no conflicts.
+- Published `audit/full-project-qa` and opened [PR #12](https://github.com/skapiljain/MemoRoute_V1/pull/12), targeting `main`. Branch history, reports and existing test evidence are preserved; `testing_prompt.txt` remains untracked/excluded.
+- GitHub reports the PR mergeable but BLOCKED with REVIEW_REQUIRED. GitGuardian Security Checks passed for the initial PR head. A normal merge attempt was rejected by main's protection policy. No administrator bypass, force-push or protection change was attempted; repository auto-merge is disabled.
+- Required next action: obtain the required approving review(s), satisfy any current checks, then perform a normal merge commit against the exact approved PR head. Verify PR state MERGED and commit inclusion in `origin/main`; preserve the audit branch. Do not claim main already contains these changes.
