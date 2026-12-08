@@ -72,7 +72,7 @@ try {
   await scenario('UI-03: topic creation persists chosen attachment', async () => {
     await page.goto(`${base}/topics/new`)
     await page.getByLabel('Topic name', { exact: true }).fill('Binary Search Trees')
-    await page.getByLabel('Subject', { exact: true }).fill('Computer Science')
+    await page.getByLabel('Subject', { exact: true }).selectOption('Computer Science')
     await page.locator('input[type=file]').setInputFiles({ name: 'bst.txt', mimeType: 'text/plain', buffer: Buffer.from('Binary search trees put smaller values on the left and larger values on the right. Inorder traversal yields sorted keys.') })
     await page.getByRole('button', { name: 'Save and start learning' }).click()
     await page.waitForURL('**/practice/*')
@@ -99,7 +99,7 @@ try {
   await scenario('UI-10: failed attachment upload retries without duplicating the topic', async () => {
     await page.goto(`${base}/topics/new`)
     await page.getByLabel('Topic name', { exact: true }).fill('Attachment retry')
-    await page.getByLabel('Subject', { exact: true }).fill('Computer Science')
+    await page.getByLabel('Subject', { exact: true }).selectOption('Computer Science')
     await page.locator('input[type=file]').setInputFiles({ name: 'retry.txt', mimeType: 'text/plain', buffer: Buffer.from('Retry material with enough content to extract and save correctly.') })
     let attempts = 0
     await page.route('**/notes/*/materials', async route => {
@@ -199,6 +199,35 @@ try {
     await page.goto(`${base}/subjects`)
     await page.getByRole('heading',{name:'View Subjects',exact:true}).waitFor()
   }
+  await scenario('UI-11: subject dropdown lists every subject and supports a new subject', async () => {
+    await page.evaluate(async apiBase => {
+      for (const name of ['Physics', 'Astronomy']) {
+        const response = await fetch(`${apiBase}/subjects`, { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('memoroute_token')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) })
+        assertResponse(response)
+      }
+      function assertResponse(response) { if (response.status !== 201) throw new Error('Could not seed synthetic subjects') }
+    }, apiBase)
+    await page.goto(`${base}/topics/new?subject=Computer%20Science`)
+    const subject = page.getByLabel('Subject', { exact: true })
+    await subject.locator('option[value="Physics"]').waitFor({ state: 'attached' })
+    assert.deepEqual(await subject.locator('option').allTextContents(), ['Astronomy', 'Biology', 'Computer Science', 'Mathematics', 'Physics', 'Add a new subject…'])
+    await subject.selectOption('Astronomy')
+    await subject.selectOption('Biology')
+    assert.equal(await subject.locator('option').count(), 6)
+    await page.goto(`${base}/topics/new?subject=History`)
+    assert.equal(await page.getByLabel('Subject', { exact: true }).inputValue(), 'History')
+    await page.getByLabel('Subject', { exact: true }).selectOption('')
+    await page.getByLabel('New subject name', { exact: true }).fill('Chemistry')
+    await page.getByLabel('Topic name', { exact: true }).fill('Atomic structure')
+    await page.getByRole('button', { name: 'Save and start learning', exact: true }).click()
+    await page.waitForURL('**/practice/*')
+    const saved = await page.evaluate(async ({ apiBase, id }) => (await fetch(`${apiBase}/notes/${id}`, { headers: { Authorization: `Bearer ${localStorage.getItem('memoroute_token')}` } })).json(), { apiBase, id: page.url().split('/').at(-1) })
+    assert.equal(saved.subject, 'Chemistry')
+    await page.getByRole('button', { name: 'Start 3 questions', exact: true }).waitFor()
+    await page.goto(`${base}/topics/new`)
+    await page.getByLabel('Subject', { exact: true }).locator('option[value="Chemistry"]').waitFor({ state: 'attached' })
+    await page.screenshot({ path: resolve(dirname(output), `${engineName}-new-topic-subject.png`), fullPage: true })
+  })
   if (process.env.QA_DEEP_CHECKS === 'true') { const {runDeepCases}=await import('./deep-browser-cases.mjs');await runDeepCases({page,apiBase,base,scenario,noteId,output}) }
   await scenario('UI-07: logout blocks protected page', async () => {
     await page.getByRole('button', { name: 'Open menu', exact: true }).click()

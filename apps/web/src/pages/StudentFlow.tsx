@@ -185,6 +185,8 @@ export function NewTopicPage() {
   const subjects = Array.from(new Set([...registeredSubjects, ...notes.map(note => note.subject), 'Computer Science', 'Biology', 'Mathematics'])).filter(Boolean)
   const [topic, setTopic] = useState('')
   const [subject, setSubject] = useState(() => new URLSearchParams(window.location.search).get('subject') ?? subjects[0] ?? 'Computer Science')
+  const [addingSubject, setAddingSubject] = useState(false)
+  const subjectOptions = Array.from(new Set([...subjects, ...(!addingSubject && subject ? [subject] : [])])).sort((left, right) => left.localeCompare(right))
   const [notesText, setNotesText] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
@@ -197,6 +199,10 @@ export function NewTopicPage() {
     setError('')
     if (!topic.trim()) {
       setError('Add a topic name to continue.')
+      return
+    }
+    if (!subject.trim()) {
+      setError('Choose a subject or enter a new subject name.')
       return
     }
     setSaving(true)
@@ -227,7 +233,17 @@ export function NewTopicPage() {
       <form onSubmit={handleSubmit} className="max-w-3xl">
         <GlassCard dark className="space-y-5 border border-white/10 p-5 sm:p-7">
           <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Topic name</span><input required disabled={saving || Boolean(savedNoteId)} value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="e.g. Photosynthesis" className="w-full rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/60 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
-          <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Subject</span><input required disabled={saving || Boolean(savedNoteId)} list="student-subjects" value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="e.g. Biology" className="w-full rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/60 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /><datalist id="student-subjects">{subjects.map((item) => <option key={item} value={item} />)}</datalist></label>
+          <div>
+            <label htmlFor="new-topic-subject" className="mb-2 block text-sm font-medium text-white/80">Subject</label>
+            <select id="new-topic-subject" disabled={saving || Boolean(savedNoteId)} value={addingSubject ? '' : subject} onChange={(event) => { setAddingSubject(event.target.value === ''); setSubject(event.target.value) }} className="w-full rounded-lg border border-white/12 bg-[#191b1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20">
+              {subjectOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+              <option value="">Add a new subject…</option>
+            </select>
+          </div>
+          {addingSubject && <label className="block">
+            <span className="mb-2 block text-sm font-medium text-white/80">New subject name</span>
+            <input autoFocus required maxLength={120} disabled={saving || Boolean(savedNoteId)} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="e.g. Physics" className="w-full rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/60 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" />
+          </label>}
           <label className="block"><span className="mb-2 block text-sm font-medium text-white/80">Notes <span className="font-normal text-white/60">(optional)</span></span><textarea disabled={saving || Boolean(savedNoteId)} rows={5} value={notesText} onChange={(event) => setNotesText(event.target.value)} placeholder="Add a short summary or a few key ideas…" className="w-full resize-y rounded-lg border border-white/12 bg-black/15 px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-white/60 focus:border-[#e8c89b]/60 focus-visible:ring-2 focus-visible:ring-[#e8c89b]/20" /></label>
           <details className="rounded-lg border border-white/10 px-4 py-3">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-white/70"><FileUp className="h-4 w-4 text-[#e8c89b]" /> Attach study material <span className="font-normal text-white/60">(optional)</span></summary>
