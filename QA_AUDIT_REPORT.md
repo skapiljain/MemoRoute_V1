@@ -1,6 +1,6 @@
 # QA audit report
 
-Latest continuation: [DEEP_TESTING_REPORT.md](DEEP_TESTING_REPORT.md). Earlier follow-up: [FURTHER_TESTING_REPORT.md](FURTHER_TESTING_REPORT.md). Initial audit evidence below is retained; follow-up outcomes supersede the earlier testing limitations.
+Latest focused fix (2026-12-08): [subject dropdown](artifacts/qa/subject-dropdown/README.md), 39/39 browser case executions pass; local frontend updated. Prior continuation: [DEEP_TESTING_REPORT.md](DEEP_TESTING_REPORT.md). Earlier follow-up: [FURTHER_TESTING_REPORT.md](FURTHER_TESTING_REPORT.md). Initial audit evidence below is retained; follow-up outcomes supersede the earlier testing limitations.
 
 Initial audit completed for the locally accessible scope at 2026-12-06 10:43 IST. Branch: `audit/full-project-qa`; baseline: `95aad2a`. No audit commits were pushed or merged. User input `testing_prompt.txt` remains untracked and preserved.
 
@@ -21,7 +21,7 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 
 ## Defect summary
 
-34 root-cause findings: High 15, Medium 17, Low 2. 33 are verified within the documented local scope; QA-020 still requires real Jenkins/registry acceptance. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed. The deep continuation adds QA-031–034; 149 API tests and 64 browser case/environment results pass. API line coverage is 72.29%; builds and QA Docker image builds pass, and lint retains 51 warnings.
+35 root-cause findings: High 15, Medium 17, Low 3. 34 are verified within the documented local scope; QA-020 still requires real Jenkins/registry acceptance. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed. The deep continuation adds QA-031–034; 149 API tests and 64 browser case/environment results pass. API line coverage is 72.29%; builds and QA Docker image builds pass, and lint retains 51 warnings.
 
 | Bug ID | Module | Bug description/root cause | Severity | Priority | Fix summary | Status | Commit reference |
 |---|---|---|---|---|---|---|---|
@@ -59,6 +59,7 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 | QA-032 | Session recovery | Refresh 503 is converted to expired-session 401 and deletes credentials; startup restoration also clears on transient failures. | Medium | P2 | Preserve transient failures and their status, retain credentials, and offer an explicit startup retry before authenticating. | Verified with outage/throttle/malformed/network fixtures and startup recovery | 864c904 |
 | QA-033 | Refresh lifecycle | A delayed successful refresh restores tokens after logout; old responses can overwrite or clear a newer login. | High | P1 | Bind pending refresh/storage writes to their initiating session and clear local logout state immediately. | Verified across three engines, including invalid rejection and refresh coalescing controls | 864c904 |
 | QA-034 | Voice evaluation | Editing the transcript does not change the evaluated answer; the client omits it and service overwrites supplied text. | Medium | P2 | Send and persist confirmed wording after existing STT validation; trim active practice input. | Verified via real browser recording and two API regressions | be76c81 |
+| QA-035 | New topic subject dropdown | The datalist filters suggestions by the current input, hiding other saved subjects. | Low | P3 | Use a fully populated native select with an explicit label and an Add a new subject option. | Verified: 13/13 cases in each of Chrome, Firefox and WebKit; local frontend updated | e38d1dc |
 
 ## Detailed reproductions, expected outcomes and retesting
 
@@ -395,3 +396,7 @@ The [deep testing report](DEEP_TESTING_REPORT.md#reproductions-fixes-and-retests
 QA-031 ignores stale successful and failed selection requests; stale data is removed while the new selection loads. QA-032 preserves credentials on service/network failure without trusting cached identity and offers retry. QA-033 prevents obsolete refresh responses from restoring logout state or overwriting a newer account, while valid parallel requests still share one refresh and genuine rejection clears credentials. QA-034 preserves learner edits in provider input, returned results and saved evaluation while retaining invalid-audio refusal.
 
 The existing localhost containers still run older images; they were observed read-only and were not replaced. Source fixes and QA image builds are local. QA-020 and the remaining target-environment/manual acceptance gates remain open as documented.
+
+## Focused subject selection fix: QA-035
+
+The December 8 user-reported selection issue is repaired and deployed to the local frontend. [Reproduction, behavior, 39 passing browser cases, retained method failures and deployment verification](artifacts/qa/subject-dropdown/README.md). The API and database containers were not recreated or changed; no remote publication occurred. Earlier API/deep-suite results remain historical and were not counted as new executions.

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "UI-01: accessible login controls",
+    "status": "PASS",
+    "durationMs": 96
+  },
+  {
+    "name": "UI-02: register through browser",
+    "status": "PASS",
+    "durationMs": 1285
+  },
+  {
+    "name": "UI-03: topic creation persists chosen attachment",
+    "status": "FAIL",
+    "error": "locator.selectOption: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Subject', { exact: true })\u001b[22m\n",
+    "durationMs": 30266
+  },
+  {
+    "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+    "status": "FAIL",
+    "error": "The expression evaluated to a falsy value:\n\n  assert.ok(noteId)\n",
+    "durationMs": 21
+  },
+  {
+    "name": "UI-10: failed attachment upload retries without duplicating the topic",
+    "status": "FAIL",
+    "error": "locator.selectOption: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Subject', { exact: true })\u001b[22m\n",
+    "durationMs": 30345
+  },
+  {
+    "name": "UI-05: all student pages load",
+    "status": "PASS",
+    "durationMs": 6497
+  },
+  {
+    "name": "UI-06: mobile navigation and horizontal layout",
+    "status": "FAIL",
+    "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Binary Search Trees', { exact: true }) to be visible\u001b[22m\n",
+    "durationMs": 31096
+  },
+  {
+    "name": "UI-09: slow session restore keeps protected route",
+    "status": "PASS",
+    "durationMs": 1581
+  },
+  {
+    "name": "SEC-01: development server rejects unknown hosts",
+    "status": "PASS",
+    "durationMs": 10
+  },
+  {
+    "name": "UI-11: subject dropdown lists every subject and supports a new subject",
+    "status": "PASS",
+    "durationMs": 18073
+  },
+  {
+    "name": "UI-07: logout blocks protected page",
+    "status": "PASS",
+    "durationMs": 662
+  },
+  {
+    "name": "UI-08: no uncaught browser errors",
+    "status": "PASS",
+    "durationMs": 0
+  },
+  {
+    "name": "PERF-01: 30 sequential health HTTP requests",
+    "status": "PASS",
+    "medianMs": 2.0122080000001006,
+    "p95Ms": 3.8336249999993015,
+    "browser": "158.0.8127.108",
+    "environment": "localhost, ephemeral MongoDB, development server, not production load"
+  }
+]

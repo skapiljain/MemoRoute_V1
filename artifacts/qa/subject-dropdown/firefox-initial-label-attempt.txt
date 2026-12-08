@@ -1,0 +1,2 @@
+9:19:51 PM [vite] (client) hmr update /src/pages/StudentFlow.tsx, /src/index.css
+9:19:58 PM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled

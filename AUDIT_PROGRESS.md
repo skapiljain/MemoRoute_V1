@@ -1,11 +1,11 @@
 # QA audit progress — latest checkpoint
 
-Updated 2026-12-06. Branch: `audit/full-project-qa`. Original baseline `95aad2a`; previous checkpoint `b5ed08e`. The user's `testing_prompt.txt` is preserved and untracked. No remote source/image push or merge occurred; main and the existing localhost containers were not changed.
+Updated 2026-12-08. Branch: `audit/full-project-qa`. Original baseline `95aad2a`; previous checkpoint `b5ed08e`. The user's `testing_prompt.txt` is preserved and untracked. No remote source/image push or merge occurred; main is unchanged. The December 8 frontend-only local update is recorded below.
 
 ## Completed
 
 - Original comprehensive audit plus the infrastructure/accessibility follow-up; retained evidence and earlier logical local commits remain intact.
-- Deep continuation: four more root causes reproduced, repaired and verified. **34 findings total: 33 verified within documented scope; QA-020 requires actual Jenkins/registry acceptance.**
+- Deep continuation: four more root causes reproduced, repaired and verified. **35 findings total: 34 verified within documented scope; QA-020 requires actual Jenkins/registry acceptance.**
 - **149/149 API tests in 28 files**; two new voice regressions verify confirmed wording is assessed/persisted and invalid audio still refuses evaluation.
 - API coverage: lines **72.29% (1811/2505)**, statements **70.47%**, branches **57.61%**, functions **78.57%**.
 - **64 passing latest browser case/environment results**: Chrome 24, Firefox 20, WebKit 20. Ten deep cases cover subject/resource request races, transient/malformed/network refresh failures, late refresh after logout/account change, startup retry, rejected tokens, refresh coalescing, actual MediaRecorder retry/editing and microphone cleanup. Voice-specific deep cases run only in Chrome with a synthetic device.
@@ -33,7 +33,7 @@ The reasonably achievable local continuation is complete; release assessment rem
 
 ## Deployment observation and resumption
 
-The frontend is accessible at `http://localhost:80`; direct API at `http://localhost:3000/api/v1`. Read-only observation shows older image IDs and `/api/v1/health/live`=404. Do not infer these local audit fixes are running there. Existing application data was not accessed or migrated. QA fixture servers/browsers/databases and temporary storage were cleaned up; local QA images and downloaded tooling remain cached.
+The frontend is accessible at `http://localhost:80`; direct API at `http://localhost:3000/api/v1`. On December 8 the frontend was rebuilt and updated locally for the subject dropdown fix; the API and MongoDB containers remain unchanged. The earlier observation that both images were old is superseded for the frontend. Do not infer the backend audit fixes are deployed. Existing application data was not accessed or migrated. QA fixture servers/browsers/databases and temporary storage were cleaned up; local QA images and downloaded tooling remain cached.
 
 Continue on this branch. Do not repeat completed paid calls or regressions without a relevant change/failure. The next useful work requires designated CI/cloud/device environments or an explicit deployment task, rather than rerunning unchanged local tests. Publishing/deployment is not part of this continuation.
 
@@ -41,3 +41,11 @@ Continue on this branch. Do not repeat completed paid calls or regressions witho
 git status --short --branch
 git log -5 --oneline
 ```
+
+
+## Latest focused fix — 2026-12-08
+
+- `e38d1dc`: QA-035 — replace filtered subject autocomplete with an alphabetically sorted dropdown showing all saved/registered subjects; preserve URL selection and new-subject entry. Explicit label/id association maintains accessible selection.
+- Chrome, Firefox and WebKit: 13/13 cases each, including new UI-11; 39 passing executions. Production web build and lint pass; 51 existing warnings. Previous December 6 API and deep-suite evidence is retained, not re-executed.
+- Frontend-only local Docker rebuild/recreate uses the existing configured Compose tag. HTTP frontend and proxied health=200; actual production asset matches the new image. API/database container and image identities are unchanged; no data migration or remote push.
+- [Focused evidence/report](artifacts/qa/subject-dropdown/README.md). Refresh `http://localhost/topics/new` to load the fix. User `testing_prompt.txt` remains untracked. Remaining external/manual release gates above still apply.

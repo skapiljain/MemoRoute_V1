@@ -1,5 +1,7 @@
 # Comprehensive testing report
 
+**2026-12-08 focused subject-dropdown fix:** [39 passing browser case executions and frontend-only local deployment verification](artifacts/qa/subject-dropdown/README.md). Earlier API/deep-suite totals below remain dated snapshots.
+
 **Latest continuation:** [DEEP_TESTING_REPORT.md](DEEP_TESTING_REPORT.md) records 149 passing API tests, 64 passing browser case/environment results and four further fixes. Earlier follow-up: see [FURTHER_TESTING_REPORT.md](FURTHER_TESTING_REPORT.md) for the latest 147-test, three-engine, live-adapter, container and Kubernetes results. The tables below retain the original audit snapshot and its original counting method.
 
 Audit branch: `audit/full-project-qa`. Baseline `95aad2a`. Completed at 2026-12-06 10:43 IST. Scope and defects: [QA audit report](QA_AUDIT_REPORT.md).
