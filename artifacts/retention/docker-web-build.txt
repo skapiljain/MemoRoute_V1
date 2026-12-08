@@ -1,0 +1,99 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.web
+#1 transferring dockerfile: 1.02kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:20-alpine
+#2 ...
+
+#3 [internal] load metadata for docker.io/library/nginx:1.27-alpine
+#3 DONE 1.9s
+
+#2 [internal] load metadata for docker.io/library/node:20-alpine
+#2 DONE 1.9s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 450B 0.0s done
+#4 DONE 0.0s
+
+#5 [runner 1/4] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#5 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.0s done
+#5 DONE 0.0s
+
+#6 [builder 1/8] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#6 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 33.68kB 1.6s done
+#7 DONE 2.1s
+
+#8 [builder 4/8] COPY apps/api/package.json ./apps/api/
+#8 CACHED
+
+#9 [builder 5/8] COPY apps/web/package.json ./apps/web/
+#9 CACHED
+
+#10 [builder 2/8] WORKDIR /app
+#10 CACHED
+
+#11 [builder 3/8] COPY package.json package-lock.json ./
+#11 CACHED
+
+#12 [builder 6/8] RUN npm ci
+#12 CACHED
+
+#13 [builder 7/8] COPY . .
+#13 DONE 0.9s
+
+#14 [builder 8/8] RUN npm run build:web
+#14 1.528
+#14 1.528 > memoroute@0.1.0 build:web
+#14 1.528 > npm run build --workspace=@lector/web
+#14 1.528
+#14 1.705
+#14 1.705 > @lector/web@0.1.0 build
+#14 1.705 > tsc -b && vite build
+#14 1.705
+#14 17.79 vite v8.4.1 building client environment for production...
+#14 17.81 transforming...
+#14 19.54 ✓ 2334 modules transformed.
+#14 21.26 rendering chunks...
+#14 22.32 computing gzip size...
+#14 22.33 dist/index.html                                 0.87 kB │ gzip:   0.47 kB
+#14 22.33 dist/assets/index-B2zPoWbD.css                 94.17 kB │ gzip:  16.25 kB
+#14 22.33 dist/assets/arrow-left-BDT8ut-B.js              0.19 kB │ gzip:   0.17 kB
+#14 22.33 dist/assets/file-text-Cra1Meh_.js               0.41 kB │ gzip:   0.26 kB
+#14 22.33 dist/assets/AddSubjectButton-Dk1zTFk0.js        3.15 kB │ gzip:   1.40 kB
+#14 22.33 dist/assets/RevisionCalendarPage-wgzWx7wI.js    3.58 kB │ gzip:   1.52 kB
+#14 22.33 dist/assets/evaluations.api-CpzYJOQ3.js         3.93 kB │ gzip:   1.79 kB
+#14 22.33 dist/assets/Analytics-C600L51x.js              10.21 kB │ gzip:   3.78 kB
+#14 22.33 dist/assets/SubjectResources-DmKSsVfg.js       14.43 kB │ gzip:   4.35 kB
+#14 22.33 dist/assets/StudentCalendar-Uep7S5Zn.js        18.99 kB │ gzip:   5.61 kB
+#14 22.33 dist/assets/Dashboard-gp6h8p7e.js              35.30 kB │ gzip:  11.67 kB
+#14 22.33 dist/assets/StudentFlow-Dvzxe1Pa.js            38.45 kB │ gzip:  11.15 kB
+#14 22.33 dist/assets/index-0Yt3G2M_.js                 428.99 kB │ gzip: 136.28 kB
+#14 22.33
+#14 22.35 ✓ built in 4.56s
+#14 DONE 22.9s
+
+#15 [runner 2/4] RUN rm /etc/nginx/conf.d/default.conf
+#15 CACHED
+
+#16 [runner 3/4] COPY apps/web/nginx.conf /etc/nginx/conf.d/mindecho.conf
+#16 CACHED
+
+#17 [runner 4/4] COPY --from=builder /app/apps/web/dist /usr/share/nginx/html
+#17 DONE 0.2s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 0.3s done
+#18 exporting manifest sha256:43bb7d232861defafc21fb990e9faedea7aab358fcb6e21c454c01b97b98f7aa done
+#18 exporting config sha256:9597820fd30cdf725c1ac3167765c99b264c71ae16e17e7b8963c1ccab88e710 done
+#18 exporting attestation manifest sha256:2f36566e711ee010c4722c22fa72e0852e83ac1ff3ad9f3093fdfe04a9713f76 0.0s done
+#18 exporting manifest list sha256:69c2321aed1b7f84072bf621c5644b5bb204483ce9ef023c6ad4cf7fe7f96cce done
+#18 naming to docker.io/library/mindecho-retention-web:qa done
+#18 unpacking to docker.io/library/mindecho-retention-web:qa 0.1s done
+#18 DONE 0.4s

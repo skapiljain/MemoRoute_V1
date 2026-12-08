@@ -1,0 +1,17 @@
+# Retention feature evidence
+
+See [RETENTION_DECAY_REPORT.md](../../RETENTION_DECAY_REPORT.md) and [case-register.md](case-register.md). Fixtures are synthetic and isolated; model estimates are a documented heuristic.
+
+- `api-final*` and `coverage/`: full 164-case API regression and actual coverage.
+- `api-first*`: initial compatibility assertion failure, corrected for the additive API contract.
+- `memory-tests-initial*`: initial 14-case run with a calendar-range expectation error; the final full suite includes 15 passing memory cases.
+- `chromium-before-fixture-correction*`: achieved-score probe expected the wrong fixture calibration; corrected without changing product scores.
+- `*-initial-pass*`: retained earlier passing browser iterations before final summary, responsive and visibility refinements.
+- `chromium.json`, `firefox.json`, `webkit.json`: final 19/17/17 passing defined cases, plus one raw Chrome lifecycle measurement. `final-status.json` records the counting policy.
+- `*-estimates.json`: real HTTP values from topic, subject, history and dashboard responses for the isolated seven-day fixture.
+- `*-decay-desktop.png`, `*-decay-mobile.png`, `*-after-review.png`: actual rendered curve screenshots. Desktop and mobile layout reviewed.
+- `accessibility.json`: eight-page automated scan, zero violations.
+- Build/lint/Docker/spec logs: completed checks, without a deployment or registry push.
+- `verification.json`: final branch/diff/evidence hygiene and runtime cleanup review.
+
+Earlier incomplete/failed method results remain distinct from the final passing matrix. No real account credentials or uploaded user material are intended in this directory.

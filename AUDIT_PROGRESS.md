@@ -1,3 +1,31 @@
+# Current project checkpoint — retention feature
+
+Branch: `feat/retention-decay-curve`, created from latest merged `origin/main` (`9f22538`). The earlier audit PR #12 is merged. This feature branch has not been published or deployed; `testing_prompt.txt` remains preserved and untracked.
+
+## Completed feature work
+
+- [Root plan](RETENTION_DECAY_PLAN.md), commit `938be04`.
+- `a09a529`: versioned half-life model, immutable review/membership events, cached topic anchors, idempotent migration, additive API metadata and projected history, retirement of destructive daily subtraction, and API regressions.
+- `32d165c`: responsive smooth SVG curve, separate recorded/estimated results, consistent topic/subject/dashboard/calendar displays, visible-only five-minute/focus refresh, and browser regressions.
+- 164/164 API tests in 29 files; 53/53 defined browser case/environment executions (Chrome 19, Firefox 17, WebKit 17). Zero final failures/skips. Eight-page automated accessibility scan: zero violations; graph keyboard/mobile interactions also checked.
+- API line coverage 73.17%, statements 71.50%, branches 59.89%, functions 79.56%. API/web builds, Node 20/nginx QA image builds and OpenAPI checks pass. Lint has zero errors and the same 51 warnings.
+- Model and event behavior checked with isolated fixtures: 80% at a seven-day half-life becomes 40% after seven days; completed quizzes reset to achieved scores, not automatically 100%; partial quizzes do not reset; recorded grades and inactive review dates remain unchanged; moves/deletions retain history; another subject's test markers are excluded.
+- [Feature report](RETENTION_DECAY_REPORT.md) and [evidence index](artifacts/retention/README.md) include raw logs, coverage, screenshots, model assumptions, test-method corrections and rollout limitations.
+
+## Completion review — 2026-12-09
+
+Resumed after the final documentation commit was interrupted by a trailing blank line in the retained API build log. Normalized log endings, verified that feature source files are unchanged, read back all saved passing results (164 API and 53 browser cases), and checked report/evidence links. No completed tests, paid-provider calls or deployments were repeated. The final documentation/evidence commit completes the local implementation handoff; identify it with `git log -1 --oneline`.
+
+## Resumption and remaining actions
+
+The accepted feature implementation and feasible local verification are complete. Current runtime containers/data were not replaced or migrated. Only isolated QA databases were migrated, and local QA images remain cached. No paid provider requests or external image/source publishing occurred.
+
+Do not repeat unchanged tests or paid requests without a relevant change/failure. Deployment/live migration and remote publication require a separate task. Before a later deployment, validate the additive startup migration in an authorized staging copy, keep the destructive older worker disabled on rollback, and verify index/startup/finalization health. Empirical model calibration, real-device/assistive-technology acceptance and prior external release gates remain outside this local acceptance. The half-life strength mapping is an explicit heuristic, not a trained human-recall prediction.
+
+## Earlier audit checkpoint (historical)
+
+The following audit record is retained as history. Statements about an unpublished audit branch or pending PR review predate the now-merged PR #12.
+
 # QA audit progress — latest checkpoint
 
 Updated 2026-12-08. Branch: `audit/full-project-qa`. Original baseline `95aad2a`; previous checkpoint `b5ed08e`. The user's `testing_prompt.txt` is preserved and untracked. The source audit branch is now published in PR #12; main remains unchanged pending required review. No project image registry push occurred. The December 8 frontend-only local update is recorded below.
