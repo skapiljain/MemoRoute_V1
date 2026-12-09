@@ -1,5 +1,15 @@
 export interface ChartCoordinate { x: number; y: number }
 
+/** Visual connectors before modeled history begins; original samples and gaps stay intact. */
+export function historicalLineSamples<T extends { at: string; score: number | null }>(recorded: T[], modeled: T[]): T[] {
+  const firstEstimate = modeled.find(p => p.score !== null && Number.isFinite(p.score) && Number.isFinite(Date.parse(p.at)))
+  if (!firstEstimate) return []
+  const boundary = Date.parse(firstEstimate.at)
+  const earlier = recorded.filter(p => Number.isFinite(Date.parse(p.at)) && Date.parse(p.at) < boundary)
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+  return earlier.some(p => p.score !== null && Number.isFinite(p.score)) ? [...earlier, firstEstimate] : []
+}
+
 const move = (point: ChartCoordinate) => `M ${point.x} ${point.y}`
 const line = (point: ChartCoordinate) => `L ${point.x} ${point.y}`
 const bound = (value: number, a: number, b: number) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), value))

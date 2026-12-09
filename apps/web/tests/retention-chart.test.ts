@@ -1,7 +1,34 @@
 import { describe, expect, it } from 'vitest'
-import { activeChartDomain, chartLinePath } from '../src/lib/retention-chart'
+import { activeChartDomain, chartLinePath, historicalLineSamples } from '../src/lib/retention-chart'
 
 const at = (day: number) => new Date(Date.UTC(2030, 0, day)).toISOString()
+
+describe('Historical line samples', () => {
+  it('connects the original readings, including zero, to the first estimate without mutating data', () => {
+    const history = [35, 13, 0, 38].map((score, i) => ({ at: at(i + 1), score }))
+    const estimates = [{ at: at(9), score: 6 }, { at: at(10), score: 5 }]
+    const before = JSON.stringify({ history, estimates })
+    expect(historicalLineSamples(history, estimates)).toEqual([...history, estimates[0]])
+    expect(JSON.stringify({ history, estimates })).toBe(before)
+  })
+  it('only adds readings before model coverage, sorts dates and preserves missing-value gaps', () => {
+    const earlier = { at: at(1), score: 35 }
+    const gap = { at: at(2), score: null }
+    const estimate = { at: at(4), score: 6 }
+    const history = [{ at: at(5), score: 90 }, gap, earlier, { at: at(4), score: 80 }, { at: 'invalid', score: 20 }]
+    expect(historicalLineSamples(history, [estimate])).toEqual([earlier, gap, estimate])
+    expect(history[0]!.score).toBe(90)
+  })
+  it('does not invent a current value when model samples are absent or invalid', () => {
+    const history = [{ at: at(1), score: 35 }]
+    expect(historicalLineSamples(history, [])).toEqual([])
+    expect(historicalLineSamples(history, [{ at: at(9), score: null }, { at: 'invalid', score: 6 }])).toEqual([])
+  })
+  it('does not draw a connector without an earlier rated reading', () => {
+    expect(historicalLineSamples([{ at: at(1), score: null }], [{ at: at(9), score: 6 }])).toEqual([])
+    expect(historicalLineSamples([{ at: at(9), score: 80 }], [{ at: at(9), score: 6 }])).toEqual([])
+  })
+})
 
 describe('Retention chart geometry', () => {
   it('preserves zero-valued coordinates and stops at the last observation', () => {

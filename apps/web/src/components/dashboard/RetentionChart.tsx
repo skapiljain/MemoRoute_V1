@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { RetentionHistory, RetentionPoint } from '../../lib/api/analytics.api'
 import { retentionLabel } from '../../lib/retention'
-import { activeChartDomain, chartLinePath } from '../../lib/retention-chart'
+import { activeChartDomain, chartLinePath, historicalLineSamples } from '../../lib/retention-chart'
 
 const THEME_KEY = 'memoroute_chart_theme'
 const palettes = {
@@ -57,6 +57,8 @@ export function RetentionChart({ data }: { data: RetentionHistory }) {
   const y = (score: number) => bottom - score / 100 * (bottom - top)
   const positions = (points: RetentionPoint[]) => points.map(p => valid(p) ? { x: x(p.at), y: y(p.score!) } : null)
   const estimatedPath = chartLinePath(positions(estimates))
+  // Connect earlier saved readings to the first model sample without changing either dataset.
+  const historicalPath = chartLinePath(positions(historicalLineSamples(data.points, projected.length ? projected : future)), true)
   const forecastPath = chartLinePath(positions(forecast))
   const latest = estimates.at(-1) ?? forecast[0]
   const currentEstimate = latest && valid(latest) ? { ...latest, reason: 'Current estimated retention' } : null
@@ -102,7 +104,7 @@ export function RetentionChart({ data }: { data: RetentionHistory }) {
           </div>
         </div>
         <svg viewBox={`0 0 ${width} 310`} className="block w-full" role="group" aria-label="Estimated retention over time. Filled blue points show retention at revision; outlined blue points show recorded history; orange line shows estimated retention. Vertical axis percent; horizontal axis UTC time.">
-          <desc>Earlier readings are shown at their original dates. Filled revision checkpoints meet the orange estimate at completion. Green marks now. The dotted orange line in the shaded future area forecasts no additional revisions. The time scale is continuous across history and forecast.</desc>
+          <desc>A solid orange curve connects earlier recorded readings to the modeled history. Earlier readings keep their original dates and values. Filled revision checkpoints meet the orange estimate at completion. Green marks now. The dotted orange line in the shaded future area forecasts no additional revisions. The time scale is continuous across history and forecast.</desc>
           {hasForecast && <>
             <rect x={x(data.end)} y={top} width={right - x(data.end)} height={bottom - top} fill={colors.forecast} />
             <line data-testid="retention-now-line" x1={x(data.end)} x2={x(data.end)} y1={top} y2={bottom} stroke={colors.green} strokeDasharray="3 4" />
@@ -119,6 +121,7 @@ export function RetentionChart({ data }: { data: RetentionHistory }) {
             <text x={x(new Date(tick).toISOString())} y={bottom + 24} textAnchor={i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle'} fill={colors.muted} fontSize={compact ? 17 : 11}>{shortDate(tick, hours)}</text>
           </g>)}
           <text x={(left + right) / 2} y="299" textAnchor="middle" fill={colors.muted} fontSize={compact ? 15 : 10}>Time (UTC)</text>
+          <path data-testid="historical-retention-path" d={historicalPath} fill="none" stroke={colors.orange} strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           <path data-testid="estimated-retention-path" d={estimatedPath} fill="none" stroke={colors.orange} strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           <path data-testid="forecast-retention-path" d={forecastPath} fill="none" stroke={colors.orange} strokeWidth="2.75" strokeDasharray="1 7" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           {markers.map(marker => {
@@ -140,7 +143,7 @@ export function RetentionChart({ data }: { data: RetentionHistory }) {
         <p>{new Date(domain.start).toLocaleDateString('en', { timeZone: 'UTC', dateStyle: 'medium' })} – {new Date(domain.end).toLocaleDateString('en', { timeZone: 'UTC', dateStyle: 'medium' })}</p>
       </div>
       {hasForecast && <p className="mt-1 text-xs leading-5 text-white/60">Green marks now. The dotted orange line forecasts the next 7 days if you do not complete another revision.</p>}
-      {earlier.length > 0 && <p className="mt-1 text-xs leading-5 text-white/60">Recorded readings keep their saved values. The orange estimate begins when memory tracking started.</p>}
+      {earlier.length > 0 && <p className="mt-1 text-xs leading-5 text-white/60">Recorded readings keep their saved values. Orange connects earlier readings, then follows the retention estimate.</p>}
     </> : <p className="py-12 text-center text-white/60">No retention scores in this period. Complete a test to start your graph.</p>}
     <details className="mt-4"><summary className="w-fit cursor-pointer rounded text-sm text-[#e8c89b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8c89b]">View graph data</summary><div className="overflow-x-auto"><table className="mt-3 min-w-[680px] w-full text-left text-sm [&_th]:pr-4 [&_td]:pr-4"><thead><tr><th>Time (UTC)</th><th>Retention</th><th>Type</th><th>Tested topics</th><th>Event</th></tr></thead><tbody>{tableRows.map((p,i) => <tr key={`${p.series}-${p.at}-${i}`} className="border-t border-white/10"><td className="whitespace-nowrap py-2">{date(p.at)}</td><td>{retentionLabel(p.score)}</td><td>{p.series}</td><td>{p.rated}</td><td>{p.reason}</td></tr>)}</tbody></table></div></details>
   </>
