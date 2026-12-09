@@ -1,5 +1,6 @@
 import { averageRetention, type RetentionEstimate } from '../lib/retention'
 import { useRetentionRefresh } from '../lib/use-retention-refresh'
+import { isCurrentRetentionAccount, notifyRevisionCompleted } from '../lib/retention-updates'
 import { browserTimeZone, calendarDay } from '../lib/calendar-day'
 import {
   createContext,
@@ -217,7 +218,7 @@ function todayDateStr(): string {
 }
 
 export function NotesProvider({ children }: { children: ReactNode }) {
-  const { isAuthenticated, isDemo } = useAuth()
+  const { isAuthenticated, isDemo, user } = useAuth()
   const apiMode = useApi && isAuthenticated && !isDemo
   const shouldPersistLocal = !useApi || isDemo
 
@@ -282,10 +283,13 @@ export function NotesProvider({ children }: { children: ReactNode }) {
   const [timeZone, setTimeZone] = useState(browserTimeZone)
   const [today, setToday] = useState(() => calendarDay())
   const refreshSequence = useRef(0)
+  const revisionNotices = useRef(new Map<string, number>())
+  useEffect(() => { revisionNotices.current.clear() }, [user?.id])
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [refreshError, setRefreshError] = useState<string | null>(null)
-  const retentionTick = useRetentionRefresh()
+  // This provider already awaits its own evaluation refresh; other tabs still invalidate it.
+  const retentionTick = useRetentionRefresh({ listenForLocalRevisions: false })
   const [dashboardStats, setDashboardStats] = useState<{ avgLectorScore: number; totalSessionsToday: number; retentionAverage: number | null }>({
     avgLectorScore: 0,
     totalSessionsToday: 0,
@@ -603,6 +607,13 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         return
       }
 
+      if (!isCurrentRetentionAccount(user?.id)) return
+      const previousCount = notes.find(note => note.id === result.noteId)?.practiceCount
+      const nextCount = result.updatedNoteState.practiceCount
+      const completedRevision = previousCount !== undefined && nextCount > previousCount
+        && nextCount > (revisionNotices.current.get(result.noteId) ?? -1)
+      if (completedRevision) revisionNotices.current.set(result.noteId, nextCount)
+
       setNotes((prev) =>
         prev.map((n) =>
           n.id === result.noteId
@@ -618,9 +629,10 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         ),
       )
 
+      if (completedRevision) notifyRevisionCompleted(user?.id)
       await refreshFromApi()
     },
-    [apiMode, recordPracticeSession, refreshFromApi],
+    [apiMode, notes, recordPracticeSession, refreshFromApi, user?.id],
   )
 
   const avgLectorScore = useMemo(() => {

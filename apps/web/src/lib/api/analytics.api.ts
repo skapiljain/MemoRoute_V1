@@ -4,6 +4,8 @@ export interface RetentionPoint { at: string; score: number | null; rated: numbe
 export interface RetentionHistory {
   retentionEstimate?: RetentionEstimate
   estimatedPoints?: RetentionPoint[]
+  revisionPoints?: RetentionPoint[]
+  forecastPoints?: RetentionPoint[]
   estimatedChange?: number | null
   estimatedFrom?: string | null
   current: { retentionEstimate?: RetentionEstimate; overall: number | null; rated: number; total: number }

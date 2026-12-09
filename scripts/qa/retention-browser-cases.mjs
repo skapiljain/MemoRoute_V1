@@ -59,26 +59,65 @@ export async function runRetentionCases({ page, apiBase, base, scenario, output,
     await page.screenshot({ path: resolve(dirname(output), `${engineName}-decay-mobile.png`), fullPage: true })
     await writeFile(resolve(dirname(output), `${engineName}-estimates.json`), JSON.stringify(values, null, 2) + '\n')
   })
-  await scenario('MEM-02: completing a real quiz resets the curve to its achieved score, with one immutable event', async () => {
+  await scenario('MEM-02: completed revision aligns blue/orange and immediately refreshes another visible tab', async () => {
     assert.ok(noteId)
+    const analyticsTab = await page.context().newPage()
+    let refreshes = 0
+    const trackRefresh = request => { if (request.url().includes('/analytics/retention?')) refreshes++ }
+    try {
+    await analyticsTab.goto(`${base}/analytics`)
+    await analyticsTab.getByRole('combobox').nth(1).selectOption('Memory QA')
+    await analyticsTab.getByRole('heading', { name: 'Memory QA estimated retention', exact: true }).locator('..').getByText('40%', { exact: true }).waitFor()
+    await analyticsTab.waitForLoadState('networkidle')
+    // Model a second visible window; headless tab activation is not a physical multi-window setup.
+    await analyticsTab.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, value: false }))
+    analyticsTab.on('request', trackRefresh)
+    const automaticallyRefreshed = analyticsTab.waitForResponse(r => r.url().includes('/analytics/retention?') && r.status() === 200)
+    void automaticallyRefreshed.catch(() => {}) // The original awaited promise still reports failures; cleanup may close the page first.
     await page.goto(`${base}/practice/${noteId}`)
     await page.getByRole('button', { name: 'Start 3 questions', exact: true }).click()
     for (let i=0;i<3;i++) {
       await page.getByLabel('Your answer').fill('Smaller keys go into the left subtree and larger keys into the right. Inorder traversal yields sorted keys.')
       await page.getByRole('button', { name: 'Evaluate answer', exact: true }).click()
       await page.getByText('Answer saved', { exact: false }).waitFor()
+      if (i < 2) assert.equal(refreshes, 0, 'partial answers must not invalidate retention')
       await page.getByRole('button', { name: i === 2 ? 'See results' : 'Next question', exact: true }).click()
     }
     await page.getByRole('heading', { name: 'Practice complete', exact: true }).waitFor()
     const note = await Note.findById(noteId.replace('note_', '')).orFail()
+    await automaticallyRefreshed
+    const revisionSelector = `[data-series="revision"][data-at="${note.reviewCompletedAt.toISOString()}"]`
+    const liveDot = analyticsTab.locator(revisionSelector)
+    await liveDot.waitFor()
+    assert.equal(Number(await liveDot.getAttribute('data-score')), note.retentionHealth)
     assert.ok(note.retentionHealth > 40 && note.retentionHealth < 100); assert.equal(note.memoryState.score, note.retentionHealth)
     assert.equal(await RetentionMemoryEvent.countDocuments({ noteId: note._id, kind: 'review' }), 2)
     await page.goto(`${base}/analytics`); await selectSubject()
     assert.equal(await metric().getByText(`${Math.round(note.retentionHealth)}%`, { exact: true }).count(), 1)
     const history = await page.evaluate(async apiBase => (await fetch(`${apiBase}/analytics/retention?range=30&subject=Memory%20QA`, { headers: { Authorization: `Bearer ${localStorage.getItem('memoroute_token')}` } })).json(), apiBase)
     assert.ok(history.estimatedPoints.some((p,i,a) => i > 0 && p.kind === 'review' && p.at === a[i-1].at && p.score > a[i-1].score))
+    const checkpoint = history.revisionPoints.find(p => p.at === note.reviewCompletedAt.toISOString())
+    assert.equal(checkpoint.score, note.retentionHealth)
+    assert.ok(history.estimatedPoints.some(p => p.kind === 'review' && p.at === checkpoint.at && p.score === checkpoint.score))
+    assert.equal(history.forecastPoints[0].score, history.retentionEstimate.score)
+    assert.equal(await page.getByTestId('recorded-retention-path').count(), 0)
+    assert.equal(Number(await page.locator(revisionSelector).getAttribute('data-score')), note.retentionHealth)
     assert.ok(history.retentionEstimate.score < 100)
     await page.screenshot({ path: resolve(dirname(output), `${engineName}-after-review.png`), fullPage: true })
+    // Real storage signal, while the recipient is hidden: defer reads until visibility returns.
+    await analyticsTab.waitForLoadState('networkidle')
+    await analyticsTab.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, value: true }))
+    const beforeHidden = refreshes
+    await page.evaluate(async () => {
+      const { notifyRevisionCompleted } = await import('/src/lib/retention-updates.ts')
+      notifyRevisionCompleted(JSON.parse(localStorage.getItem('memoroute_auth')).id)
+    })
+    await new Promise(resolve => setTimeout(resolve, 200))
+    assert.equal(refreshes, beforeHidden)
+    const visibleRefresh = analyticsTab.waitForResponse(r => r.url().includes('/analytics/retention?') && r.status() === 200)
+    await analyticsTab.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: false }); document.dispatchEvent(new Event('visibilitychange')) })
+    await visibleRefresh
+    } finally { analyticsTab.off('request', trackRefresh); await analyticsTab.close() }
   })
   await scenario('MEM-03: visible five-minute polling refreshes estimates and hidden tabs pause it', async () => {
     await page.clock.install()
