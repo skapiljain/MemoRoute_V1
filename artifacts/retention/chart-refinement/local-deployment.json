@@ -1,0 +1,27 @@
+{
+  "verifiedAt": "2026-12-09T01:58:44.661Z",
+  "url": "http://localhost/analytics",
+  "status": "PASS",
+  "web": {
+    "id": "0cb25ed1a44da3f73cff0164e30c3a726a3d80e3af600122d26799d16c6d0486",
+    "image": "sha256:6cb9862b0615edd8e4c775b7423aadb7a4ddb6b408649cf2ba2b5ec420ad3771"
+  },
+  "api": {
+    "id": "c26d1b2e088ef275527d71be9191c747ad039d88ca8f0d00923f2e685e7d4992",
+    "image": "sha256:0e1b4e4ee3b90934005004dd091018991e4f65ce4e2cc53a0010cb8fd972ba38"
+  },
+  "mongo": {
+    "id": "2018b08574972ba3951aaea33855d05f402c940a6ac9087b873cfb81d6998f44",
+    "image": "sha256:ff35930c973ac3b35e0a8cd41b565f7ed2384237e3c498186fdc5a3795cfde25"
+  },
+  "apiContainerUnchanged": true,
+  "mongoContainerUnchanged": true,
+  "entryAsset": "/assets/index-C3YiyfNl.js",
+  "analyticsFile": "Analytics-qwolNdWm.js",
+  "servedBundleMatchesProductionPackage": true,
+  "analyticsSha256": "19adda453333a90bbfa170b89c06b6e0e51a7a9f4f1887837e1480db781fea69",
+  "healthStatus": "ok",
+  "database": "connected",
+  "livenessStatus": 200,
+  "rollbackImage": "mindecho-web:before-reference-chart"
+}

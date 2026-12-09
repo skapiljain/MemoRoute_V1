@@ -1,5 +1,7 @@
 # Retention decay feature — implementation and verification
 
+**Latest refinement, 2026-12-09:** `aa1c69c` implements the supplied visual reference: light canvas, smooth solid blue recorded history, orange modeled retention, outlined markers and cropped leading time. Sparse estimates, null gaps, review jumps and zero values remain truthful. [77 passing focused checks and deployment evidence](artifacts/retention/chart-refinement/README.md). Frontend updated at `http://localhost/analytics`; this supersedes the original no-deployment statement below. API/database unchanged by this chart update.
+
 Completed on `feat/retention-decay-curve`, based on `origin/main` merge `9f22538`. Root design: [RETENTION_DECAY_PLAN.md](RETENTION_DECAY_PLAN.md). No feature branch push, merge, deployment or running-user database migration was performed. The earlier audit PR #12 is merged into main and is included in this baseline.
 
 ## Implemented behavior

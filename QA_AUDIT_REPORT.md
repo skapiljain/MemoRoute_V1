@@ -1,5 +1,7 @@
 # QA audit report
 
+Latest focused correction (2026-12-09): **QA-037**, stepped/poorly spaced retention graph, verified in `aa1c69c`. [Reference-style graph, 77 passing focused checks and local deployment evidence](artifacts/retention/chart-refinement/README.md). Earlier comprehensive results below remain historical snapshots.
+
 Latest focused correction (2026-12-08): [owned-only subjects and resource association](artifacts/qa/owned-subjects/README.md), 42/42 browser case executions and 1/1 targeted API case pass; local frontend updated. Prior [dropdown fix](artifacts/qa/subject-dropdown/README.md) is retained as history. Prior continuation: [DEEP_TESTING_REPORT.md](DEEP_TESTING_REPORT.md). Earlier follow-up: [FURTHER_TESTING_REPORT.md](FURTHER_TESTING_REPORT.md). Initial audit evidence below is retained; follow-up outcomes supersede the earlier testing limitations.
 
 Initial audit completed for the locally accessible scope at 2026-12-06 10:43 IST. Branch: `audit/full-project-qa`; baseline: `95aad2a`. No audit commits were pushed or merged. User input `testing_prompt.txt` remains untracked and preserved.
@@ -21,7 +23,7 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 
 ## Defect summary
 
-36 root-cause findings: High 15, Medium 18, Low 3. 35 are verified within the documented local scope; QA-020 still requires real Jenkins/registry acceptance. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed. The deep continuation adds QA-031–034; 149 API tests and 64 browser case/environment results pass. API line coverage is 72.29%; builds and QA Docker image builds pass, and lint retains 51 warnings.
+37 root-cause findings: High 15, Medium 18, Low 4. 36 are verified within the documented local scope; QA-020 still requires real Jenkins/registry acceptance. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed. The deep continuation adds QA-031–034; its historical 149 API tests and 64 browser case/environment results pass. Historical API line coverage is 72.29%; builds and QA Docker image builds pass, and lint retains 51 warnings. QA-037 focused results are linked above.
 
 | Bug ID | Module | Bug description/root cause | Severity | Priority | Fix summary | Status | Commit reference |
 |---|---|---|---|---|---|---|---|
@@ -61,8 +63,13 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 | QA-034 | Voice evaluation | Editing the transcript does not change the evaluated answer; the client omits it and service overwrites supplied text. | Medium | P2 | Send and persist confirmed wording after existing STT validation; trim active practice input. | Verified via real browser recording and two API regressions | be76c81 |
 | QA-035 | New topic subject dropdown | The datalist filters suggestions by the current input, hiding other saved subjects. | Low | P3 | Use a fully populated native select with an explicit label and an Add a new subject option. | Verified: 13/13 cases in each of Chrome, Firefox and WebKit; local frontend updated | e38d1dc |
 | QA-036 | Subject choices / resource association | Built-in defaults, cached notes and arbitrary URL values appeared as subject choices without confirming they were saved by this user. | Medium | P2 | Populate from the authenticated subject list only; validate URL selection, handle empty/failure states, keep intentional new-subject entry separate. Verify attachment subject association. | Verified: 42 browser executions and 1 targeted API case; frontend updated locally | 5e4158c |
+| QA-037 | Retention graph presentation | Historical H/V steps, carry-forward and empty leading dates obscure the trend and differ from the supplied line-chart reference. | Low | P3 | Bounded smooth blue connectors, dense orange estimates, outlined markers, light canvas and active date domain; preserve real gaps/timestamps and sparse history. | Verified: 15 frontend tests, 62 browser checks, zero scanned accessibility violations; local web updated | aa1c69c |
 
 ## Detailed reproductions, expected outcomes and retesting
+
+### QA-037 — reference-style retention chart
+
+Reproduce on analytics with several recorded readings and recently activated estimated tracking: historical snapshots appear as a dashed staircase, while the current estimate is compressed into the far edge of an oversized date window. Expected: clear solid lines and outlined points like the supplied reference, preserving genuine timestamps and gaps. Root cause: H/V historical path construction, carrying snapshots through unobserved time and retaining empty leading dates. Scope is presentation; scores/model/scheduling remain unchanged. The fix uses bounded cubic recorded connectors, existing dense estimate samples and the active data range, with visible keyboard focus and original prior-reading timestamps in the table. CHART-01–03, the 15 pure frontend cases and existing MEM-01–03 verify the change in three browser engines. [Results, screenshots, limits and local deployment verification](artifacts/retention/chart-refinement/README.md). Status: verified, source commit `aa1c69c`.
 
 ### QA-001: Billing/webhooks
 

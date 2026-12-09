@@ -1,3 +1,13 @@
+# Retention chart reference refinement — latest checkpoint
+
+2026-12-09, branch `feat/retention-decay-curve`, source commit `aa1c69c`: implemented the supplied reference with smooth blue connectors, orange modeled samples, outlined markers, a light canvas and cropped leading time. Sparse history, null gaps, zero values, exact test jumps, original opening timestamps and visible keyboard focus are covered.
+
+Completed: 15/15 frontend tests and 62/62 browser checks (Chrome 22, Firefox 20, WebKit 20), zero scanned accessibility violations, passing web build/API type check/frontend Docker build. Lint retains 51 warnings, zero errors. [Evidence and reproduction](artifacts/retention/chart-refinement/README.md).
+
+Frontend updated and verified at `http://localhost/analytics` (port 80). API/MongoDB container IDs are unchanged by this update. Rollback image: `mindecho-web:before-reference-chart`. No remote push/merge or registry publication. This refinement and feasible focused checks are complete; prior external/manual gates remain. Preserve untracked `photos/` and `testing_prompt.txt`; do not repeat unchanged checks.
+
+Earlier deployment statements below are historical; this frontend update supersedes their claim that no current container was replaced.
+
 # Current project checkpoint — retention feature
 
 Branch: `feat/retention-decay-curve`, created from latest merged `origin/main` (`9f22538`). The earlier audit PR #12 is merged. This feature branch has not been published or deployed; `testing_prompt.txt` remains preserved and untracked.
