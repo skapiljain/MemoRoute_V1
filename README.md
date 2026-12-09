@@ -304,7 +304,7 @@ QA_EXTRA_CHECKS=true QA_RETENTION_CHECKS=true QA_CHART_CHECKS=true \
 
 Set `QA_BROWSER=firefox` or `QA_BROWSER=webkit` for the other installed engines. Use fresh output directories to preserve recorded evidence.
 
-Recorded local results from **December 9, 2026**: [167 passing API cases](artifacts/retention/revision-series/README.md), and [27 frontend cases plus 68 browser case/environment executions](artifacts/retention/continuous-history/README.md). These are dated verification records, not a claim that every external integration or device has been accepted. See [AUDIT_PROGRESS.md](AUDIT_PROGRESS.md), [QA_AUDIT_REPORT.md](QA_AUDIT_REPORT.md) and [TESTING_REPORT.md](TESTING_REPORT.md) for the current checkpoint, limitations and historical coverage.
+Recorded local results from **December 9, 2026**: [167 passing API cases](artifacts/retention/revision-series/README.md), and [27 frontend cases plus 68 browser case/environment executions](artifacts/retention/continuous-history/README.md). These are dated verification records, not a claim that every external integration or device has been accepted. See [AUDIT_PROGRESS.md](AUDIT_PROGRESS.md), [QA_AUDIT_REPORT.md](docs/QA_AUDIT_REPORT.md) and [TESTING_REPORT.md](TESTING_REPORT.md) for the current checkpoint, limitations and historical coverage.
 
 ## Infrastructure and current limits
 
@@ -330,7 +330,7 @@ Current limitations:
 ## Further documentation
 
 - [Current audit checkpoint](AUDIT_PROGRESS.md)
-- [Retention design](RETENTION_DECAY_PLAN.md) and [implementation/verification](RETENTION_DECAY_REPORT.md)
+- [Retention design](docs/RETENTION_DECAY_PLAN.md) and [implementation/verification](RETENTION_DECAY_REPORT.md)
 - [Verification evidence index](artifacts/retention/README.md)
 - [Revision planning notes](docs/DynamicRevisionPlan.md)
 - [Product background](docs/PRODUCT.md)
