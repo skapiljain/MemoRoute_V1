@@ -336,3 +336,11 @@ Current limitations:
 - [Product background](docs/PRODUCT.md)
 
 Design and older audit documents include historical plans; current source and the latest checkpoint determine implemented behavior.
+
+## Project Overview
+
+MemoRoute is an adaptive spaced retention learning system designed to improve knowledge retention through personalized learning techniques.
+
+The system allows users to upload or create study notes, explain concepts using text or voice, and receive AI-powered feedback through the LECTOR engine.
+
+It aims to help students identify gaps in their understanding and improve long-term memory retention.
