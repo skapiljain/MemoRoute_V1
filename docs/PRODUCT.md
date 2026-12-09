@@ -1,4 +1,12 @@
-# LECTOR (MindEcho) — Product & Backend Developer Handover Specification
+# LECTOR (MindEcho) — Historical Product & Backend Developer Handover
+
+> **Historical reference:** This document records an earlier product and
+> implementation proposal. Its API examples, route map, local-storage details,
+> technology choices, and developer checklist are not authoritative descriptions
+> of the current application. For implemented routes and behavior, see the
+> repository-root [README](../README.md); for the current API contract, see the
+> [OpenAPI specification](../apps/api/openapi/spec.yaml). Follow the README for
+> setup instructions.
 
 ## 1. Executive Product Overview
 
