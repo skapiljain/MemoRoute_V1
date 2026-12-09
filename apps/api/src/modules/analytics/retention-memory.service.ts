@@ -4,6 +4,7 @@ import { scoreInterval } from './revision-policy.js'
 import { Note, type NoteDocument } from '../../models/Note.js'
 import { RetentionMemoryEvent } from '../../models/RetentionMemoryEvent.js'
 import { estimateMemory, estimateResult, initialMemory, RETENTION_MODEL_VERSION, type MemoryAnchor } from './retention-estimate.js'
+import type { RetentionForecastPoint } from './analytics.schemas.js'
 
 async function insertEvent(note: Pick<NoteDocument, '_id' | 'userId' | 'subject' | 'title'>, eventKey: string, kind: 'baseline' | 'review' | 'move' | 'delete', at: Date, state: MemoryAnchor) {
   await RetentionMemoryEvent.init()
@@ -115,4 +116,17 @@ export async function estimatedHistory(userId: string, start: Date | undefined, 
   const first = points.find(p => p.score !== null)?.score
   const last = points.at(-1)?.score
   return { subjectChanges: Object.fromEntries([...firstSubjectScores].map(([name, first]) => [name, lastSubjectScores.has(name) ? Math.round((lastSubjectScores.get(name)! - first) * 100) / 100 : null])), estimatedPoints: points, estimatedChange: first != null && last != null ? Math.round((last - first) * 100) / 100 : null, estimatedFrom: beginning.toISOString() }
+}
+
+/** Future-only projection from current anchors, assuming no additional completed reviews. */
+export async function forecastHistory(userId: string, now: Date, subject?: string): Promise<RetentionForecastPoint[]> {
+  const notes = await Note.find({ userId, ...(subject ? { subject } : {}), practiceCount: { $gt: 0 } })
+  // Freeze unknown legacy baselines at now; never re-anchor them at each forecast sample.
+  const anchors = notes.map(note => note.memoryState ?? initialMemory(note, now))
+  if (!anchors.length) return []
+  return Array.from({ length: 169 }, (_, hour) => {
+    const at = new Date(now.getTime() + hour * 3_600_000)
+    const score = anchors.reduce((sum, anchor) => sum + estimateMemory(anchor, at), 0) / anchors.length
+    return { at: at.toISOString(), score: estimateResult(score, at).score!, rated: anchors.length, kind: 'forecast', reason: 'Forecast assuming no more revisions' }
+  })
 }

@@ -1,4 +1,5 @@
-import { syncMemoryMembership, estimatedHistory } from './retention-memory.service.js'
+import { syncMemoryMembership, estimatedHistory, forecastHistory } from './retention-memory.service.js'
+import type { RetentionRevisionPoint } from './analytics.schemas.js'
 import { estimateTopics } from './retention-estimate.js'
 import { randomUUID } from 'node:crypto'
 import { Note } from '../../models/Note.js'
@@ -21,7 +22,7 @@ export async function retentionState(userId: string, now = new Date()) {
 export async function recordRetention(userId: string, reason: string, eventKey: string = randomUUID(), at = new Date()) {
   await syncMemoryMembership(userId, at)
   if (await RetentionSnapshot.exists({ userId, eventKey })) return
-  const state = await retentionState(userId)
+  const state = await retentionState(userId, at)
   try { await RetentionSnapshot.updateOne({ userId, eventKey }, { $setOnInsert: { ...state, at, reason } }, { upsert: true }) } catch (error) {
     if ((error as { code?: number }).code !== 11000) throw error
   }
@@ -38,10 +39,11 @@ export async function initializeAnalytics() {
 export async function getRetentionHistory(userId: string, range: string, subject?: string, now = new Date()) {
   const start = range === 'all' ? undefined : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - Number(range) + 1))
   const filter = { userId, at: { ...(start ? { $gte: start } : {}), $lte: now } }
-  const [current, records, opening, projected] = await Promise.all([
+  const [current, records, opening, projected, forecastPoints] = await Promise.all([
     retentionState(userId, now), RetentionSnapshot.find(filter).sort({ at: 1, _id: 1 }),
     start ? RetentionSnapshot.findOne({ userId, at: { $lt: start } }).sort({ at: -1, _id: -1 }) : null,
     estimatedHistory(userId, start, now, subject),
+    forecastHistory(userId, now, subject),
   ])
   const point = (row: NonNullable<typeof opening>) => {
     const selected = subject ? row.subjects.find(s => s.name === subject) : null
@@ -52,7 +54,10 @@ export async function getRetentionHistory(userId: string, range: string, subject
   const first = openingPoint ?? points[0]
   const last = points.at(-1) ?? openingPoint
   const change = first?.score != null && last?.score != null && (openingPoint ? points.length > 0 : points.length > 1) ? last.score - first.score : null
-  return { ...projected, retentionEstimate: subject ? current.subjects.find(s => s.name === subject)?.retentionEstimate ?? estimateTopics([], now) : current.retentionEstimate, current, opening: openingPoint, points, change, start: start?.toISOString() ?? null, end: now.toISOString(),
+  // Reuse the selected aggregate at the exact post-review boundary, without changing raw history.
+  const revisionPoints: RetentionRevisionPoint[] = projected.estimatedPoints.filter(p => p.kind === 'review' && p.score !== null)
+    .map(p => ({ ...p, score: p.score!, kind: 'review', reason: `Retention at revision · ${p.reason}` }))
+  return { ...projected, revisionPoints, forecastPoints, retentionEstimate: subject ? current.subjects.find(s => s.name === subject)?.retentionEstimate ?? estimateTopics([], now) : current.retentionEstimate, current, opening: openingPoint, points, change, start: start?.toISOString() ?? null, end: now.toISOString(),
     completedTests: records.filter(r => r.reason === 'Completed test').length,
     subjects: current.subjects.map(s => {
       const initial = opening?.subjects.find(v => v.name === s.name) ?? records[0]?.subjects.find(v => v.name === s.name)

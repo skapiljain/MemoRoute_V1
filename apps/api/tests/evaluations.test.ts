@@ -3,6 +3,9 @@ import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app.js'
 import { Evaluation } from '../src/models/Evaluation.js'
 import { PipelineRun } from '../src/models/PipelineRun.js'
+import { RetentionMemoryEvent } from '../src/models/RetentionMemoryEvent.js'
+import { RetentionSnapshot } from '../src/models/RetentionSnapshot.js'
+import { getRetentionHistory } from '../src/modules/analytics/retention-history.service.js'
 import { submitFeynmanEvaluation } from '../src/modules/evaluations/evaluations.service.js'
 import * as ports from '../src/shared/ports/index.js'
 import { registerTestUser } from './helpers/auth.js'
@@ -82,6 +85,13 @@ describe('Evaluations API (Phase 4)', () => {
     })
     expect(savedEvaluation?.lectorScore).toBe(body.lectorScore)
     expect(savedEvaluation?.retentionImpact?.intervalDays).toBe(body.retentionImpact.intervalDays)
+    const memoryEvent = await RetentionMemoryEvent.findOne({ eventKey: `review:${body.evaluationId}` }).orFail()
+    const snapshot = await RetentionSnapshot.findOne({ eventKey: body.evaluationId }).orFail()
+    expect(snapshot.at).toEqual(memoryEvent.at)
+    const history = await getRetentionHistory(fromPublicUserId(session.user.id).toString(), 'all', undefined, memoryEvent.at)
+    expect(history.points.find(p => p.reason === 'Completed test')?.score).toBe(body.updatedNoteState.retentionHealth)
+    expect(history.estimatedPoints.find(p => p.kind === 'review')?.score).toBe(body.updatedNoteState.retentionHealth)
+    expect(history.retentionEstimate.score).toBe(body.updatedNoteState.retentionHealth)
 
     const run = await PipelineRun.findOne({ refId: body.evaluationId })
     expect(run).toBeTruthy()

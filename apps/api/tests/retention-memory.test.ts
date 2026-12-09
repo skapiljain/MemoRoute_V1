@@ -3,9 +3,10 @@ import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app.js'
 import { Note } from '../src/models/Note.js'
 import { RetentionMemoryEvent } from '../src/models/RetentionMemoryEvent.js'
+import { RetentionSnapshot } from '../src/models/RetentionSnapshot.js'
 import { estimateMemory, estimateTopic, estimateTopics, initialMemory } from '../src/modules/analytics/retention-estimate.js'
 import { estimatedHistory, recordMemoryReview, syncMemoryMembership } from '../src/modules/analytics/retention-memory.service.js'
-import { getRetentionHistory } from '../src/modules/analytics/retention-history.service.js'
+import { getRetentionHistory, recordRetention } from '../src/modules/analytics/retention-history.service.js'
 import { completeRevision } from '../src/modules/analytics/frequency.service.js'
 import { fromPublicUserId } from '../src/shared/utils/user-id.js'
 import { fromPublicNoteId } from '../src/shared/utils/note-id.js'
@@ -119,7 +120,62 @@ describe('Retention memory persistence and history', () => {
     const other = await registerTestUser(app, { email: 'memory-other@test.com' })
     const result = await app.inject({ method: 'GET', url: '/api/v1/analytics/retention?range=all', headers: { authorization: `Bearer ${other.token}` } })
     expect(result.statusCode).toBe(200); expect(result.json().estimatedPoints).toEqual([])
+    expect(result.json().revisionPoints).toEqual([]); expect(result.json().forecastPoints).toEqual([])
     expect(result.json().retentionEstimate.score).toBeNull()
+  })
+  it('aligns revision checkpoints with the post-review aggregate while preserving last-grade history', async () => {
+    const { uid, id } = await fixture()
+    await Note.create({ userId: uid, title: 'Second topic', subject: 'Computer Science', content: 'B', practiceCount: 1, retentionHealth: 80, baseIntervalDays: 7, reviewCompletedAt: day(0) })
+    const foreign = await Note.create({ userId: uid, title: 'Other subject', subject: 'Other', content: 'C', practiceCount: 1, retentionHealth: 90, baseIntervalDays: 14, reviewCompletedAt: day(0) })
+    await syncMemoryMembership(uid, day(0))
+    await recordMemoryReview(foreign, 'other-review', day(3))
+    const answers = [{ correctness: 80, clarity: 80, completeness: 80, lectorScore: 8 }] as Parameters<typeof completeRevision>[3]
+    await completeRevision(uid, id.toString(), 'aggregate-review', answers, day(7))
+    await recordRetention(uid, 'Completed test', 'aggregate-review', day(7))
+    const history = await getRetentionHistory(uid, 'all', 'Computer Science', day(7))
+    // The reviewed topic is 80; the other topic has aged to 40. Their aggregate is 60.
+    expect(history.points.at(-1)?.score).toBe(80)
+    expect(history.revisionPoints).toHaveLength(1)
+    expect(history.revisionPoints[0]).toMatchObject({ at: day(7).toISOString(), score: 60, rated: 2, kind: 'review' })
+    expect(history.revisionPoints[0]?.reason).toContain('Retention at revision')
+    expect(history.estimatedPoints.find(p => p.kind === 'review')).toMatchObject({ at: history.revisionPoints[0]?.at, score: history.revisionPoints[0]?.score, rated: 2 })
+    expect(history.retentionEstimate.score).toBe(60)
+    expect(history.forecastPoints[0]).toMatchObject({ at: day(7).toISOString(), score: 60, rated: 2, kind: 'forecast' })
+    expect(history.forecastPoints.at(-1)).toMatchObject({ at: day(14).toISOString(), score: 30 })
+  })
+  it('forecasts only future time without fabricating earlier estimates or writing review state', async () => {
+    const { uid, id } = await fixture()
+    await syncMemoryMembership(uid, day(7))
+    const before = await Note.findById(id).orFail()
+    const eventCount = await RetentionMemoryEvent.countDocuments({ userId: uid })
+    const snapshotCount = await RetentionSnapshot.countDocuments({ userId: uid })
+    const history = await getRetentionHistory(uid, 'all', undefined, day(7))
+    expect(history.estimatedPoints.every(p => p.at === day(7).toISOString())).toBe(true)
+    expect(history.revisionPoints).toEqual([])
+    expect(history.forecastPoints).toHaveLength(169)
+    expect(history.forecastPoints[0]?.score).toBe(history.retentionEstimate.score)
+    expect(history.forecastPoints[0]?.score).toBe(40)
+    expect(history.forecastPoints.at(-1)).toMatchObject({ at: day(14).toISOString(), score: 20 })
+    for (let i = 0; i < history.forecastPoints.length; i++) {
+      const point = history.forecastPoints[i]!
+      expect(point.kind).toBe('forecast'); expect(point.reason).toContain('assuming no more revisions')
+      expect(Date.parse(point.at)).toBe(day(7).getTime() + i * 3_600_000)
+      if (i > 0) expect(point.score).toBeLessThanOrEqual(history.forecastPoints[i - 1]!.score)
+    }
+    const after = await Note.findById(id).orFail()
+    expect(after.toObject()).toEqual(before.toObject())
+    expect(await RetentionMemoryEvent.countDocuments({ userId: uid })).toBe(eventCount)
+    expect(await RetentionSnapshot.countDocuments({ userId: uid })).toBe(snapshotCount)
+    expect((await getRetentionHistory(uid, 'all', 'Missing', day(7))).forecastPoints).toEqual([])
+  })
+  it('keeps zero-valued forecasts and excludes never-tested defaults', async () => {
+    const { uid, id } = await fixture()
+    await Note.updateOne({ _id: id }, { $set: { retentionHealth: 0 } })
+    await Note.create({ userId: uid, title: 'Untested', subject: 'Computer Science', content: 'D', retentionHealth: 70 })
+    await syncMemoryMembership(uid, day(0))
+    const history = await getRetentionHistory(uid, 'all', 'Computer Science', day(7))
+    expect(history.forecastPoints).toHaveLength(169)
+    expect(history.forecastPoints.every(p => p.score === 0 && p.rated === 1)).toBe(true)
   })
   it('writes one real completion anchor with the existing schedule and does not re-finalize it on retry', async () => {
     const { uid, id } = await fixture()
