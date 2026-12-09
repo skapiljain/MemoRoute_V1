@@ -49,7 +49,8 @@ export async function runChartCases({ page, base, scenario, output, engineName }
       const forecast = page.getByTestId('forecast-retention-path')
       assert.ok((await forecast.getAttribute('d')).includes('L ')); assert.equal(await forecast.getAttribute('stroke'), '#ff9654')
       assert.equal(fixture.forecastPoints[0].score, fixture.estimatedPoints.at(-1).score)
-      assert.ok((await chart().textContent()).includes('Dec 2, 2026 – Dec 16, 2026'))
+      assert.equal(await chart().locator('[data-series="history"]').count(), 2, 'restore older readings but deduplicate the matching Dec 6 revision')
+      assert.ok((await chart().textContent()).includes('Nov 30, 2026 – Dec 16, 2026'))
       const current = chart().getByRole('button', { name: /Current estimated retention/ })
       await current.focus(); await page.keyboard.press('Enter')
       assert.ok((await chart().locator('[aria-live="polite"]').textContent()).includes('40% estimated'))
@@ -103,6 +104,41 @@ export async function runChartCases({ page, base, scenario, output, engineName }
       await accessibility('light')
       await panel().getByRole('button', { name: 'Dark', exact: true }).click()
       await page.setViewportSize({ width: 390, height: 844 })
+    })
+    await scenario('CHART-05: early saved data remains visible when estimate tracking only begins today', async () => {
+      response = { ...structuredClone(fixture), current: { overall: 38, rated: 1, total: 1 }, retentionEstimate: { ...fixture.retentionEstimate, score: 6 }, revisionPoints: [],
+        points: [point('11-30', 35), point('12-01', 13), { ...point('12-01', 0), at: '2026-12-01T20:00:00.000Z' }, point('12-06', 38, 'Completed test')],
+        estimatedPoints: [point('12-09', 6, 'Current estimate', 'decay')], forecastPoints: sample('12-09', 7, 6, 168, 'forecast') }
+      await page.setViewportSize({ width: 1440, height: 1000 }); await load()
+      assert.equal(await chart().locator('[data-series="history"]').count(), 4)
+      assert.equal(await chart().locator('[data-series="revision"]').count(), 0)
+      assert.equal(await chart().getByText('Last recorded').getByText('38%').count(), 1)
+      assert.ok((await chart().textContent()).includes('Nov 30, 2026 – Dec 16, 2026'))
+      const oldest = chart().locator('[data-series="history"]').first()
+      assert.equal(await oldest.getAttribute('data-at'), at('11-30'))
+      assert.equal(await oldest.locator('[data-point]').getAttribute('cx'), '58')
+      await chart().getByRole('button', { name: /0% recorded last-test average/ }).focus()
+      await page.keyboard.press('Enter')
+      assert.ok((await chart().locator('[aria-live="polite"]').textContent()).includes('0% recorded'))
+      assert.ok(/^M [\d.]+ [\d.]+$/.test(await page.getByTestId('estimated-retention-path').getAttribute('d')), 'no invented earlier orange values')
+      assert.ok((await page.getByTestId('forecast-retention-path').getAttribute('d')).includes('L '))
+      assert.equal(await page.getByTestId('recorded-retention-path').count(), 0)
+      await chart().screenshot({ path: resolve(dirname(output), `${engineName}-history-desktop.png`) })
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.waitForFunction(() => document.querySelector('svg[aria-label^="Estimated retention"]').viewBox.baseVal.width === 480)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+      await chart().screenshot({ path: resolve(dirname(output), `${engineName}-history-mobile.png`) })
+      // Period boundaries remain meaningful: do not pull an out-of-range prior reading onto the plot.
+      response = { ...response, start: at('12-03') }
+      await load()
+      assert.equal(await chart().locator('[data-series="history"]').count(), 1)
+      assert.equal(await chart().locator('[data-series="history"]').getAttribute('data-at'), at('12-06'))
+      // Older readings are still drawn even if no model or forecast is available at all.
+      response = { ...response, estimatedPoints: [], forecastPoints: [] }
+      await load()
+      assert.equal(await chart().locator('[data-series="history"]').count(), 1)
+      assert.equal(await page.getByTestId('estimated-retention-path').getAttribute('d'), '')
+      assert.equal(await page.getByTestId('forecast-retention-path').getAttribute('d'), '')
     })
   } finally { await page.unroute(routePattern); await page.setViewportSize({ width: 390, height: 844 }) }
 }
