@@ -1,8 +1,16 @@
-# LECTOR (MindEcho) — Agile Backend Development Plan
+# LECTOR (MindEcho) — Historical Agile Backend Development Plan
 
-> **Product reference:** [PRODUCT.md](./PRODUCT.md)  
-> **Frontend:** React 19 + Vite (TypeScript) — currently mocked via `localStorage`  
-> **Goal:** Build a backend that is **modular, contract-driven, and change-friendly** so new features (LLM providers, payment gateways, study algorithms) can be swapped or extended without rewriting core logic.
+> **Status:** This is an early implementation roadmap. Its phase checklists,
+> proposed architecture, routes, and `localStorage` migration notes describe the
+> plan at that time; they are not a current project status or implementation
+> contract. For current behavior and routes, see the repository-root
+> [README](../README.md); for the current API contract, see the
+> [OpenAPI specification](../apps/api/openapi/spec.yaml). The linked
+> [product handover](./PRODUCT.md) is also a historical reference.
+
+> **Original goal:** Build a backend that is **modular, contract-driven, and
+> change-friendly** so new features (LLM providers, payment gateways, study
+> algorithms) can be swapped or extended without rewriting core logic.
 
 ---
 
