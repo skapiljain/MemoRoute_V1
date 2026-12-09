@@ -5,11 +5,11 @@ import { activeChartDomain, chartLinePath } from '../../lib/retention-chart'
 
 const THEME_KEY = 'memoroute_chart_theme'
 const palettes = {
-  dark: { background: 'var(--theme-panel)', border: 'var(--glass-border)', text: '#edf0f3', muted: '#a8b1ba', grid: '#343b42', axis: '#798895', blue: '#69b7ff', orange: '#ff9654', badge: '#36291f', badgeText: '#ffb785', forecast: '#ff96540a', focus: '#f3f4f5' },
-  light: { background: '#fbfcfe', border: '#dfe6ed', text: '#283b4b', muted: '#5d7182', grid: '#e2e8ee', axis: '#71818e', blue: '#2478b5', orange: '#e67532', badge: '#fff0e5', badgeText: '#9c4519', forecast: '#e6753208', focus: '#283b4b' },
+  dark: { background: 'var(--theme-panel)', border: 'var(--glass-border)', text: '#edf0f3', muted: '#a8b1ba', grid: '#343b42', axis: '#798895', blue: '#69b7ff', orange: '#ff9654', green: '#4ade80', badge: '#36291f', badgeText: '#ffb785', forecast: '#ff96540a', focus: '#f3f4f5' },
+  light: { background: '#fbfcfe', border: '#dfe6ed', text: '#283b4b', muted: '#5d7182', grid: '#e2e8ee', axis: '#71818e', blue: '#2478b5', orange: '#e67532', green: '#15803d', badge: '#fff0e5', badgeText: '#9c4519', forecast: '#e6753208', focus: '#283b4b' },
 }
 type Theme = keyof typeof palettes
-type Series = 'history' | 'revision' | 'estimated' | 'forecast'
+type Series = 'history' | 'revision' | 'estimated'
 type Marker = { id: string; point: RetentionPoint; series: Series }
 const date = (at: string) => new Date(at).toLocaleString('en', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' })
 const shortDate = (at: number, hours: boolean) => new Date(at).toLocaleString('en', hours
@@ -67,7 +67,6 @@ export function RetentionChart({ data }: { data: RetentionHistory }) {
   const markers: Marker[] = [
     ...projected.filter(p => p.kind !== 'decay' && p.kind !== 'review').map((point, i) => ({ id: `estimated-${point.at}-${i}`, point, series: 'estimated' as const })),
     ...(currentEstimate ? [{ id: 'estimated-current', point: currentEstimate, series: 'estimated' as const }] : []),
-    ...(hasForecast ? [{ id: 'forecast-end', point: lastForecast, series: 'forecast' as const }] : []),
     ...earlier.map((point, i) => ({ id: `history-${point.at}-${i}`, point, series: 'history' as const })),
     // Draw the smaller blue dots above orange so both colors remain visible at a revision.
     ...recorded.map((point, i) => ({ id: `revision-${point.at}-${i}`, point, series: 'revision' as const })),
@@ -81,7 +80,8 @@ export function RetentionChart({ data }: { data: RetentionHistory }) {
     ...(data.opening ? [{ ...data.opening, reason: `Prior reading · ${data.opening.reason}`, series: 'Last-test average' }] : []),
     ...data.points.map(p => ({ ...p, series: 'Last-test average' })),
     ...recorded.map(p => ({ ...p, series: 'Revision checkpoint' })),
-    ...markers.filter(m => m.series === 'estimated' || m.series === 'forecast').map(m => ({ ...m.point, series: m.series === 'forecast' ? 'Forecast' : 'Estimated' })),
+    ...markers.filter(m => m.series === 'estimated').map(m => ({ ...m.point, series: 'Estimated' })),
+    ...(hasForecast ? [{ ...lastForecast, series: 'Forecast' }] : []),
   ].sort((a, b) => a.at.localeCompare(b.at))
 
   return <>
@@ -102,11 +102,11 @@ export function RetentionChart({ data }: { data: RetentionHistory }) {
           </div>
         </div>
         <svg viewBox={`0 0 ${width} 310`} className="block w-full" role="group" aria-label="Estimated retention over time. Filled blue points show retention at revision; outlined blue points show recorded history; orange line shows estimated retention. Vertical axis percent; horizontal axis UTC time.">
-          <desc>Earlier readings are shown at their original dates. Filled revision checkpoints meet the orange estimate at completion. The shaded future area forecasts no additional revisions. The time scale is continuous across history and forecast.</desc>
+          <desc>Earlier readings are shown at their original dates. Filled revision checkpoints meet the orange estimate at completion. Green marks now. The dotted orange line in the shaded future area forecasts no additional revisions. The time scale is continuous across history and forecast.</desc>
           {hasForecast && <>
             <rect x={x(data.end)} y={top} width={right - x(data.end)} height={bottom - top} fill={colors.forecast} />
-            <line x1={x(data.end)} x2={x(data.end)} y1={top} y2={bottom} stroke={colors.axis} strokeDasharray="3 4" />
-            <text x={Math.max(left, x(data.end) - 5)} y={top - 10} textAnchor={x(data.end) - left < 50 ? 'start' : 'end'} fill={colors.muted} fontSize={compact ? 14 : 10}>Now · {shortDate(now, false)}</text>
+            <line data-testid="retention-now-line" x1={x(data.end)} x2={x(data.end)} y1={top} y2={bottom} stroke={colors.green} strokeDasharray="3 4" />
+            <text data-testid="retention-now-label" x={Math.max(left, x(data.end) - 5)} y={top - 10} textAnchor={x(data.end) - left < 50 ? 'start' : 'end'} fill={colors.green} fontSize={compact ? 14 : 10}>Now · {shortDate(now, false)}</text>
             {right - x(data.end) > (compact ? 100 : 65) && <text x={(x(data.end) + right) / 2} y={top - 10} textAnchor="middle" fill={colors.muted} fontSize={compact ? 14 : 10}>Forecast</text>}
           </>}
           {[0,25,50,75,100].map(value => <g key={value}>
@@ -120,10 +120,10 @@ export function RetentionChart({ data }: { data: RetentionHistory }) {
           </g>)}
           <text x={(left + right) / 2} y="299" textAnchor="middle" fill={colors.muted} fontSize={compact ? 15 : 10}>Time (UTC)</text>
           <path data-testid="estimated-retention-path" d={estimatedPath} fill="none" stroke={colors.orange} strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-          <path data-testid="forecast-retention-path" d={forecastPath} fill="none" stroke={colors.orange} strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <path data-testid="forecast-retention-path" d={forecastPath} fill="none" stroke={colors.orange} strokeWidth="2.75" strokeDasharray="1 7" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           {markers.map(marker => {
             const revision = marker.series === 'revision'
-            const color = revision || marker.series === 'history' ? colors.blue : colors.orange
+            const color = marker.id === 'estimated-current' ? colors.green : revision || marker.series === 'history' ? colors.blue : colors.orange
             return <g key={marker.id} data-series={marker.series} data-at={marker.point.at} data-score={marker.point.score} role="button" tabIndex={0} aria-label={describe(marker)} className="group cursor-pointer outline-none" onFocus={() => setFocusedId(marker.id)} onMouseEnter={() => setFocusedId(marker.id)} onClick={() => setFocusedId(marker.id)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setFocusedId(marker.id) } }}>
               <title>{describe(marker)}</title>
               <circle cx={x(marker.point.at)} cy={y(marker.point.score!)} r={compact ? 18 : 12} fill="transparent" />
@@ -139,7 +139,7 @@ export function RetentionChart({ data }: { data: RetentionHistory }) {
         <p>Filled blue dots mark completed revisions; outlined blue dots show earlier recorded readings. Orange shows estimated retention. Values average the tested topics in this view.</p>
         <p>{new Date(domain.start).toLocaleDateString('en', { timeZone: 'UTC', dateStyle: 'medium' })} – {new Date(domain.end).toLocaleDateString('en', { timeZone: 'UTC', dateStyle: 'medium' })}</p>
       </div>
-      {hasForecast && <p className="mt-1 text-xs leading-5 text-white/60">The shaded area forecasts the next 7 days if you do not complete another revision.</p>}
+      {hasForecast && <p className="mt-1 text-xs leading-5 text-white/60">Green marks now. The dotted orange line forecasts the next 7 days if you do not complete another revision.</p>}
       {earlier.length > 0 && <p className="mt-1 text-xs leading-5 text-white/60">Recorded readings keep their saved values. The orange estimate begins when memory tracking started.</p>}
     </> : <p className="py-12 text-center text-white/60">No retention scores in this period. Complete a test to start your graph.</p>}
     <details className="mt-4"><summary className="w-fit cursor-pointer rounded text-sm text-[#e8c89b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e8c89b]">View graph data</summary><div className="overflow-x-auto"><table className="mt-3 min-w-[680px] w-full text-left text-sm [&_th]:pr-4 [&_td]:pr-4"><thead><tr><th>Time (UTC)</th><th>Retention</th><th>Type</th><th>Tested topics</th><th>Event</th></tr></thead><tbody>{tableRows.map((p,i) => <tr key={`${p.series}-${p.at}-${i}`} className="border-t border-white/10"><td className="whitespace-nowrap py-2">{date(p.at)}</td><td>{retentionLabel(p.score)}</td><td>{p.series}</td><td>{p.rated}</td><td>{p.reason}</td></tr>)}</tbody></table></div></details>
