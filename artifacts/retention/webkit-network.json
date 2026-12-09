@@ -1,0 +1,122 @@
+[
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "startup"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-03: topic creation persists chosen attachment"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-04: three-question quiz, refresh resume, completion and calendar"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-10: failed attachment upload retries without duplicating the topic"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-05: all student pages load"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-06: mobile navigation and horizontal layout"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-09: slow session restore keeps protected route"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-11: only owned subjects appear and uploads stay with the chosen subject"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-11: only owned subjects appear and uploads stay with the chosen subject"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-11: only owned subjects appear and uploads stay with the chosen subject"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-11: only owned subjects appear and uploads stay with the chosen subject"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-11: only owned subjects appear and uploads stay with the chosen subject"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-12: subject loading failure retries without invented fallback subjects"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "MEM-01: seven days of inactivity produce a smooth owned-subject curve and consistent estimates"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "MEM-02: completing a real quiz resets the curve to its achieved score, with one immutable event"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "MEM-02: completing a real quiz resets the curve to its achieved score, with one immutable event"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "MEM-03: visible five-minute polling refreshes estimates and hidden tabs pause it"
+  },
+  {
+    "url": "http://127.0.0.1:60262/api/v1/auth/logout",
+    "reason": "cancelled",
+    "phase": "UI-07: logout blocks protected page"
+  },
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap",
+    "reason": "Blocked by Web Inspector",
+    "phase": "UI-07: logout blocks protected page"
+  }
+]

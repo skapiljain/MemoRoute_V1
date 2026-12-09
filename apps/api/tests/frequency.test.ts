@@ -1,8 +1,10 @@
+import { RetentionMemoryEvent } from '../src/models/RetentionMemoryEvent.js'
 import { RetentionSnapshot } from '../src/models/RetentionSnapshot.js'
 import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app.js'
 import { frequencyInterval, subjectRetention, completeRevision } from '../src/modules/analytics/frequency.service.js'
+import { getRetentionHistory } from '../src/modules/analytics/retention-history.service.js'
 import { Note } from '../src/models/Note.js'
 import { Evaluation } from '../src/models/Evaluation.js'
 import { PracticeSession } from '../src/models/PracticeSession.js'
@@ -35,6 +37,8 @@ describe('Revision frequency', () => {
     expect(first.statusCode).toBe(200)
     const partial = await Note.findById(before._id).orFail()
     expect(partial.practiceCount).toBe(0)
+    expect(partial.memoryState).toBeUndefined()
+    expect(await RetentionMemoryEvent.countDocuments({ noteId: before._id })).toBe(0)
     expect(await RetentionSnapshot.countDocuments({ eventKey: session.sessionId })).toBe(0)
     expect(partial.nextReviewDate).toEqual(before.nextReviewDate)
     const active = await app.inject({ method: 'GET', url: `/api/v1/notes/${topic.id}/practice-session/active`, headers })
@@ -52,9 +56,24 @@ describe('Revision frequency', () => {
     const completed = await Note.findById(before._id).orFail()
     expect(completed.repetition).toBe(1)
     expect(completed.baseIntervalDays).toBe(4)
+    expect(completed.memoryState?.score).toBe(66)
+    expect(completed.memoryState?.anchorAt).toEqual(completed.reviewCompletedAt)
+    // Both series use the real completion instant, including immediate reads and retries.
+    const snapshot = await RetentionSnapshot.findOne({ eventKey: session.sessionId }).orFail()
+    expect(snapshot.at).toEqual(completed.reviewCompletedAt)
+    const history = await getRetentionHistory(completed.userId.toString(), 'all', completed.subject, completed.reviewCompletedAt!)
+    expect(history.points.find(p => p.reason === 'Completed test')).toMatchObject({ at: completed.reviewCompletedAt!.toISOString(), score: 66 })
+    expect(history.estimatedPoints.find(p => p.kind === 'review')).toMatchObject({ at: completed.reviewCompletedAt!.toISOString(), score: 66 })
+    expect(history.revisionPoints).toHaveLength(1)
+    expect(history.revisionPoints[0]).toMatchObject({ at: completed.reviewCompletedAt!.toISOString(), score: 66 })
+    expect(history.forecastPoints[0]).toMatchObject({ at: completed.reviewCompletedAt!.toISOString(), score: 66 })
+    expect(history.retentionEstimate.score).toBe(66)
     expect(await Evaluation.countDocuments({ sessionId: session.sessionId })).toBe(3)
     expect((await send(session.questions[2].id)).statusCode).toBe(200)
     expect((await Note.findById(before._id))!.repetition).toBe(1)
+    expect((await Note.findById(before._id))!.memoryState?.anchorAt).toEqual(completed.memoryState?.anchorAt)
+    expect((await RetentionSnapshot.findById(snapshot._id))!.at).toEqual(completed.reviewCompletedAt)
+    expect(await RetentionMemoryEvent.countDocuments({ eventKey: `review:${session.sessionId}` })).toBe(1)
     const subjects = await app.inject({ method: 'GET', url: '/api/v1/subjects', headers })
     expect(subjects.json()[0]).toMatchObject({ retentionScore: 66, ratedTopicCount: 1 })
     // A replay of an old test must never apply it again after a newer test.

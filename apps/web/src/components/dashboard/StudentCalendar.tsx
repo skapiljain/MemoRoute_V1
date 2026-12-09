@@ -1,3 +1,4 @@
+import { retentionLabel } from '../../lib/retention'
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { ImportantDateItem, NoteItem, StudyModeType } from '../../context/NotesContext'
@@ -85,7 +86,7 @@ function DateItemsList({ items, compact = false }: { items: DateItems; compact?:
         <div key={event.id} className={`rounded-md border p-3 ${event.state === 'tentative' ? 'border-dashed border-white/20' : event.state === 'overdue' ? 'border-rose-300/30' : event.state === 'completed' ? 'border-emerald-300/20' : 'border-[#e8c89b]/25'}`}>
           <p className={`text-[10px] font-semibold uppercase tracking-wide ${event.state === 'overdue' ? 'text-rose-300' : event.state === 'completed' ? 'text-emerald-300' : event.state === 'tentative' ? 'text-white/55' : 'text-[#e8c89b]'}`}>{event.state}{event.initialAssessment ? ' · Initial assessment' : ''}</p>
           <p className="mt-1 text-xs font-medium text-white">{event.title}</p>
-          <p className="mt-1 text-[11px] text-white/60">{event.subject} · {event.retentionScore === null ? 'Not assessed' : `${event.retentionScore}% retention`}</p>
+          <p className="mt-1 text-[11px] text-white/60">{event.subject} · {event.state === 'completed' ? `${retentionLabel(event.retentionScore)} last test` : `${retentionLabel(event.retentionEstimate ? event.retentionEstimate.score : event.retentionScore)} estimated now`}</p>
           {!compact && <><p className="mt-2 text-xs leading-5 text-white/60">{event.explanation}</p>
             {event.state === 'overdue' && <p className="mt-1 text-xs text-rose-200">Due {event.date}</p>}
             {event.canPractice && <Link to={`/practice/${event.noteId}`} className="mt-3 inline-block text-xs font-semibold text-[#e8c89b] underline underline-offset-4">{event.initialAssessment ? 'Start assessment' : 'Start revision'}</Link>}
@@ -139,7 +140,7 @@ export function StudentCalendar({
   const from = localDateKey(new Date(year, monthIndex, 1))
   const to = localDateKey(new Date(year, monthIndex + 1, 0))
   // Associate a response with the precise schedule inputs, without keeping mutable props in state.
-  const requestKey = JSON.stringify([from, to, subject, notes.map(n => [n.id, n.updatedAt, n.nextReviewDate, n.practiceCount, n.retentionHealth, n.subject]), importantDates, studyMode, examTargetDate, timeZone, todayKey, retry])
+  const requestKey = JSON.stringify([from, to, subject, notes.map(n => [n.id, n.updatedAt, n.nextReviewDate, n.practiceCount, n.retentionHealth, n.retentionEstimate, n.subject]), importantDates, studyMode, examTargetDate, timeZone, todayKey, retry])
   const [response, setResponse] = useState<{ key: string; data: RevisionCalendar | null; error: string } | null>(null)
   const calendar = response?.key === requestKey ? response.data : null
   const calendarError = response?.key === requestKey ? response.error : ''

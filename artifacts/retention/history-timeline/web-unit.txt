@@ -1,0 +1,5 @@
+
+> @lector/web@0.1.0 test
+> vitest run --reporter=json --outputFile=../../artifacts/retention/history-timeline/web-unit.json
+
+JSON report written to /Users/rajput/Desktop/DEV/MindEcho-version-1/artifacts/retention/history-timeline/web-unit.json

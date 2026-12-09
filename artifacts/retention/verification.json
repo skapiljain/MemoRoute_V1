@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-08T23:46:18.807421+05:30",
+  "branch": "feat/retention-decay-curve",
+  "mainBase": "9f22538",
+  "diffCheckExitCode": 0,
+  "secretReview": {
+    "filesScanned": 76,
+    "configuredValuesCompared": 4,
+    "hits": [],
+    "limitation": "Configured-value and limited token-pattern scan, not an exhaustive secret detector."
+  },
+  "fixtureCleanup": "Host process-name inspection found no QA Node/MongoDB fixtures; no retention QA image is running. Existing application/runtime processes were preserved.",
+  "userTestingPromptUntracked": true,
+  "featureBranchPublished": false,
+  "deploymentPerformed": false,
+  "sourceCommits": [
+    "938be04",
+    "a09a529",
+    "32d165c"
+  ],
+  "completionReview": {
+    "date": "2026-12-09",
+    "sourceUnchangedSinceRecordedRuns": true,
+    "savedApiTestsPassed": 164,
+    "savedBrowserCasesPassed": 53,
+    "reportLinksValid": true,
+    "logEndingsNormalized": true,
+    "testsRerun": false
+  }
+}

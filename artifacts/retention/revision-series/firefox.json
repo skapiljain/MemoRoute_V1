@@ -1,0 +1,110 @@
+[
+  {
+    "name": "UI-01: accessible login controls",
+    "status": "PASS",
+    "durationMs": 52
+  },
+  {
+    "name": "UI-02: register through browser",
+    "status": "PASS",
+    "durationMs": 1614
+  },
+  {
+    "name": "UI-03: topic creation persists chosen attachment",
+    "status": "PASS",
+    "durationMs": 1690
+  },
+  {
+    "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+    "status": "PASS",
+    "durationMs": 1285
+  },
+  {
+    "name": "UI-10: failed attachment upload retries without duplicating the topic",
+    "status": "PASS",
+    "durationMs": 966
+  },
+  {
+    "name": "UI-05: all student pages load",
+    "status": "PASS",
+    "durationMs": 6599
+  },
+  {
+    "name": "UI-06: mobile navigation and horizontal layout",
+    "status": "PASS",
+    "durationMs": 1347
+  },
+  {
+    "name": "UI-09: slow session restore keeps protected route",
+    "status": "PASS",
+    "durationMs": 1069
+  },
+  {
+    "name": "SEC-01: development server rejects unknown hosts",
+    "status": "PASS",
+    "durationMs": 11
+  },
+  {
+    "name": "UI-11: only owned subjects appear and uploads stay with the chosen subject",
+    "status": "PASS",
+    "durationMs": 3253
+  },
+  {
+    "name": "UI-12: subject loading failure retries without invented fallback subjects",
+    "status": "PASS",
+    "durationMs": 476
+  },
+  {
+    "name": "MEM-01: seven days of inactivity produce a smooth owned-subject curve and consistent estimates",
+    "status": "PASS",
+    "durationMs": 2064
+  },
+  {
+    "name": "MEM-02: completed revision aligns blue/orange and immediately refreshes another visible tab",
+    "status": "PASS",
+    "durationMs": 12078
+  },
+  {
+    "name": "MEM-03: visible five-minute polling refreshes estimates and hidden tabs pause it",
+    "status": "PASS",
+    "durationMs": 1478
+  },
+  {
+    "name": "CHART-01: orange curve meets blue revision points with a separate honest future forecast",
+    "status": "PASS",
+    "durationMs": 1169
+  },
+  {
+    "name": "CHART-02: estimate gaps and zero stay truthful; a new estimate still has an orange forecast line",
+    "status": "PASS",
+    "durationMs": 1169
+  },
+  {
+    "name": "CHART-03: mobile revision points, forecast and table fit without overflow",
+    "status": "PASS",
+    "durationMs": 728
+  },
+  {
+    "name": "CHART-04: light theme remains available and the chosen chart theme persists",
+    "status": "PASS",
+    "durationMs": 1380
+  },
+  {
+    "name": "UI-07: logout blocks protected page",
+    "status": "PASS",
+    "durationMs": 940
+  },
+  {
+    "name": "UI-08: no uncaught browser errors",
+    "status": "PASS",
+    "durationMs": 0
+  },
+  {
+    "name": "PERF-01: 30 sequential health HTTP requests",
+    "status": "PASS",
+    "medianMs": 0.40770899999915855,
+    "p95Ms": 8.848874999996042,
+    "browser": "159.0",
+    "environment": "localhost, ephemeral MongoDB, development server, not production load"
+  }
+]

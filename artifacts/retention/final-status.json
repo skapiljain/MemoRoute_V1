@@ -1,0 +1,27 @@
+{
+  "api": {
+    "passed": 164,
+    "failed": 0,
+    "skipped": 0,
+    "files": 29
+  },
+  "browsers": {
+    "chromium": {
+      "passed": 19,
+      "failed": 0,
+      "evidence": "chromium.json"
+    },
+    "firefox": {
+      "passed": 17,
+      "failed": 0,
+      "evidence": "firefox.json"
+    },
+    "webkit": {
+      "passed": 17,
+      "failed": 0,
+      "evidence": "webkit.json"
+    }
+  },
+  "currentDefinedExecutions": 217,
+  "counting": "Latest defined case per environment; exclude the raw LIFE-01 listener measurement and repeated runs. Include the defined health request timing case."
+}

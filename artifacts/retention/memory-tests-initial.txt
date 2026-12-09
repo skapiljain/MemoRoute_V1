@@ -1,0 +1,16 @@
+
+> memoroute@0.1.0 test
+> npm run test --workspace=@lector/api -- retention-memory.test.ts --reporter=json --outputFile=../../artifacts/retention/memory-tests.json
+
+
+> @lector/api@0.1.0 test
+> vitest run retention-memory.test.ts --reporter=json --outputFile=../../artifacts/retention/memory-tests.json
+
+JSON report written to /Users/rajput/Desktop/DEV/MindEcho-version-1/artifacts/retention/memory-tests.json
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /Users/rajput/Desktop/DEV/MindEcho-version-1/apps/api
+npm error workspace @lector/api@0.1.0
+npm error location /Users/rajput/Desktop/DEV/MindEcho-version-1/apps/api
+npm error command failed
+npm error command sh -c vitest run retention-memory.test.ts --reporter=json --outputFile=../../artifacts/retention/memory-tests.json

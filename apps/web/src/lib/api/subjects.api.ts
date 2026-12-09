@@ -1,3 +1,4 @@
+import type { RetentionEstimate } from '../retention'
 import type { NoteItem } from '../../context/NotesContext'
 import type { StudyMaterial } from './notes.api'
 import { api, authenticatedFetch, ApiError } from './client'
@@ -6,6 +7,7 @@ export interface SubjectSummary {
   name: string
   topicCount: number
   resourceCount: number
+  retentionEstimate?: RetentionEstimate
   retentionScore: number | null
   ratedTopicCount: number
   dueTodayCount: number

@@ -1,3 +1,4 @@
+import { estimateTopic } from '../analytics/retention-estimate.js'
 import type { NoteDocument } from '../../models/Note.js'
 import { toPublicNoteId } from '../../shared/utils/note-id.js'
 import type { NoteResponse, PracticeQuestionResponse } from './notes.schemas.js'
@@ -31,6 +32,7 @@ export function serializeNote(note: NoteDocument): NoteResponse {
     practiceCount: note.practiceCount,
     ...(note.lastPracticed ? { lastPracticed: formatDateOnly(note.lastPracticed) } : {}),
     retentionHealth: note.retentionHealth,
+    retentionEstimate: estimateTopic(note),
     ...(note.nextReviewDate ? { nextReviewDate: formatDateOnly(note.nextReviewDate) } : {}),
     ...(note.interval != null ? { interval: note.interval } : {}),
     ...(note.repetition != null ? { repetition: note.repetition } : {}),

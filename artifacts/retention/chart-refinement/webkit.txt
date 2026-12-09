@@ -1,0 +1,106 @@
+7:26:20 AM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+[
+  {
+    "name": "UI-01: accessible login controls",
+    "status": "PASS",
+    "durationMs": 41
+  },
+  {
+    "name": "UI-02: register through browser",
+    "status": "PASS",
+    "durationMs": 2958
+  },
+  {
+    "name": "UI-03: topic creation persists chosen attachment",
+    "status": "PASS",
+    "durationMs": 825
+  },
+  {
+    "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+    "status": "PASS",
+    "durationMs": 1115
+  },
+  {
+    "name": "UI-10: failed attachment upload retries without duplicating the topic",
+    "status": "PASS",
+    "durationMs": 494
+  },
+  {
+    "name": "UI-05: all student pages load",
+    "status": "PASS",
+    "durationMs": 6383
+  },
+  {
+    "name": "UI-06: mobile navigation and horizontal layout",
+    "status": "PASS",
+    "durationMs": 1837
+  },
+  {
+    "name": "UI-09: slow session restore keeps protected route",
+    "status": "PASS",
+    "durationMs": 1431
+  },
+  {
+    "name": "SEC-01: development server rejects unknown hosts",
+    "status": "PASS",
+    "durationMs": 6
+  },
+  {
+    "name": "UI-11: only owned subjects appear and uploads stay with the chosen subject",
+    "status": "PASS",
+    "durationMs": 8444
+  },
+  {
+    "name": "UI-12: subject loading failure retries without invented fallback subjects",
+    "status": "PASS",
+    "durationMs": 558
+  },
+  {
+    "name": "MEM-01: seven days of inactivity produce a smooth owned-subject curve and consistent estimates",
+    "status": "PASS",
+    "durationMs": 1030
+  },
+  {
+    "name": "MEM-02: completing a real quiz resets the curve to its achieved score, with one immutable event",
+    "status": "PASS",
+    "durationMs": 2436
+  },
+  {
+    "name": "MEM-03: visible five-minute polling refreshes estimates and hidden tabs pause it",
+    "status": "PASS",
+    "durationMs": 2572
+  },
+  {
+    "name": "CHART-01: reference-style solid lines preserve sparse historical readings and real timestamps",
+    "status": "PASS",
+    "durationMs": 1874
+  },
+  {
+    "name": "CHART-02: missing data breaks lines and a zero current estimate stays visible",
+    "status": "PASS",
+    "durationMs": 1535
+  },
+  {
+    "name": "CHART-03: reference chart and data table fit mobile with usable point controls",
+    "status": "PASS",
+    "durationMs": 1376
+  },
+  {
+    "name": "UI-07: logout blocks protected page",
+    "status": "PASS",
+    "durationMs": 1475
+  },
+  {
+    "name": "UI-08: no uncaught browser errors",
+    "status": "PASS",
+    "durationMs": 0
+  },
+  {
+    "name": "PERF-01: 30 sequential health HTTP requests",
+    "status": "PASS",
+    "medianMs": 0.6179170000032173,
+    "p95Ms": 2.6189160000067204,
+    "browser": "27.2",
+    "environment": "localhost, ephemeral MongoDB, development server, not production load"
+  }
+]

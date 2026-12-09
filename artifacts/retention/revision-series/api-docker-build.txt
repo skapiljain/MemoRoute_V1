@@ -1,0 +1,107 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.api
+#1 transferring dockerfile: 34B 0.0s
+#1 transferring dockerfile: 1.69kB 0.1s done
+#1 DONE 0.2s
+
+#2 [internal] load metadata for docker.io/library/node:20-alpine
+#2 DONE 4.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 450B 0.1s done
+#3 DONE 0.1s
+
+#4 [builder 1/8] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#4 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 0.0s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 158.12kB 6.9s
+#5 transferring context: 179.49kB 7.1s done
+#5 DONE 7.2s
+
+#6 [builder 2/8] WORKDIR /app
+#6 CACHED
+
+#7 [builder 3/8] COPY package.json package-lock.json ./
+#7 CACHED
+
+#8 [builder 4/8] COPY apps/api/package.json ./apps/api/
+#8 CACHED
+
+#9 [builder 5/8] COPY apps/web/package.json ./apps/web/
+#9 CACHED
+
+#10 [builder 6/8] RUN npm ci
+#10 CACHED
+
+#11 [builder 7/8] COPY . .
+#11 DONE 3.6s
+
+#12 [runner  6/12] RUN npm ci --omit=dev --workspace=@lector/api
+#12 ...
+
+#13 [builder 8/8] RUN npm run build:api
+#13 3.169
+#13 3.169 > memoroute@0.1.0 build:api
+#13 3.169 > npm run build --workspace=@lector/api
+#13 3.169
+#13 3.545
+#13 3.545 > @lector/api@0.1.0 build
+#13 3.545 > tsc -p tsconfig.build.json
+#13 3.545
+#13 ...
+
+#12 [runner  6/12] RUN npm ci --omit=dev --workspace=@lector/api
+#12 10.38
+#12 10.38 added 139 packages, and audited 141 packages in 4s
+#12 10.38
+#12 10.38 38 packages are looking for funding
+#12 10.38   run `npm fund` for details
+#12 10.40
+#12 10.40 2 critical severity vulnerabilities
+#12 10.40
+#12 10.40 To address all issues (including breaking changes), run:
+#12 10.40   npm audit fix --force
+#12 10.40
+#12 10.40 Run `npm audit` for details.
+#12 10.41 npm notice
+#12 10.41 npm notice New major version of npm available! 10.8.2 -> 12.2.3
+#12 10.41 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#12 10.41 npm notice To update run: npm install -g npm@12.2.3
+#12 10.41 npm notice
+#12 DONE 10.8s
+
+#13 [builder 8/8] RUN npm run build:api
+#13 DONE 12.3s
+
+#14 [runner  7/12] COPY --from=builder /app/apps/api/dist ./apps/api/dist
+#14 DONE 0.1s
+
+#15 [runner  8/12] COPY --from=builder /app/apps/api/openapi ./openapi
+#15 DONE 0.0s
+
+#16 [runner  9/12] COPY --from=builder /app/apps/api/openapi ./apps/api/openapi
+#16 DONE 0.0s
+
+#17 [runner 10/12] COPY --from=builder /app/apps/api/migrations ./apps/api/migrations
+#17 DONE 0.0s
+
+#18 [runner 11/12] RUN mkdir -p /app/apps/api/storage/audio && chown -R node:node /app
+#18 DONE 6.0s
+
+#19 [runner 12/12] WORKDIR /app/apps/api
+#19 DONE 0.1s
+
+#20 exporting to image
+#20 exporting layers
+#20 exporting layers 1.7s done
+#20 exporting manifest sha256:67161a2e75a0a5dd5d9eaef5e84f70f2f62e1765a3e179092aa8f53562948fdd 0.0s done
+#20 exporting config sha256:cd1f01dde517662b86d282d376c202333406f044f5d7245744584183c118082c 0.0s done
+#20 exporting attestation manifest sha256:a0bdfe3c6c2f142a50c29e8b088d11806d705d4ca43c584a64dab019fb907a3d 0.0s done
+#20 exporting manifest list sha256:7ec07aefa686cefddc7a38837581aaada6ecc8904112ead76d8f00e8a1075780 0.0s done
+#20 naming to docker.io/library/mindecho-api:revision-series done
+#20 unpacking to docker.io/library/mindecho-api:revision-series
+#20 unpacking to docker.io/library/mindecho-api:revision-series 1.4s done
+#20 DONE 3.2s

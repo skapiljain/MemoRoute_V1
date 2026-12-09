@@ -1,5 +1,15 @@
 # Comprehensive testing report
 
+**Latest continuous history line, 2026-12-09:** [27 frontend + 68 browser checks pass](artifacts/retention/continuous-history/README.md). Solid bounded historical connectors, exact current-point join and unchanged green marker/dotted forecast verified in both themes and mobile. Zero scanned accessibility violations; web build/package pass, 51 existing lint warnings and zero errors. Frontend updated locally; API/database unchanged.
+
+**Latest chart styling, 2026-12-09:** green current marker/Now boundary, dotted orange forecast and no endpoint circle. [68 browser checks pass](artifacts/retention/current-marker/README.md), with zero scanned accessibility violations, passing web build/package and 51 existing lint warnings, zero errors. Frontend updated locally; API/database unchanged. API/unit tests were not rerun for this presentation-only change.
+
+**Latest history correction, 2026-12-09:** [23 frontend + 68 browser checks pass](artifacts/retention/history-timeline/README.md). Older readings, zero scores, original timestamps, revision deduplication, period clipping, history-only rendering and desktop/mobile layouts verified. Both themes have zero scanned accessibility violations. Frontend updated and four actual old readings verified at `http://localhost/analytics`; API/database containers unchanged. The prior API suite was not unnecessarily repeated.
+
+**Latest revision-series follow-up, 2026-12-09:** [167 API + 23 frontend + 65 browser checks pass](artifacts/retention/revision-series/README.md). Exact revision equality, future-only forecasts, immediate visible-tab refresh, hidden-tab pause and both chart themes verified. Zero scanned accessibility violations; builds/type checks/packages pass, 51 existing lint warnings and zero errors. Local API and frontend updated at `http://localhost/analytics`; older coverage percentages remain historical.
+
+**Latest chart refinement, 2026-12-09:** [15 frontend tests and 62 browser checks pass](artifacts/retention/chart-refinement/README.md); zero scanned accessibility violations, builds/type checks pass, 51 existing lint warnings and zero errors. Reference-style graph verified and updated locally at `http://localhost/analytics`. Previous API coverage/test totals below remain dated snapshots.
+
 **Latest user correction, 2026-12-08:** [owned-only subject choices and resource association](artifacts/qa/owned-subjects/README.md): 42 passing browser executions, 1 passing targeted API case and verified frontend-only local update. This supersedes the earlier default-subject dropdown scope.
 
 **2026-12-08 focused subject-dropdown fix:** [39 passing browser case executions and frontend-only local deployment verification](artifacts/qa/subject-dropdown/README.md). Earlier API/deep-suite totals below remain dated snapshots.

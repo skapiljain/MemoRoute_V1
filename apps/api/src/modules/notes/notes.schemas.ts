@@ -1,3 +1,4 @@
+import type { RetentionEstimate } from '../analytics/retention-estimate.js'
 import { z } from 'zod'
 
 export const createNoteBodySchema = z.object({
@@ -80,6 +81,7 @@ export interface NoteResponse {
   lectorScore?: number
   practiceCount: number
   lastPracticed?: string
+  retentionEstimate: RetentionEstimate
   retentionHealth: number
   nextReviewDate?: string
   interval?: number

@@ -1,3 +1,4 @@
+import { retentionLabel, topicRetention } from '../../lib/retention'
 import {
 	createContext,
 	useEffect,
@@ -183,11 +184,11 @@ function Sessions() {
 function Retention() {
 	const { retentionAverage, notes } = useNotes()
 	const bars = computeRetentionBars(notes)
-	const degraded = retentionAverage < 85
+	const degraded = retentionAverage != null && retentionAverage < 85
 	return (
-		<Shell title="Retention health" meta="portfolio">
+		<Shell title="Estimated retention" meta="portfolio">
 			<Big unit="retained" unitWide>
-				{retentionAverage}%
+				{retentionLabel(retentionAverage)}
 			</Big>
 			<p
 				className={`mt-3 flex items-center gap-2 text-[13px] ${
@@ -195,7 +196,7 @@ function Retention() {
 				}`}>
 				<Dot tone={degraded ? 'warn' : 'ok'} pulse />
 				<span className="truncate">
-					{degraded ? 'Some concepts fading' : 'Retention on track'}
+					{retentionAverage == null ? 'Complete a test to start' : degraded ? 'Some concepts fading' : 'Retention on track'}
 				</span>
 			</p>
 			<div className="mt-auto">
@@ -247,8 +248,8 @@ function Streak() {
 
 function WeakConcepts() {
 	const { notes } = useNotes()
-	const weakNotes = [...notes]
-		.sort((a, b) => (a.retentionHealth || 0) - (b.retentionHealth || 0))
+	const weakNotes = notes.filter(n => topicRetention(n) !== null)
+		.sort((a, b) => (topicRetention(a) ?? 0) - (topicRetention(b) ?? 0))
 		.slice(0, 3)
 
 	return (
@@ -256,7 +257,7 @@ function WeakConcepts() {
 			<Big unit="topics">{weakNotes.length}</Big>
 			<dl className="mt-auto space-y-2">
 				{weakNotes.map((n, i) => (
-					<Row key={n.id} value={`${n.retentionHealth}%`}>
+					<Row key={n.id} value={retentionLabel(topicRetention(n))}>
 						<Dot tone={i === 0 ? 'err' : 'warn'} />
 						<span className="truncate">{n.title}</span>
 					</Row>

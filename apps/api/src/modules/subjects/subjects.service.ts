@@ -1,3 +1,4 @@
+import { estimateTopics, type RetentionEstimate } from '../analytics/retention-estimate.js'
 import { User } from '../../models/User.js'
 import { addDays, calendarDay, dayDate } from '../../shared/utils/calendar-day.js'
 import { Subject } from '../../models/Subject.js'
@@ -12,6 +13,7 @@ export interface SubjectSummary {
   name: string
   topicCount: number
   resourceCount: number
+  retentionEstimate: RetentionEstimate
   retentionScore: number | null
   ratedTopicCount: number
   dueTodayCount: number
@@ -31,6 +33,7 @@ export async function listSubjects(publicUserId: string): Promise<SubjectSummary
       { $group: { _id: '$subject', count: { $sum: 1 } } },
     ]),
   ])
+  const asOf = new Date()
   const notes = await Note.find({ userId })
   const user = await User.findById(userId)
   const tomorrow = dayDate(addDays(calendarDay(new Date(), user?.calendarSettings?.timeZone ?? 'UTC'), 1))
@@ -43,6 +46,7 @@ export async function listSubjects(publicUserId: string): Promise<SubjectSummary
     .sort((left, right) => left.localeCompare(right))
     .map((name) => ({
       name,
+      retentionEstimate: estimateTopics(notes.filter(n => n.subject === name), asOf),
       retentionScore: subjectRetention(notes.filter(n => n.subject === name)),
       ratedTopicCount: notes.filter(n => n.subject === name && n.practiceCount > 0).length,
       dueTodayCount: notes.filter(n => n.subject === name && n.nextReviewDate && n.nextReviewDate < tomorrow).length,

@@ -1,3 +1,5 @@
+import { recordMemoryReview } from '../analytics/retention-memory.service.js'
+import { scoreInterval } from '../analytics/revision-policy.js'
 import { ensureRetentionBaseline, recordRetention } from '../analytics/retention-history.service.js'
 import { PracticeSession } from '../../models/PracticeSession.js'
 import { completeRevision, rescheduleSubject } from '../analytics/frequency.service.js'
@@ -174,7 +176,7 @@ export async function submitFeynmanEvaluation(publicUserId: string, input: Submi
         result.retentionImpact = { intervalDays: note.interval, reason: `Latest topic retention: ${note.retentionHealth}%. Next revision in ${note.interval} day${note.interval === 1 ? '' : 's'}, adjusted for subject retention and upcoming deadlines.` }
         responses[input.questionId] = result
         await Evaluation.updateMany({ sessionId: acquired.id }, { $set: { retentionImpact: result.retentionImpact } })
-        await recordRetention(acquired.userId.toString(), 'Completed test', acquired.id)
+        await recordRetention(acquired.userId.toString(), 'Completed test', acquired.id, note.reviewCompletedAt ?? new Date())
         await PracticeSession.updateOne(filter, { $set: { active: false, completedAt: note.reviewCompletedAt ?? new Date(), completionSummary: { title: note.title, subject: note.subject, retentionScore: note.retentionHealth }, responses } })
       } catch {
         throw new ApiError(503, 'SCHEDULE_FINALIZATION_PENDING', 'Your answers are saved. Retry to finish updating your revision schedule.')
@@ -361,8 +363,12 @@ async function evaluateAnswer(
 
     await PipelineRun.findByIdAndUpdate(pipelineRun._id, { status: 'succeeded' })
 
-    if (!input.sessionId) await rescheduleSubject(note.userId.toString(), note.id)
-    if (!input.sessionId) await recordRetention(note.userId.toString(), 'Completed test', publicEvalId)
+    if (!input.sessionId) {
+      const saved = await Evaluation.findById(evaluationId).select('createdAt').orFail()
+      await recordMemoryReview(note, publicEvalId, saved.createdAt, { score: reviewUpdate.retentionHealth, halfLifeDays: scoreInterval(reviewUpdate.retentionHealth) })
+      await rescheduleSubject(note.userId.toString(), note.id)
+      await recordRetention(note.userId.toString(), 'Completed test', publicEvalId, saved.createdAt)
+    }
     const updatedNote = await Note.findById(note._id)
 
     domainEvents.emit('EvaluationCompleted', {

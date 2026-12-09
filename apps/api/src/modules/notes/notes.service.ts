@@ -1,3 +1,4 @@
+import { syncMemoryMembership } from '../analytics/retention-memory.service.js'
 import { addDays, calendarDay, dayDate } from '../../shared/utils/calendar-day.js'
 import { preserveCompletionLabels } from '../calendar/completion-history.service.js'
 import { Subject } from '../../models/Subject.js'
@@ -212,6 +213,8 @@ export async function updateNote(publicUserId: string, noteId: string, input: Up
     throw new ApiError(404, 'NOTE_NOT_FOUND', `Note with id ${noteId} not found`)
   }
 
+  if (input.subject !== undefined || input.title !== undefined) await syncMemoryMembership(note.userId.toString())
+
   const contentChanged =
     input.title !== undefined || input.subject !== undefined || input.content !== undefined
 
@@ -317,6 +320,7 @@ export async function deleteNote(publicUserId: string, noteId: string) {
     throw new ApiError(404, 'NOTE_NOT_FOUND', `Note with id ${noteId} not found`)
   }
 
+  await syncMemoryMembership(filter.userId.toString())
   await PracticeSession.deleteMany({ noteId: filter._id, userId: filter.userId, active: true })
   await rescheduleSubjects(filter.userId.toString(), [previous.subject])
   await StudyMaterial.deleteMany({ noteId: filter._id, userId: filter.userId })

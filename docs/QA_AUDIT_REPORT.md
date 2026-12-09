@@ -1,5 +1,15 @@
 # QA audit report
 
+Latest requested visual follow-up (2026-12-09): `f97862c` adds a solid orange curve through earlier saved readings to the current estimate, retaining original data, colours, markers and the dotted forecast. [95 passing focused checks and verified local frontend](artifacts/retention/continuous-history/README.md). This is a requested visual connector; defect count is unchanged.
+
+Latest requested styling (2026-12-09): `379845d` marks now green, dots the orange forecast and removes its endpoint circle; earlier colours/history remain intact. [68 passing browser checks and verified local frontend](artifacts/retention/current-marker/README.md). This is a visual preference update; the defect register count is unchanged.
+
+Latest correction (2026-12-09): **QA-039**, older recorded readings missing from the graph. Source `6e478fb` restores outlined blue historical points and their timeline while preserving filled revision checkpoints and the orange estimate/forecast. [91 passing focused checks and verified local frontend](artifacts/retention/history-timeline/README.md).
+
+Latest user follow-up (2026-12-09): orange estimate line/forecast, blue revision checkpoints, immediate updates and dark/light themes implemented in `1b8ed8e` / `fd771bc`. **QA-038** fixes completion-time misalignment. [255 passing checks and live local verification](artifacts/retention/revision-series/README.md); earlier presentation requirements/results below are historical.
+
+Latest focused correction (2026-12-09): **QA-037**, stepped/poorly spaced retention graph, verified in `aa1c69c`. [Reference-style graph, 77 passing focused checks and local deployment evidence](artifacts/retention/chart-refinement/README.md). Earlier comprehensive results below remain historical snapshots.
+
 Latest focused correction (2026-12-08): [owned-only subjects and resource association](artifacts/qa/owned-subjects/README.md), 42/42 browser case executions and 1/1 targeted API case pass; local frontend updated. Prior [dropdown fix](artifacts/qa/subject-dropdown/README.md) is retained as history. Prior continuation: [DEEP_TESTING_REPORT.md](DEEP_TESTING_REPORT.md). Earlier follow-up: [FURTHER_TESTING_REPORT.md](FURTHER_TESTING_REPORT.md). Initial audit evidence below is retained; follow-up outcomes supersede the earlier testing limitations.
 
 Initial audit completed for the locally accessible scope at 2026-12-06 10:43 IST. Branch: `audit/full-project-qa`; baseline: `95aad2a`. No audit commits were pushed or merged. User input `testing_prompt.txt` remains untracked and preserved.
@@ -21,7 +31,7 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 
 ## Defect summary
 
-36 root-cause findings: High 15, Medium 18, Low 3. 35 are verified within the documented local scope; QA-020 still requires real Jenkins/registry acceptance. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed. The deep continuation adds QA-031–034; 149 API tests and 64 browser case/environment results pass. API line coverage is 72.29%; builds and QA Docker image builds pass, and lint retains 51 warnings.
+39 root-cause findings: High 15, Medium 19, Low 5. 38 are verified within the documented local scope; QA-020 still requires real Jenkins/registry acceptance. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed. The deep continuation adds QA-031–034; its historical 149 API tests and 64 browser case/environment results pass. Historical API line coverage is 72.29%; builds and QA Docker image builds pass, and lint retains 51 warnings. QA-037 focused results are linked above.
 
 | Bug ID | Module | Bug description/root cause | Severity | Priority | Fix summary | Status | Commit reference |
 |---|---|---|---|---|---|---|---|
@@ -61,8 +71,23 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 | QA-034 | Voice evaluation | Editing the transcript does not change the evaluated answer; the client omits it and service overwrites supplied text. | Medium | P2 | Send and persist confirmed wording after existing STT validation; trim active practice input. | Verified via real browser recording and two API regressions | be76c81 |
 | QA-035 | New topic subject dropdown | The datalist filters suggestions by the current input, hiding other saved subjects. | Low | P3 | Use a fully populated native select with an explicit label and an Add a new subject option. | Verified: 13/13 cases in each of Chrome, Firefox and WebKit; local frontend updated | e38d1dc |
 | QA-036 | Subject choices / resource association | Built-in defaults, cached notes and arbitrary URL values appeared as subject choices without confirming they were saved by this user. | Medium | P2 | Populate from the authenticated subject list only; validate URL selection, handle empty/failure states, keep intentional new-subject entry separate. Verify attachment subject association. | Verified: 42 browser executions and 1 targeted API case; frontend updated locally | 5e4158c |
+| QA-037 | Retention graph presentation | Historical H/V steps, carry-forward and empty leading dates obscure the trend and differ from the supplied line-chart reference. | Low | P3 | Bounded smooth blue connectors, dense orange estimates, outlined markers, light canvas and active date domain; preserve real gaps/timestamps and sparse history. | Verified: 15 frontend tests, 62 browser checks, zero scanned accessibility violations; local web updated | aa1c69c |
+| QA-038 | Revision history timing | Completed-test snapshots used a later wall-clock time than the immutable review anchor; reproduced differences were 7 ms and 69 ms. | Low | P3 | Persist the original completion timestamp; expose selected post-review aggregate checkpoints equal to the orange event, preserving raw grades. | Verified: timestamp regressions, aggregate/forecast API cases and live browser quiz/tab checks; full 167-case API regression passes | 1b8ed8e |
+| QA-039 | Retention graph history | Chart excluded saved snapshot points from its markers/time domain, hiding earlier readings when model tracking was new. | Medium | P2 | Restore outlined historical blue dots at original dates, preserve zero values and prefer filled revision checkpoints at matching timestamps. | Verified: 23 frontend tests, 68 browser checks and actual four-reading local acceptance | 6e478fb |
 
 ## Detailed reproductions, expected outcomes and retesting
+
+### QA-039 — missing earlier graph readings
+
+With older RetentionSnapshot readings and newly activated modeled tracking, open Analytics: the plot previously started near now and showed only the forecast, while older scores existed solely in the table. Expected: plot the saved earlier readings and include their dates in the selected timeline. Root cause: chart marker/domain inputs omitted `data.points` after switching blue to revision checkpoints. The fix restores saved readings as outlined blue dots, keeping filled modeled checkpoints separate and prioritizing them at matching timestamps. Raw table values remain unchanged; absent historical estimates are not fabricated. CHART-05 covers the supplied 35/13/0/38 fixture, date positions, zero focus, mobile overflow, period limits and history without a model; CHART-01 checks deduplication. [Results and deployed four-reading verification](artifacts/retention/history-timeline/README.md). Verified in `6e478fb`.
+
+### QA-038 — align saved revision checkpoints
+
+Complete either a saved quiz or an individual evaluation and compare the immutable review event with its Completed test snapshot. Previously the snapshot used a later `new Date()`, producing different x coordinates for the same completion. Expected: use the original completion timestamp on first save and retries. The fix passes the original review/evaluation timestamp to `recordRetention` and computes its state at that timestamp. New revision checkpoints derive from the selected orange post-review aggregate, rather than changing historical raw last-test averages. [Failing timestamp evidence, passing regressions, aggregate example, forecasts and browser checks](artifacts/retention/revision-series/README.md). Status: verified in `1b8ed8e`; web visualization/refresh in `fd771bc`.
+
+### QA-037 — reference-style retention chart
+
+Reproduce on analytics with several recorded readings and recently activated estimated tracking: historical snapshots appear as a dashed staircase, while the current estimate is compressed into the far edge of an oversized date window. Expected: clear solid lines and outlined points like the supplied reference, preserving genuine timestamps and gaps. Root cause: H/V historical path construction, carrying snapshots through unobserved time and retaining empty leading dates. Scope is presentation; scores/model/scheduling remain unchanged. The fix uses bounded cubic recorded connectors, existing dense estimate samples and the active data range, with visible keyboard focus and original prior-reading timestamps in the table. CHART-01–03, the 15 pure frontend cases and existing MEM-01–03 verify the change in three browser engines. [Results, screenshots, limits and local deployment verification](artifacts/retention/chart-refinement/README.md). Status: verified, source commit `aa1c69c`.
 
 ### QA-001: Billing/webhooks
 

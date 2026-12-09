@@ -1,0 +1,1342 @@
+# Comprehensive Project Audit, Software Testing, Debugging, and Bug Fixing
+
+## Role and Objective
+
+Act as a **Senior Software Test Engineer, QA Engineer, Security Engineer, and Full-Stack Developer** with extensive experience in software testing, debugging, code review, and production readiness assessment.
+
+Your objective is to thoroughly analyze my entire project, test every applicable functionality, identify existing bugs and vulnerabilities, fix them, and ensure the application is stable, reliable, secure, maintainable, and as production-ready as possible.
+
+Do not limit your work to reviewing the code or providing recommendations. Actively execute the application, perform comprehensive testing, identify defects, implement fixes, and verify the results.
+
+Work autonomously, systematically, and thoroughly throughout the entire process.
+
+---
+
+## 1. Git Branch Management
+
+Before making any modifications:
+
+- Inspect the current Git status, repository structure, and existing branches.
+- Create a new Git branch with an appropriate, descriptive name based on the purpose of this task.
+- Perform all code modifications, testing-related changes, bug fixes, and documentation updates exclusively on the newly created branch.
+- Do not modify or merge changes into the main or master branch.
+- Preserve existing uncommitted changes and avoid overwriting any user work.
+- Do not use destructive Git commands.
+- Create meaningful Git commits for each logical set of changes.
+- Maintain traceability between identified bugs, implemented fixes, test cases, and Git commits.
+- Do not push or merge changes into any remote branch without my explicit approval.
+
+---
+
+## 2. Complete Project Understanding and Analysis
+
+Before implementing any fixes, thoroughly understand the entire project, including:
+
+- Project architecture.
+- Directory and file structure.
+- Technology stack.
+- Frontend implementation.
+- Backend implementation.
+- Database schema and operations.
+- API endpoints.
+- External services and integrations.
+- Authentication and authorization mechanisms.
+- Business logic.
+- Application workflows.
+- State management.
+- Data flow between components.
+- Environment variables.
+- Configuration files.
+- Dependencies and packages.
+- Existing test cases.
+- Build and deployment configurations.
+- Project documentation.
+
+Understand the intended behavior of the application and establish its functional and non-functional requirements.
+
+Use existing documentation, code, tests, and application behavior to determine expected functionality. Clearly document any assumptions or ambiguous requirements.
+
+Do not make unnecessary changes to the existing architecture or business logic.
+
+---
+
+## 3. Initial Assessment and Baseline Testing
+
+Before making any bug fixes, establish a baseline of the current application.
+
+Perform the following activities:
+
+- Install or verify required dependencies using the project's existing dependency management practices.
+- Verify the development environment.
+- Start the application.
+- Execute existing test cases.
+- Check for compilation and build errors.
+- Run linting checks.
+- Run static analysis.
+- Run type-checking tools, where applicable.
+- Check existing code coverage.
+- Identify runtime errors.
+- Check application logs.
+- Assess existing security vulnerabilities.
+- Record relevant performance metrics.
+- Verify initial application behavior.
+
+Document all initial findings and actual execution results.
+
+Preserve baseline results so they can be compared with the final results after bug fixes.
+
+If the application cannot run, identify the root cause, document the initial failure, resolve the necessary environment or application issues, and continue testing.
+
+---
+
+## 4. Software Testing Life Cycle (STLC)
+
+Follow a structured Software Testing Life Cycle throughout the project audit.
+
+### Phase 1: Requirement Analysis
+
+- Identify functional requirements.
+- Identify non-functional requirements.
+- Understand expected application behavior.
+- Identify critical user workflows.
+- Identify testable requirements.
+- Identify dependencies and potential risks.
+
+### Phase 2: Test Planning
+
+- Define testing objectives.
+- Establish testing scope.
+- Determine testing strategies.
+- Select appropriate testing tools.
+- Identify high-risk modules.
+- Define test priorities.
+- Establish acceptance criteria.
+- Define entry and exit criteria.
+
+### Phase 3: Test Case Development
+
+- Design comprehensive test cases.
+- Include positive and negative scenarios.
+- Include boundary-value analysis.
+- Include equivalence partitioning where appropriate.
+- Include edge cases.
+- Prepare isolated and representative test data.
+- Define expected outcomes.
+
+### Phase 4: Test Environment Setup
+
+- Configure the required test environment.
+- Verify application dependencies.
+- Configure isolated test databases where necessary.
+- Verify required services and integrations.
+- Document software versions, tools, and configurations.
+- Avoid modifying production environments or production data.
+
+### Phase 5: Test Execution
+
+- Execute all applicable test cases.
+- Record actual outcomes.
+- Compare expected and actual behavior.
+- Capture relevant execution evidence.
+- Identify failed, blocked, skipped, and untested scenarios.
+
+### Phase 6: Defect Identification and Management
+
+- Identify bugs and defects.
+- Reproduce identified issues.
+- Determine root causes.
+- Classify defects by severity and priority.
+- Maintain a detailed defect register.
+
+### Phase 7: Bug Fixing
+
+- Implement appropriate fixes.
+- Address underlying root causes.
+- Preserve existing functionality.
+- Add or update relevant automated tests.
+
+### Phase 8: Retesting
+
+- Re-execute previously failed test cases.
+- Verify that identified defects have been resolved.
+- Confirm that the implemented fixes behave as expected.
+
+### Phase 9: Regression Testing
+
+- Re-execute existing test suites.
+- Test related modules and workflows.
+- Ensure bug fixes have not introduced new defects.
+- Verify that previously working functionality remains intact.
+
+### Phase 10: Test Closure
+
+- Consolidate testing results.
+- Calculate testing metrics.
+- Analyze and interpret results.
+- Assess remaining risks.
+- Evaluate application quality.
+- Prepare final testing documentation.
+- Determine production readiness based on verified evidence.
+
+---
+
+## 5. Comprehensive Testing
+
+Actively test every applicable module, feature, page, API, component, and user workflow.
+
+Perform all relevant types of testing based on the project's architecture and technology stack.
+
+### 5.1 Functional Testing
+
+- Verify that every feature works as intended.
+- Test buttons, forms, navigation, actions, and workflows.
+- Validate business logic.
+- Verify expected inputs and outputs.
+- Test complete user journeys.
+- Identify missing, incomplete, or broken functionality.
+
+### 5.2 Unit Testing
+
+- Test individual functions, methods, and components.
+- Verify business logic independently.
+- Test input validation.
+- Test boundary conditions.
+- Test exception handling.
+- Improve missing unit test coverage.
+
+### 5.3 Integration Testing
+
+- Verify communication between modules.
+- Test frontend and backend integration.
+- Test database integration.
+- Test API integrations.
+- Test external service integrations.
+- Verify data consistency across components.
+
+### 5.4 End-to-End Testing
+
+- Test complete application workflows from the user's perspective.
+- Verify critical user journeys.
+- Test multi-step operations.
+- Verify application behavior across different user roles.
+- Validate the complete flow from user input to final output.
+
+### 5.5 API Testing
+
+- Test all applicable API endpoints.
+- Verify request and response formats.
+- Validate HTTP status codes.
+- Test authentication and authorization.
+- Test invalid and missing parameters.
+- Test error responses.
+- Test duplicate and concurrent requests.
+- Verify pagination, filtering, and sorting where applicable.
+- Check rate limiting and timeout handling where relevant.
+
+### 5.6 Database Testing
+
+- Verify database schema and relationships.
+- Validate CRUD operations.
+- Check data integrity and consistency.
+- Test constraints and validation rules.
+- Verify transactions and rollback mechanisms.
+- Check duplicate records.
+- Identify inefficient database queries.
+- Test database failure handling.
+- Verify migrations and database initialization.
+
+### 5.7 UI/UX Testing
+
+- Identify broken or inconsistent UI components.
+- Check layout and alignment issues.
+- Verify responsive design.
+- Test navigation and user interactions.
+- Validate loading states.
+- Verify error and success messages.
+- Test empty states.
+- Check accessibility issues.
+- Verify keyboard navigation where applicable.
+- Test browser compatibility where the environment permits.
+- Preserve the intended design and user experience.
+
+### 5.8 Security Testing
+
+Identify and fix applicable security vulnerabilities, including:
+
+- SQL injection.
+- Cross-site scripting (XSS).
+- Cross-site request forgery (CSRF).
+- Broken access control.
+- Insecure authentication.
+- Weak authorization mechanisms.
+- Sensitive data exposure.
+- Hardcoded credentials.
+- Exposed API keys.
+- Improper token and session management.
+- Insecure API endpoints.
+- Missing server-side validation.
+- Vulnerable dependencies.
+- Path traversal vulnerabilities.
+- Insecure file uploads.
+- Improper CORS configuration.
+- Inadequate rate limiting.
+- Unsafe error messages.
+- Improper handling of sensitive information.
+
+Perform security testing only within authorized local or isolated test environments.
+
+Do not expose secrets, modify production data, or perform destructive security testing.
+
+### 5.9 Performance Testing
+
+Identify and address applicable performance issues, including:
+
+- Slow API responses.
+- Inefficient algorithms.
+- Unnecessary computations.
+- Excessive network requests.
+- Inefficient database queries.
+- Unnecessary frontend re-rendering.
+- Memory leaks.
+- Resource management issues.
+- Excessive application loading times.
+- Blocking operations.
+- Concurrency issues.
+- Scalability bottlenecks.
+
+Perform controlled load, stress, and response-time testing wherever feasible.
+
+Record actual performance measurements before and after improvements using comparable testing conditions.
+
+### 5.10 Edge-Case and Negative Testing
+
+Test application behavior under scenarios such as:
+
+- Empty inputs.
+- Null or undefined values.
+- Invalid data types.
+- Extremely large inputs.
+- Boundary values.
+- Duplicate submissions.
+- Rapid repeated user actions.
+- Network failures.
+- API failures.
+- Database failures.
+- Session expiration.
+- Unauthorized access.
+- Unexpected application states.
+- Interrupted operations.
+- Concurrent requests.
+- Incorrect user input.
+- Missing configuration values.
+- Unexpected external service responses.
+
+### 5.11 Compatibility Testing
+
+Where applicable, verify:
+
+- Browser compatibility.
+- Mobile and desktop responsiveness.
+- Different screen resolutions.
+- Supported operating systems.
+- Supported dependency versions.
+- Environment compatibility.
+
+### 5.12 Regression Testing
+
+After every significant fix:
+
+- Re-run affected test cases.
+- Test related functionality.
+- Verify existing features.
+- Confirm that no new issues have been introduced.
+
+Run the complete regression test suite before concluding the audit.
+
+Do not claim that any feature works merely because its code appears correct. Execute and verify its behavior wherever possible.
+
+---
+
+## 6. Bug Identification and Root Cause Analysis
+
+Thoroughly inspect the entire project for issues such as:
+
+- Runtime errors.
+- Compilation errors.
+- Logical errors.
+- Application crashes.
+- Broken functionality.
+- Incorrect outputs.
+- Incorrect API responses.
+- Database inconsistencies.
+- Race conditions.
+- Asynchronous execution issues.
+- Memory leaks.
+- Resource leaks.
+- Incorrect state management.
+- Missing input validation.
+- Poor exception handling.
+- Broken navigation.
+- Incorrect authentication and authorization.
+- Security vulnerabilities.
+- Performance bottlenecks.
+- Dependency conflicts.
+- Configuration errors.
+- Improper error handling.
+- Unhandled exceptions.
+- Incorrect handling of edge cases.
+- Incomplete implementations.
+- Data synchronization issues.
+- Unexpected application behavior.
+
+For every identified defect:
+
+1. Assign a unique bug ID.
+2. Reproduce the issue wherever possible.
+3. Document the steps to reproduce.
+4. Identify the affected module and files.
+5. Record expected and actual behavior.
+6. Determine the root cause.
+7. Assess severity, priority, and impact.
+8. Implement an appropriate fix.
+9. Add or update relevant test cases.
+10. Retest the affected functionality.
+11. Perform regression testing.
+12. Record the final status and supporting evidence.
+
+Classify defect severity as:
+
+- **Critical:** Application crashes, data loss, major security vulnerabilities, or failure of essential functionality.
+- **High:** Major functionality is broken or significantly impacted.
+- **Medium:** Partial functionality is affected or application behavior is incorrect.
+- **Low:** Minor issues, visual defects, or non-critical improvements.
+
+Do not simply suppress errors, hide exceptions, disable validation, or implement temporary workarounds.
+
+Fix the underlying root cause.
+
+---
+
+## 7. Code Quality and Maintainability
+
+Review the entire codebase for:
+
+- Poor code readability.
+- Duplicate and redundant code.
+- Unused imports.
+- Unused variables and functions.
+- Dead code.
+- Inefficient algorithms.
+- Unnecessary computations.
+- Inconsistent coding practices.
+- Hardcoded values.
+- Exposed credentials.
+- Poor separation of concerns.
+- Missing type safety.
+- Improper error handling.
+- Inadequate logging.
+- Poor resource management.
+- Unnecessary complexity.
+- Dependency management issues.
+- Missing documentation.
+- Maintainability concerns.
+
+Implement necessary improvements while preserving the existing architecture, functionality, and intended user experience.
+
+Avoid unnecessary refactoring, major architectural changes, feature modifications, or additional dependencies unless genuinely required.
+
+Verify that code is unused before removing it, including dynamically referenced code.
+
+Follow the project's existing coding standards and conventions.
+
+---
+
+## 8. Test Coverage and Automated Testing
+
+Review all existing test cases and testing infrastructure.
+
+- Identify missing test coverage.
+- Create automated tests for critical functionality.
+- Add regression tests for every significant bug fix.
+- Improve coverage of critical business logic.
+- Test positive, negative, and edge-case scenarios.
+- Verify that tests are deterministic and reliable.
+- Identify flaky tests and investigate their root causes.
+- Ensure tests validate actual application behavior.
+- Use appropriate testing frameworks based on the existing technology stack.
+- Prefer existing testing tools before introducing new ones.
+- Use isolated test data.
+- Avoid destructive operations.
+- Measure code coverage where supported.
+
+Do not:
+
+- Delete existing tests merely because they fail.
+- Disable tests to achieve successful test execution.
+- Weaken assertions to hide defects.
+- Hardcode expected outputs to artificially pass tests.
+- Use mock implementations as substitutes for actual working functionality.
+- Fabricate coverage percentages or test results.
+
+Mocks may be used appropriately to isolate dependencies in automated tests, but they must not be used to falsely claim that external integrations or complete workflows have been verified.
+
+Prioritize meaningful test coverage over artificially achieving a high coverage percentage.
+
+---
+
+## 9. Continuous Testing and Bug-Fixing Cycle
+
+Follow the following iterative workflow throughout the entire project audit:
+
+Requirement Analysis → Test Planning → Test Case Design → Test Environment Setup → Baseline Testing → Test Execution → Defect Identification → Root Cause Analysis → Bug Fixing → Retesting → Regression Testing → Results Analysis → Interpretation → Test Closure
+
+For each iteration:
+
+1. Select the module or functionality to test.
+2. Execute relevant test cases.
+3. Identify defects and unexpected behavior.
+4. Document the findings.
+5. Determine root causes.
+6. Implement fixes.
+7. Add or update automated tests.
+8. Retest affected functionality.
+9. Perform regression testing.
+10. Record actual results.
+11. Analyze and interpret the results.
+12. Commit verified changes.
+13. Continue to the next module or testing iteration.
+
+Repeat the cycle until all reproducible and reasonably fixable defects have been addressed and the defined testing exit criteria have been evaluated.
+
+Do not stop after identifying or fixing the first few issues.
+
+Systematically cover the entire project.
+
+If certain issues cannot be resolved because of environmental limitations, unavailable credentials, missing external services, ambiguous business requirements, or other dependencies, document them clearly and continue with the remaining work.
+
+---
+
+## 10. Bug Tracking and QA Audit Documentation
+
+Create a dedicated Markdown file named `QA_AUDIT_REPORT.md` in the project root.
+
+This document must contain a comprehensive record of all identified bugs, code quality issues, security vulnerabilities, performance concerns, and implemented fixes.
+
+### 10.1 Project Overview
+
+Document:
+
+- Project name.
+- Project description.
+- Technology stack.
+- Architecture overview.
+- Audit objectives.
+- Audit scope.
+- Git branch created.
+- Testing environment.
+- Initial project assessment.
+
+### 10.2 Defect Summary
+
+Maintain the following table:
+
+| Bug ID | Module | Bug Description | Severity | Priority | Root Cause | Fix Summary | Status | Commit Reference |
+|---|---|---|---|---|---|---|---|---|
+
+### 10.3 Detailed Bug Reports
+
+For each identified defect, document:
+
+- Bug ID.
+- Bug title.
+- Affected module.
+- Affected files and functions.
+- Severity.
+- Priority.
+- Description.
+- Preconditions.
+- Steps to reproduce.
+- Expected behavior.
+- Actual behavior.
+- Root cause analysis.
+- Impact on the application.
+- Implemented fix.
+- Files modified.
+- Related test case IDs.
+- Retesting results.
+- Regression testing results.
+- Git commit reference.
+- Final status.
+- Supporting evidence.
+
+Use appropriate defect statuses, such as:
+
+- Open.
+- In Progress.
+- Fixed.
+- Retested.
+- Verified.
+- Reopened.
+- Deferred.
+- Blocked.
+- Closed.
+
+### 10.4 Additional Audit Findings
+
+Document:
+
+- Security vulnerabilities.
+- Performance bottlenecks.
+- Code quality issues.
+- Architectural concerns.
+- Dependency issues.
+- Configuration issues.
+- Maintainability concerns.
+- Accessibility issues.
+- Remaining technical debt.
+
+### 10.5 Unresolved Issues and Recommendations
+
+Document all remaining issues, including:
+
+- Description.
+- Severity.
+- Reason the issue could not be resolved.
+- Potential impact.
+- Recommended solution.
+- Required dependencies or approvals.
+- Suggested priority.
+
+Maintain and update this report throughout the audit.
+
+---
+
+## 11. Comprehensive Testing Report
+
+Create another dedicated Markdown file named `TESTING_REPORT.md` in the project root.
+
+This document must be professionally structured and sufficiently detailed for developers, software testers, project evaluators, and stakeholders to understand the complete testing process, actual results, and technical interpretations.
+
+### 11.1 Introduction
+
+Include:
+
+- Project overview.
+- Purpose of testing.
+- Testing objectives.
+- Testing scope.
+- Functional requirements.
+- Non-functional requirements.
+- Testing assumptions.
+- Testing limitations.
+
+### 11.2 Test Strategy and Test Plan
+
+Document:
+
+- Testing approach.
+- Testing methodologies.
+- Types of testing performed.
+- Testing tools and frameworks.
+- Test environment.
+- Test data strategy.
+- Testing priorities.
+- Risk assessment.
+- Entry criteria.
+- Exit criteria.
+- Acceptance criteria.
+- Modules included in testing.
+- Modules excluded from testing and the reasons for exclusion.
+
+### 11.3 Software Testing Life Cycle
+
+Document every phase of the STLC performed during the project audit:
+
+1. Requirement analysis.
+2. Test planning.
+3. Test case development.
+4. Test environment setup.
+5. Test execution.
+6. Defect identification.
+7. Root cause analysis.
+8. Bug fixing.
+9. Retesting.
+10. Regression testing.
+11. Results analysis.
+12. Test closure.
+
+For each phase, explain:
+
+- Objective.
+- Activities performed.
+- Tools used.
+- Outcomes.
+- Deliverables.
+- Challenges encountered.
+
+Include a Mermaid flowchart representing the complete testing lifecycle.
+
+### 11.4 Testing Cycle
+
+Document the complete iterative testing and bug-fixing cycle.
+
+Include a Mermaid flowchart demonstrating:
+
+Start → Analyze Requirements → Design Test Cases → Execute Tests → Evaluate Results → Identify Defects → Analyze Root Cause → Fix Defects → Retest → Perform Regression Testing → Analyze Results → Verify Exit Criteria → Test Closure
+
+Include appropriate decision nodes and feedback loops to show:
+
+- What happens when a test passes.
+- What happens when a test fails.
+- What happens when a defect cannot be reproduced.
+- What happens when a fix fails.
+- What happens when regression testing identifies a new defect.
+- How the testing cycle repeats.
+- How unresolved or blocked issues are documented.
+- How testing exit criteria are evaluated.
+
+Explain the actual iterations performed rather than presenting only a theoretical testing lifecycle.
+
+### 11.5 Test Environment
+
+Document:
+
+- Operating system.
+- Programming languages.
+- Frameworks and versions.
+- Runtime versions.
+- Database environment.
+- Browsers tested.
+- Testing tools.
+- Testing frameworks.
+- Relevant hardware or resource configurations.
+- Environment setup commands.
+- Required dependencies.
+- Test configurations.
+- External services used.
+- Environmental limitations.
+
+Do not include sensitive credentials or secret values.
+
+### 11.6 Detailed Test Case Documentation
+
+Maintain a comprehensive test case register using the following format:
+
+| Test Case ID | Requirement ID | Module | Testing Type | Test Scenario | Preconditions | Test Input | Expected Result | Actual Result | Status | Bug ID | Remarks |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+
+Assign unique test case IDs.
+
+Classify results as:
+
+- PASS.
+- FAIL.
+- BLOCKED.
+- SKIPPED.
+- NOT TESTED.
+
+Document the reason for every blocked, skipped, or untested scenario.
+
+Maintain traceability between requirements, test cases, defects, implemented fixes, and verification results.
+
+### 11.7 Module-Wise Testing Results
+
+For every applicable module, document:
+
+- Module name.
+- Module functionality.
+- Testing objectives.
+- Test scenarios.
+- Testing methods.
+- Number of test cases.
+- Passed test cases.
+- Failed test cases.
+- Blocked or skipped test cases.
+- Identified defects.
+- Implemented fixes.
+- Retesting results.
+- Regression testing results.
+- Final module status.
+- Interpretation of results.
+
+Include a module-wise summary table:
+
+| Module | Total Tests | Passed | Failed | Blocked | Skipped | Not Tested | Bugs Identified | Bugs Fixed | Final Status |
+|---|---|---|---|---|---|---|---|---|---|
+
+### 11.8 Testing Type-Wise Results
+
+Record actual results for every applicable testing category, including:
+
+- Functional testing.
+- Unit testing.
+- Integration testing.
+- End-to-end testing.
+- API testing.
+- Database testing.
+- UI/UX testing.
+- Security testing.
+- Performance testing.
+- Edge-case testing.
+- Negative testing.
+- Compatibility testing.
+- Regression testing.
+
+Maintain the following table:
+
+| Testing Type | Total Tests | Executed | Passed | Failed | Blocked | Skipped | Not Tested | Pass Percentage |
+|---|---|---|---|---|---|---|---|---|
+
+Clearly distinguish automated testing, manual testing, and static code analysis.
+
+Do not double-count test cases across testing categories when calculating overall metrics.
+
+### 11.9 Testing Iteration History
+
+Maintain a record of every testing and bug-fixing iteration.
+
+| Iteration | Module | Tests Executed | Initial Failures | Bugs Identified | Bugs Fixed | Retest Results | Regression Results | Remaining Issues | Commit Reference |
+|---|---|---|---|---|---|---|---|---|---|
+
+For each iteration, explain:
+
+- What was tested.
+- What issues were discovered.
+- Why the issues occurred.
+- What changes were implemented.
+- How the fixes were verified.
+- Whether new defects were introduced.
+- What the results indicate.
+- What was addressed in the next iteration.
+
+### 11.10 Before-and-After Comparison
+
+Compare the initial baseline with the final application state.
+
+Maintain the following table:
+
+| Metric | Before Fixes | After Fixes | Improvement | Interpretation |
+|---|---|---|---|---|
+| Total test cases | | | | |
+| Executed test cases | | | | |
+| Passed test cases | | | | |
+| Failed test cases | | | | |
+| Test pass percentage | | | | |
+| Open critical defects | | | | |
+| Open high-severity defects | | | | |
+| Open medium-severity defects | | | | |
+| Open low-severity defects | | | | |
+| Code coverage | | | | |
+| Security vulnerabilities | | | | |
+| Build errors | | | | |
+| Linting errors | | | | |
+| Type-checking errors | | | | |
+| API response time | | | | |
+| Application loading time | | | | |
+| Regression failures | | | | |
+
+Use comparable environments, workloads, and test suites when measuring improvements.
+
+If additional test cases were introduced during the audit, separately report results for the original test suite and the expanded test suite.
+
+Clearly explain differences in test counts and measurement conditions.
+
+Mark unavailable or non-applicable measurements as N/A rather than inventing values.
+
+### 11.11 Testing Metrics and Calculations
+
+Calculate and document applicable software testing metrics using actual measured values.
+
+Include formulas, substituted values, calculated results, and interpretations.
+
+**Test Execution Percentage**
+
+Test Execution Percentage = (Executed Test Cases / Total Planned Test Cases) × 100
+
+**Test Pass Percentage**
+
+Test Pass Percentage = (Passed Test Cases / Executed Test Cases) × 100
+
+**Test Failure Percentage**
+
+Test Failure Percentage = (Failed Test Cases / Executed Test Cases) × 100
+
+**Defect Resolution Percentage**
+
+Defect Resolution Percentage = (Verified Resolved Defects / Total Identified Defects) × 100
+
+**Code Coverage Percentage**
+
+Code Coverage Percentage = (Covered Code Units / Total Measurable Code Units) × 100
+
+Report line, statement, branch, and function coverage separately wherever supported.
+
+**Defect Density**
+
+Defect Density = Total Confirmed Defects / Thousands of Lines of Code
+
+**Performance Improvement Percentage for Lower-Is-Better Metrics**
+
+Performance Improvement = ((Initial Value − Final Value) / Initial Value) × 100
+
+**Performance Improvement Percentage for Higher-Is-Better Metrics**
+
+Performance Improvement = ((Final Value − Initial Value) / Initial Value) × 100
+
+**Defect Distribution by Severity**
+
+Severity Distribution = (Defects of a Particular Severity / Total Identified Defects) × 100
+
+Also report:
+
+- Total planned test cases.
+- Total executed test cases.
+- Total passed test cases.
+- Total failed test cases.
+- Total blocked test cases.
+- Total skipped test cases.
+- Total untested test cases.
+- Total defects identified.
+- Total defects resolved.
+- Total defects reopened.
+- Total unresolved defects.
+- Number of regression failures.
+- Requirement coverage.
+- Test execution duration.
+- Relevant performance measurements.
+
+Define the denominator and counting method used for every metric.
+
+Count completed pass/fail cases as executed for pass/fail percentage calculations. Report blocked, skipped, and untested cases separately.
+
+If a denominator is zero or a metric cannot be measured reliably, mark the result as N/A.
+
+Do not fabricate numerical results.
+
+### 11.12 Results Analysis and Interpretation
+
+Provide detailed technical interpretation of the actual testing results.
+
+Do not merely present tables, percentages, or numerical findings.
+
+Explain:
+
+- What the overall testing results indicate about software quality.
+- Whether functional requirements are satisfied.
+- Which modules are stable and reliable.
+- Which modules contain the highest number of defects.
+- Which modules require additional attention.
+- Why particular test cases failed.
+- Common patterns among identified defects.
+- Root causes of recurring issues.
+- How the implemented fixes improved application behavior.
+- Whether previously failed test cases passed after fixes.
+- Whether the fixes introduced regression issues.
+- Whether existing functionality was preserved.
+- Whether sufficient test coverage was achieved.
+- Whether security requirements were satisfied.
+- Whether performance requirements were satisfied.
+- How much application reliability improved, based on available measurements.
+- What limitations affected testing.
+- What risks remain after testing.
+- Whether the application meets established acceptance criteria.
+- Whether the project is ready for production deployment.
+
+Provide interpretation at three levels:
+
+1. Individual test case level, particularly for failed and significant test cases.
+2. Module level.
+3. Overall project level.
+
+Ensure every major interpretation is supported by actual evidence.
+
+Avoid making unsupported claims based solely on a successful build or high test pass percentage.
+
+### 11.13 Visual Representation of Testing Results
+
+Include appropriate Mermaid diagrams, Markdown tables, or charts representing:
+
+- Complete Software Testing Life Cycle.
+- Iterative testing and bug-fixing cycle.
+- Test execution workflow.
+- Defect management lifecycle.
+- Requirement-to-test traceability.
+- Test case pass/fail distribution.
+- Defect severity distribution.
+- Module-wise test results.
+- Before-and-after testing comparison.
+- Testing iteration progress.
+- Defect resolution progress.
+
+Ensure all charts and visual representations are based on actual measured results.
+
+Do not use fabricated or placeholder values in the final report.
+
+### 11.14 Requirements Traceability Matrix
+
+Maintain a Requirements Traceability Matrix (RTM).
+
+| Requirement ID | Requirement Description | Module | Related Test Case IDs | Related Bug IDs | Verification Status | Remarks |
+|---|---|---|---|---|---|---|
+
+Use this matrix to verify that all identified functional and non-functional requirements have appropriate test coverage.
+
+Clearly identify requirements that remain unverified.
+
+### 11.15 Test Execution Evidence
+
+Include relevant evidence supporting test execution, such as:
+
+- Terminal commands executed.
+- Test execution outputs.
+- Build results.
+- Linting results.
+- Type-checking results.
+- API response evidence.
+- Database verification results.
+- Security scan results.
+- Performance measurement outputs.
+- Application logs.
+- Screenshots where tools permit.
+- Test execution timestamps.
+- Test execution durations.
+- Relevant Git commit references.
+
+Store large logs and supporting artifacts in an appropriate project directory and reference them from the Markdown report.
+
+Redact sensitive information, credentials, tokens, and private user data.
+
+### 11.16 Testing Limitations and Remaining Risks
+
+Document:
+
+- Features that could not be tested.
+- Unavailable external services.
+- Missing credentials.
+- Environment limitations.
+- Tool limitations.
+- Unsupported browsers or devices.
+- Incomplete requirements.
+- Remaining security risks.
+- Remaining performance risks.
+- Unresolved defects.
+- Areas requiring manual verification.
+- Additional testing recommendations.
+
+Clearly distinguish between verified functionality and functionality that remains unverified.
+
+### 11.17 Final Testing Conclusion
+
+Provide a comprehensive conclusion covering:
+
+- Overall software quality.
+- Functional correctness.
+- Application reliability.
+- Application stability.
+- Security assessment.
+- Performance assessment.
+- Maintainability.
+- Test coverage.
+- Defect resolution.
+- Regression testing outcomes.
+- Acceptance criteria.
+- Remaining risks.
+- Production readiness.
+- Future recommendations.
+
+Assign an overall status based on verified testing evidence:
+
+- Production Ready.
+- Production Ready with Minor Improvements.
+- Requires Further Testing.
+- Not Production Ready.
+
+Justify the assigned status with actual test results, unresolved issues, and testing limitations.
+
+Do not classify the application as production-ready simply because the available automated tests pass.
+
+---
+
+## 12. Final Verification and Validation
+
+After completing all necessary fixes, perform a complete final verification.
+
+- Run the full automated test suite.
+- Run integration tests.
+- Run end-to-end tests.
+- Run complete regression testing.
+- Run linting checks.
+- Run formatting checks.
+- Run static code analysis.
+- Run type-checking tools.
+- Run applicable security scans.
+- Verify the production build.
+- Restart the application.
+- Verify critical user journeys.
+- Verify all previously identified defects.
+- Verify database operations.
+- Verify API integrations.
+- Verify authentication and authorization.
+- Verify application error handling.
+- Verify relevant performance improvements.
+- Review the complete Git diff.
+- Check for unintended modifications.
+- Check for accidentally committed secrets.
+- Remove unnecessary debugging statements.
+- Remove temporary files.
+- Ensure the project remains functional.
+- Ensure the final documentation matches the actual results.
+
+Document all final verification outcomes.
+
+If any checks fail, investigate the root cause, implement necessary fixes, and repeat the verification cycle.
+
+---
+
+## 13. Final Deliverables
+
+At the end of the audit, ensure the following deliverables are available on the newly created Git branch:
+
+### 13.1 Updated Project Source Code
+
+- Verified bug fixes.
+- Security improvements.
+- Performance improvements.
+- Necessary code quality improvements.
+- Improved error handling.
+- Configuration fixes.
+- Dependency fixes.
+
+### 13.2 Automated Test Files
+
+- New unit tests.
+- Integration tests.
+- Functional tests.
+- End-to-end tests where applicable.
+- Regression tests.
+- Edge-case tests.
+- Updated existing test cases.
+
+### 13.3 QA Audit Report
+
+`QA_AUDIT_REPORT.md`
+
+Containing:
+
+- Identified defects.
+- Severity and priority classification.
+- Root cause analysis.
+- Steps to reproduce.
+- Implemented fixes.
+- Verification results.
+- Unresolved issues.
+- Git commit references.
+
+### 13.4 Comprehensive Testing Report
+
+`TESTING_REPORT.md`
+
+Containing:
+
+- Software Testing Life Cycle.
+- Test plan and strategy.
+- Complete iterative testing cycle.
+- Testing methodologies.
+- Test environment.
+- Test cases.
+- Module-wise testing results.
+- Testing type-wise results.
+- Testing iteration history.
+- Before-and-after comparisons.
+- Testing metrics and formulas.
+- Detailed results analysis.
+- Technical interpretation.
+- Mermaid flowcharts and charts.
+- Requirements Traceability Matrix.
+- Test execution evidence.
+- Testing limitations.
+- Final testing conclusion.
+- Production readiness assessment.
+
+### 13.5 Git Commit History
+
+Maintain meaningful and logically separated commits for:
+
+- Bug fixes.
+- Security improvements.
+- Performance improvements.
+- Automated tests.
+- Code quality improvements.
+- Documentation updates.
+
+### 13.6 Supporting Testing Artifacts
+
+Where applicable, retain:
+
+- Test execution logs.
+- Coverage reports.
+- Security scan reports.
+- Performance reports.
+- Screenshots.
+- Other relevant testing evidence.
+
+---
+
+## 14. Final Summary
+
+After completing the entire process, provide a comprehensive final summary containing:
+
+1. Overall project assessment.
+2. Git branch created.
+3. Project modules analyzed.
+4. Features and workflows tested.
+5. Testing methodologies used.
+6. Testing tools used.
+7. Total test cases.
+8. Total executed test cases.
+9. Total passed test cases.
+10. Total failed test cases.
+11. Total blocked, skipped, and untested cases.
+12. Test pass percentage.
+13. Total defects identified.
+14. Defects categorized by severity.
+15. Total defects successfully resolved.
+16. Remaining unresolved defects.
+17. Root causes of major defects.
+18. Security improvements.
+19. Performance improvements.
+20. Code quality improvements.
+21. Files modified.
+22. Tests added or updated.
+23. Before-and-after comparison.
+24. Final code coverage.
+25. Build status.
+26. Linting status.
+27. Type-checking status.
+28. Regression testing status.
+29. Git commit summary.
+30. Testing limitations.
+31. Remaining risks.
+32. Recommended future improvements.
+33. Final production readiness assessment.
+34. Location of all generated reports and testing artifacts.
+
+Use actual verified results rather than assumptions.
+
+---
+
+## 15. Mandatory Instructions and Constraints
+
+- Work autonomously and systematically.
+- Inspect the complete project, not just a few selected files.
+- Create a new Git branch before making changes and choose an appropriate branch name independently.
+- Keep all changes isolated within the newly created branch.
+- Preserve existing user changes.
+- Do not modify the main or master branch.
+- Do not merge or push changes without my explicit approval.
+- Do not merely identify problems or provide recommendations; implement necessary fixes directly.
+- Do not stop after fixing the first few bugs.
+- Do not skip any relevant module without documenting the reason.
+- Prioritize critical and high-severity defects.
+- Preserve existing working functionality and business requirements.
+- Avoid unnecessary architectural changes.
+- Do not introduce unnecessary dependencies.
+- Do not remove functionality to make tests pass.
+- Do not bypass security mechanisms.
+- Do not suppress errors instead of resolving them.
+- Do not weaken or disable tests to obtain successful results.
+- Do not introduce fake or placeholder functionality.
+- Do not expose secrets or credentials.
+- Do not modify production databases or environments.
+- Do not perform destructive operations without explicit approval.
+- Do not fabricate test results, performance measurements, security findings, or coverage percentages.
+- Do not claim that untested features are working.
+- Clearly distinguish confirmed defects from potential concerns.
+- Clearly distinguish verified functionality from unverified functionality.
+- Maintain testing documentation throughout the entire process, not just at the end.
+- Ensure all major fixes have corresponding verification evidence.
+- Use the appropriate testing tools based on the project's technology stack.
+- Make reasonable technical decisions independently and document important assumptions.
+- Request clarification only when a critical business requirement is ambiguous, access is unavailable, or a potentially destructive change requires approval.
+- Continue working on unaffected modules when a particular task is blocked.
+- Review all changes before completing the audit.
+
+---
+
+## 16. Definition of Done
+
+Consider the task complete only when:
+
+- The entire accessible codebase has been systematically reviewed.
+- All applicable and accessible modules have been tested.
+- Critical user workflows have been verified.
+- All identified and reasonably fixable defects have been addressed.
+- Previously failed test cases have been retested.
+- Regression testing has been completed.
+- Existing working functionality has been preserved.
+- Automated tests have been added or improved where necessary.
+- Build, linting, and type-checking results have been verified where applicable.
+- Security and performance concerns have been assessed.
+- Actual testing results have been recorded.
+- Before-and-after comparisons have been documented.
+- Testing metrics have been calculated where measurable.
+- Testing results have been technically analyzed and interpreted.
+- `QA_AUDIT_REPORT.md` has been completed.
+- `TESTING_REPORT.md` has been completed.
+- Supporting testing evidence has been retained where appropriate.
+- All changes have been committed to the newly created Git branch.
+- Remaining issues and unverified functionality have been clearly documented.
+- The final production readiness assessment is supported by actual evidence.
+
+---
+
+## 17. Usage Efficiency, Progress Checkpointing, and Task Resumption
+
+- Optimize token consumption without compromising testing quality or completeness.
+- Avoid repeatedly analyzing unchanged files or rerunning expensive tests unnecessarily.
+- Divide the entire audit into manageable phases and module-wise milestones.
+- Create a Markdown file named `AUDIT_PROGRESS.md` in the project root.
+- Continuously update this file after completing each significant activity.
+
+The progress file must contain:
+  - Current Git branch.
+  - Overall task progress.
+  - Completed and pending phases.
+  - Modules analyzed.
+  - Modules tested.
+  - Identified and resolved defects.
+  - Remaining defects.
+  - Test execution results.
+  - Files modified.
+  - Git commits.
+  - Current blockers.
+  - Exact next steps.
+  - Commands required to resume execution.
+
+Commit verified changes incrementally rather than waiting until the entire audit is complete.
+
+If the execution is interrupted due to usage limits, context limits, session termination, or any other reason, the next agent session must be able to resume from the latest documented checkpoint.
+
+When resuming, read `AUDIT_PROGRESS.md`, `QA_AUDIT_REPORT.md`, `TESTING_REPORT.md`, and the existing Git history before proceeding.
+
+Do not restart completed activities unless there is a valid technical reason.
+
+Prioritize critical functionality, high-severity defects, and essential user workflows before optional improvements and extensive documentation formatting.
+
+Maintain the original testing scope and quality requirements throughout the process.
+
+## Execution Instruction
+
+Begin by inspecting the repository, checking the Git status, and creating an appropriately named new branch.
+
+Then understand the complete project architecture, establish the initial testing baseline, prepare the testing strategy, and systematically proceed through all phases of the Software Testing Life Cycle.
+
+Continuously perform the following cycle:
+
+**Analyze → Test → Identify Defects → Document → Find Root Cause → Fix → Retest → Regression Test → Measure → Interpret → Verify → Commit**
+
+Continue until all reasonably achievable testing, debugging, fixing, verification, and documentation activities have been completed.
+
+The ultimate objective is not simply to perform a code review but to conduct a **complete, evidence-based software quality assurance audit**, actively improve the application, and produce professionally documented testing procedures, testing cycles, actual results, and meaningful technical interpretations.
+
+Begin execution now.
