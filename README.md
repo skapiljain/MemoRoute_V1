@@ -1,338 +1,338 @@
-# MindEcho
+# MemoRoute — MindEcho
 
-> **Adaptive Spaced Retention & Feynman Learning Platform**  
-> *Developed for SIH 2026 — Team: All Six Not Found*
+An active recall and revision planning app built for SIH 2026 by **All Six Not Found**. The current interface is branded **MemoRoute**; the repository, Docker images and internal `@lector/*` workspace names retain the MindEcho/LECTOR names.
 
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20.0-brightgreen.svg)](https://nodejs.org/)
-[![React](https://img.shields.io/badge/React-v19.2-61dafb.svg)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-v8.3-646cff.svg)](https://vitejs.dev/)
-[![Fastify](https://img.shields.io/badge/Fastify-v5.4-000000.svg)](https://fastify.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-v6.0-3178c6.svg)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.3-38bdf8.svg)](https://tailwindcss.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-v7.0-47A248.svg)](https://www.mongodb.com/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+Add topics and study material, explain concepts in text or voice, complete question sets, and track when to revise. The app keeps recorded test results separate from retention estimates that decrease with time.
 
----
+## Features
 
-## 📌 Table of Contents
+- **Accounts:** registration, sign-in, refresh/logout sessions and an optional persistent demo account.
+- **Subjects and resources:** subject choices come from the signed-in user's saved subjects. Topic attachments and subject-library uploads stay associated with the selected subject.
+- **Study material:** upload TXT, Markdown, DOCX, PDF, PNG, JPEG or WebP files, or add text resources. Uploads are limited to 10 MB per file. Text extraction runs locally where supported; images and scanned PDFs require a configured document-reading provider.
+- **Practice:** choose 3–8 questions, answer in text or voice, review feedback and resume saved tests after a refresh. Voice answers support reviewing/editing the transcript before evaluation.
+- **Revision planning:** completed quizzes update retention and review dates using the topic's performance, subject retention and relevant deadlines. The calendar supports Skill/Exam modes, important dates, overdue items and tentative future revisions.
+- **Analytics:** filter by subject and 7/30/90 days or all time, inspect historical readings and view a seven-day retention forecast. The graph supports Dark/Light themes, keyboard-accessible points and a data table.
 
-- [Executive Product Overview](#-executive-product-overview)
-- [Key Features](#-key-features)
-- [Scientific Foundation & Algorithms](#-scientific-foundation--algorithms)
-- [Monorepo Architecture](#-monorepo-architecture)
-- [Tech Stack](#-tech-stack)
-- [Quick Start & Setup](#-quick-start--setup)
-- [Available Scripts Reference](#-available-scripts-reference)
-- [Frontend Pages & Route Map](#-frontend-pages--route-map)
-- [Backend API Specification](#-backend-api-specification)
-- [Environment Variables Configuration](#-environment-variables-configuration)
-- [Docker & Infrastructure](#-docker--infrastructure)
-- [Team & Acknowledgments](#-team--acknowledgments)
+## Retention and the graph
 
----
-
-## 💡 Executive Product Overview
-
-**MindEcho (LECTOR / MindEcho)** is an intelligent cognitive learning ecosystem designed to eliminate the **Illusion of Competence**—the phenomenon where passive reading creates a false sense of mastery, only for memory to rapidly decay following Hermann Ebbinghaus's Forgetting Curve.
-
-By synthesizing the **Feynman Technique** (explaining complex concepts in simple terms) with an **Adaptive Spaced Repetition Engine (SuperMemo SM-2)**, MindEcho transforms passive study into active recall and lifelong mastery.
-
-### The Problem
-- **Passive Memory Decay**: Learners lose up to 70% of new knowledge within 24 hours without structured active recall.
-- **Fixed-Interval Calendars**: Standard study planners use rigid review intervals that fail to accommodate individual memory strength or sudden exam deadlines.
-
-### The Solution
-1. **Feynman Voice & Text Practice Studio**: Capture spoken audio or written explanations of study concepts.
-2. **AI Comprehension Evaluation**: Multi-modal evaluation (Whisper STT + LLM scoring) analyzes simplicity, accuracy, and missing key ideas.
-3. **Adaptive Retention Curves**: Dynamic calculation of memory decay ($R = e^{-t/S}$) and optimal review windows based on evaluation scores.
-4. **Dual Study Modes**:
-   - **Exam Mode**: Dynamically compresses revision intervals to guarantee 100% topic coverage prior to a target exam date.
-   - **Skill Mastery Mode**: Gradually expands review windows for sustainable, lifelong retention.
-5. **Notion-Style Knowledge Hub**: Workspace with interactive notes, live reading progress indicators, search/filter, and instant practice triggers.
-
----
-
-## ✨ Key Features
-
-### 🎙️ Feynman Technique Audio & Text Studio
-- Record verbal explanations directly via the Web Audio API or type simplified summaries.
-- Automatic Speech-to-Text (STT) transcription.
-- Multi-dimensional scoring (Clarity, Key Concept Coverage, Simplicity) with actionable improvement tips.
-
-### 📅 Adaptive Spaced Repetition Calendar
-- Visual calendar showing upcoming review schedules color-coded by retention health.
-- Switch seamlessly between **Exam Mode** and **Skill Mastery Mode**.
-- Set critical milestones and exam dates with real-time schedule auto-adjustment.
-
-### 📚 Notion-Style Interactive Workspace
-- Markdown editor and viewer for structured course notes.
-- Live `ReadingProgress` tracking bar with estimated reading time (words-per-minute).
-- One-click launch into practice tests for any note.
-
-### 📊 Learning Analytics & Retention Dashboard
-- Retention health score matrix tracking overall knowledge decay across subjects.
-- "Due Today" item queue for high-priority review sessions.
-- Interactive charts and streak counters to boost learner engagement.
-
-### 💳 Tiered LLM Token & Payment System
-- Sleek starfield pricing UI with monthly/annual discount toggles and interactive checkout interface.
-
----
-
-## 🔬 Scientific Foundation & Algorithms
-
-### 1. Ebbinghaus Forgetting Curve
-Memory retention decay is modeled as:
-$$R = e^{-\frac{t}{S}}$$
-
-where:
-- $R$ = Retrievability / Memory Retention (0.0 to 1.0)
-- $t$ = Time elapsed since last review (days)
-- $S$ = Memory Stability (calculated from review performance history)
-
-### 2. SuperMemo SM-2 Interval Update Logic
-After each practice session with quality score $q \in [0, 5]$ (mapped from LECTOR 1-10 score):
-
-$$EF' = \max\left(1.3, \, EF + \left(0.1 - (5 - q) \times (0.08 + (5 - q) \times 0.02)\right)\right)$$
-
-$$I(n) = \begin{cases} 
-1 & \text{if } n = 1 \\
-6 & \text{if } n = 2 \\
-I(n-1) \times EF' & \text{if } n > 2 
-\end{cases}$$
-
-### 3. Exam Mode Dynamic Compression
-When **Exam Mode** is enabled with a target date $T_{\text{exam}}$, review intervals $I(n)$ are scaled by a compression factor $C$:
-$$C = \min\left(1.0, \, \frac{T_{\text{exam}} - T_{\text{current}}}{\sum I(n)}\right)$$
-
----
-
-## 🏗️ Monorepo Architecture
-
-The project is structured as an `npm` monorepo workspace:
+The current model is `half-life-v1`:
 
 ```text
-MindEcho/
-├── apps/
-│   ├── web/                    # Frontend React 19 SPA (Vite + Tailwind v4)
-│   │   ├── src/
-│   │   │   ├── components/     # UI components (Grid, Calendar, Audio Recorder, etc.)
-│   │   │   ├── context/        # React Context (AuthContext, NotesContext)
-│   │   │   ├── pages/          # Landing, Dashboard, Workspace, Feynman Studio, Calendar, Payment
-│   │   │   └── types/          # TypeScript interfaces & state schemas
-│   │   ├── index.css           # Vanilla CSS tokens & Tailwind CSS imports
-│   │   └── vite.config.ts      # Vite configuration & path aliases
-│   │
-│   └── api/                    # Backend REST API (Fastify 5 + TypeScript)
-│       ├── src/
-│       │   ├── config/         # Zod environment variable parsing & validation
-│       │   ├── db/             # MongoDB Mongoose connection
-│       │   ├── models/         # Mongoose schemas (User, Note, Evaluation, CalendarSettings)
-│       │   ├── modules/        # API domain controllers, routes, and services
-│       │   ├── plugins/        # Fastify plugins (CORS, JWT, Rate Limit, Helmet)
-│       │   ├── workers/        # Retention decay & background cron schedulers
-│       │   └── server.ts       # Application entry point & Fastify listener
-│       └── migrate-mongo-config.cjs # Mongo database migration scripts
-│
-├── docs/                       # System architecture diagrams & specs
-├── docker-compose.yml          # Container configuration for MongoDB, Redis, MinIO
-├── package.json                # Monorepo root configuration & scripts
-├── PRODUCT.md                  # Detailed product handover specification
-└── SETUP.txt                   # Quick start reference
+estimated retention = last test score × 2 ^ (−elapsed days / half-life days)
 ```
 
----
+Elapsed time includes fractions of a day. Half-life comes from the topic's uncompressed base review interval, with a score-based fallback and a minimum of one day. An 80% score with a seven-day half-life becomes an estimated 40% after seven days without another completed revision.
 
-## 🛠️ Tech Stack
+Recorded retention uses a weighted score: 50% correctness, 30% clarity and 20% completeness. Completed question sets aggregate their answers before updating the topic. Current scheduling combines score-based intervals, subject-level adjustments and deadline caps; SM-2-related fields/helpers remain in the code, but SM-2 alone does not describe the current scheduling policy.
 
-| Domain | Technology | Description |
-|---|---|---|
-| **Frontend Core** | React 19, TypeScript 6, Vite 8 | High-performance single page application |
-| **Frontend Styling** | Tailwind CSS v4, Custom CSS Tokens | Modern glassmorphism & Dark Mocha / Warm Gold theme |
-| **Frontend UI/Anim** | Framer Motion, Lucide React, Canvas Confetti, NumberFlow | Micro-animations, responsive graphics & feedback |
-| **Routing & State** | React Router v7, React Context API | Client-side routing and synchronized state |
-| **Backend Core** | Fastify 5, Node.js >=20, TypeScript | Low-overhead, high-throughput REST API |
-| **Database** | MongoDB 7, Mongoose 8 | Document storage for users, notes, and evaluations |
-| **Cache & Queue** | Redis 7 | Caching, session store, and background rate limiting |
-| **Object Storage** | AWS S3 / MinIO | Local & cloud storage for user audio recordings |
-| **Validation & Auth** | Zod, Jose (JWT), Bcrypt | Schema validation and secure authentication |
-| **Containerization** | Docker, Docker Compose | Orchestration for local infrastructure |
+The estimate is a product heuristic, not a calibrated measurement of human recall. Untested topics are **Not rated** and excluded from estimated averages. Reading analytics or generating a forecast does not change saved test grades or review dates. Partial quizzes do not reset the curve; completed revisions reset it to the achieved score, not automatically to 100%.
 
----
+| Graph element | Meaning |
+|---|---|
+| Filled blue dots | Retention checkpoints at completed revisions. They meet the orange model curve at the same value and timestamp. |
+| Outlined blue dots | Earlier saved readings, retaining their original dates and values. |
+| Solid orange curve | Smooth connectors through earlier recorded readings, followed by modeled history up to now. Connectors are visual interpolation, not additional recorded results. |
+| Green point and Now boundary | Current estimated retention and the boundary between history and forecast. |
+| Dotted orange curve | The next seven days assuming no additional completed revision. There is no final endpoint circle. |
 
-## 🚀 Quick Start & Setup
+Subject/overall views average the tested topics in that selection. Revising one topic does not reset the others. The data table retains raw last-test averages separately from modeled revision checkpoints. Analytics shows UTC timestamps; calendar scheduling uses the user's configured timezone.
+
+Visible views refresh after completed revisions, including other open tabs. Estimates also refresh every five minutes and on focus/visibility changes; hidden tabs defer requests until visible again. See [the retention report](RETENTION_DECAY_REPORT.md) for model assumptions and implementation history.
+
+## Stack and layout
+
+| Area | Implementation |
+|---|---|
+| Web | React 19, React Router 7, Vite 8, TypeScript 6, Tailwind CSS 4, React Context |
+| API | Node.js, Fastify 5, TypeScript 5.9, Zod, JWT via JOSE, bcrypt |
+| Persistence | MongoDB 7 and Mongoose 8, including refresh tokens and saved practice sessions |
+| AI adapters | OpenAI, Gemini and Groq; provider/model configuration lives on the server |
+| Files | Local storage or an S3-compatible adapter for audio and study resources |
+| Jobs | `node-cron` reminder and usage-reset jobs, explicitly scheduled in UTC |
+| Testing/deployment | Vitest, isolated MongoDB fixtures, Playwright/axe audit scripts, Docker Compose, Jenkins and Kubernetes manifests |
+
+```text
+apps/web/
+  src/pages/             Active page implementations
+  src/components/        Navigation, calendar, chart and shared UI
+  src/context/           Auth, notes and subscription state
+  src/lib/               API client, retention refresh and chart helpers
+  tests/                 Frontend unit tests
+apps/api/
+  src/config/            Validated environment and plan configuration
+  src/models/            MongoDB models
+  src/modules/           Auth, topics, resources, evaluation, calendar and analytics
+  src/shared/            Provider adapters, storage and shared utilities
+  src/workers/           Reminder and usage-reset scheduler
+  migrations/            migrate-mongo migrations
+  openapi/spec.yaml      API specification
+  tests/                 API unit/integration tests
+scripts/qa/              Browser, contract and infrastructure audit scripts
+docs/                    Design documents and older setup/product notes
+artifacts/               Dated verification results and screenshots
+Dockerfile.api           Node 20 API image
+Dockerfile.web           Vite build served by nginx
+docker-compose.yml       Local app/infrastructure services
+Jenkinsfile, k8s/         CI pipeline and cluster deployment configuration
+```
+
+## Setup
+
+Use either **local development** or **Docker** for the application. Both use MongoDB; host development and the Compose API share port 3000, so avoid running both API instances on that port.
 
 ### Prerequisites
-- **Node.js**: `v20.0.0` or higher
-- **npm**: `v10.0.0` or higher
-- **Docker Desktop** (optional, recommended for database services)
 
-### Installation
+- Node.js **20.19+ or 22.12+**, matching the installed Vite engine requirement; npm with workspace support (npm 10 is used in the recorded local setup).
+- Docker Engine/Desktop with Compose v2 for the container commands below, or a separately managed MongoDB instance.
+- Provider credentials for AI features. Startup validates the speech provider, so configure `OPENAI_API_KEY` or `GROQ_API_KEY` even when initially testing text practice. The default OpenAI setup uses `OPENAI_API_KEY` for evaluation, questions and speech transcription.
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/skapiljain/MindEcho.git
-   cd MindEcho
-   ```
+### 1. Install and configure
 
-2. **Install monorepo dependencies:**
-   ```bash
-   npm install
-   ```
+From the repository root:
 
-3. **Start local infrastructure (MongoDB, Redis, MinIO):**
-   ```bash
-   npm run docker:up
-   ```
-
-4. **Run database migrations (Optional):**
-   ```bash
-   npm run migrate:up
-   ```
-
-5. **Start development servers:**
-   ```bash
-   # Run both Web Frontend and API Backend concurrently (RECOMMENDED)
-   npm run dev:all
-   ```
-
-   - **Web App**: Access at [http://localhost:45002](http://localhost:45002)
-   - **API Server**: Access at [http://localhost:3000](http://localhost:3000)
-   - **API Health Check**: [http://localhost:3000/api/v1/health](http://localhost:3000/api/v1/health)
-
----
-
-## 📜 Available Scripts Reference
-
-Run these commands from the root directory:
-
-| Script | Command | Purpose |
-|---|---|---|
-| `npm run dev:all` | `concurrently -n web,api "npm run dev:web" "npm run dev:api"` | Launches both frontend web app and backend API concurrently |
-| `npm run dev` / `npm run dev:web` | `npm run dev --workspace=@lector/web` | Starts the Vite dev server for `@lector/web` on port `45002` |
-| `npm run dev:api` | `npm run dev --workspace=@lector/api` | Starts Fastify API server with hot-reloading (`tsx watch`) on port `3000` |
-| `npm run build` | `npm run build --workspaces --if-present` | Compiles TypeScript and builds production bundles for all workspace packages |
-| `npm run build:web` | `npm run build --workspace=@lector/web` | Builds production SPA artifacts for the frontend web application |
-| `npm run build:api` | `npm run build --workspace=@lector/api` | Compiles backend API code into `dist/` |
-| `npm run lint` | `npm run lint --workspaces --if-present` | Runs Oxlint and TypeScript static type checks |
-| `npm run test` | `npm run test --workspace=@lector/api` | Runs Vitest unit and integration test suites for the API |
-| `npm run docker:up` | `docker compose up -d` | Starts MongoDB (27017), Redis (6379), and MinIO (9000/9001) in background |
-| `npm run docker:down` | `docker compose down` | Stops and removes infrastructure Docker containers |
-| `npm run migrate:up` | `npm run migrate:up --workspace=@lector/api` | Executes pending MongoDB schema migrations |
-
----
-
-## 🌐 Frontend Pages & Route Map
-
-| Route | Component | Key Features & Purpose |
-|---|---|---|
-| `/` | `Home.tsx` / `Landing.tsx` | Hero section, problem breakdown, 4-Pillar solution cards, literature reference scroll, and team presentation |
-| `/login` | `Login.tsx` | Demo user authentication page matching dark mocha design palette |
-| `/dashboard` | `Dashboard.tsx` | Central learning dashboard with Retention Health matrix, Due Today queue, and Quick Practice launcher |
-| `/subjects` | `NotionWorkspace.tsx` | Notion-style workspace for notes management, live `ReadingProgress` bar, search, filter, and note creator |
-| `/concept/new` | `NewConcept.tsx` | Feynman Technique Practice Studio with Web Audio recorder, text input, and multi-dimensional LLM feedback |
-| `/calendar` | `AdaptiveCalendar.tsx` | Interactive Spaced Repetition calendar with Exam Mode vs Skill Mode toggle, event milestones, and interval preview |
-| `/payment` | `LLMPayment.tsx` | Interactive billing section with monthly/annual discount switch, plan cards (Free, Pro, Team), and checkout flow |
-
----
-
-## 🔌 Backend API Specification
-
-The Fastify server exposes REST endpoints under the `/api/v1` base route prefix:
-
-### 1. Authentication (`/api/v1/auth`)
-- `POST /api/v1/auth/register` — Create new user account.
-- `POST /api/v1/auth/login` — Authenticate user and issue JWT bearer token.
-
-### 2. Notes & Knowledge Base (`/api/v1/notes`)
-- `GET /api/v1/notes` — Retrieve user's study notes list (supports search & subject filtering).
-- `POST /api/v1/notes` — Create a new note item.
-- `GET /api/v1/notes/:id` — Get note details.
-- `PUT /api/v1/notes/:id` — Update note content/title.
-- `DELETE /api/v1/notes/:id` — Remove note.
-
-### 3. Feynman Evaluation Engine (`/api/v1/evaluations`)
-- `POST /api/v1/evaluations/feynman` — Submit voice audio or text explanation for Feynman evaluation:
-  - Transcribes audio via Speech-to-Text (STT).
-  - Evaluates concept clarity and accuracy using LLM engine.
-  - Updates SuperMemo SM-2 interval parameters (`easinessFactor`, `retentionHealth`, `nextReviewDate`).
-
-### 4. Adaptive Calendar & Settings (`/api/v1/calendar`)
-- `GET /api/v1/calendar/settings` — Get current study mode configuration (`exam` vs `skill`).
-- `POST /api/v1/calendar/settings` — Update target exam date, title, and active mode.
-- `GET /api/v1/calendar/important-dates` — List scheduled exam milestones.
-- `POST /api/v1/calendar/important-dates` — Create important date entry.
-
-### 5. System & Health (`/api/v1/health`)
-- `GET /api/v1/health` — Returns status (`200 OK`) and database connectivity indicators.
-
----
-
-## ⚙️ Environment Variables Configuration
-
-Copy `.env.example` to `.env` in `apps/api` (or workspace root):
-
-```env
-# Server Config
-NODE_ENV=development
-HOST=0.0.0.0
-PORT=3000
-CORS_ORIGINS=http://localhost:43123,http://localhost:45002
-
-# Database & Storage
-MONGODB_URI=mongodb://localhost:27017/lector
-REDIS_URL=redis://localhost:6379
-
-# Authentication
-JWT_SECRET=dev-secret-change-in-production-min-32-chars
-JWT_ACCESS_EXPIRES_IN=15m
-JWT_REFRESH_EXPIRES_IN=7d
-
-# Evaluation and question generation use OpenAI (no fallback to the speech provider)
-LLM_PROVIDER=openai
-OPENAI_MODEL=gpt-4o-mini
-OPENAI_API_KEY=your_openai_api_key_here
-GEMINI_API_KEY=your_gemini_api_key_here
-
-# A configured Groq key selects Groq for audio/voice transcription only.
-GROQ_API_KEY=your_groq_api_key_here
-GROQ_STT_MODEL=whisper-large-v3-turbo
-STT_PROVIDER=whisper
-WHISPER_MODEL=whisper-1
-STT_TIMEOUT_MS=30000
-STT_LANGUAGE=
-
-# Object Storage for Audio Recording Blobs
-AUDIO_STORAGE=local        # Options: 'local' | 's3'
-AUDIO_DIR=                 # Optional absolute path (defaults to apps/api/storage)
-S3_ENDPOINT=http://localhost:9000
-S3_ACCESS_KEY=lector
-S3_SECRET_KEY=lector_dev_secret
-S3_BUCKET=lector-audio
+```bash
+npm ci
 ```
 
----
+For a new checkout, create the environment files from the tracked examples. Keep existing environment files if they are already configured.
 
-## 🐳 Docker & Infrastructure
+```bash
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+```
 
-The included `docker-compose.yml` spins up required local dependencies:
+Generate a private JWT secret and put it in `apps/api/.env`:
 
-| Service | Container Name | Port | Description |
-|---|---|---|---|
-| **MongoDB** | `lector-mongodb` | `27017` | Main document database storing users, notes, and evaluations |
-| **Redis** | `lector-redis` | `6379` | In-memory cache and session rate limiting |
-| **MinIO** | `lector-minio` | `9000` (API), `9001` (Console) | S3-compatible local object store for recorded voice files |
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
 
----
+Set these values in `apps/api/.env`, replacing the placeholders:
 
-## 👥 Team & Acknowledgments
+```dotenv
+MONGODB_URI=mongodb://localhost:27017/lector
+JWT_SECRET=<your-generated-secret>
+LLM_PROVIDER=openai
+OPENAI_API_KEY=<your-provider-key>
+AUDIO_STORAGE=local
+DEMO_ACCOUNT_ENABLED=false
+ENABLE_WORKERS=false
+```
 
-**Team: All Six Not Found**  
-*SIH 2026 Hackathon Project*
+`apps/web/.env` should contain:
 
-- Built with ❤️ using modern web performance and cognitive neuroscience principles.
-- Special thanks to the open-source community behind React, Fastify, SuperMemo algorithms, and Vite.
+```dotenv
+VITE_USE_API=true
+VITE_API_URL=http://localhost:3000/api/v1
+```
 
----
+The examples contain additional settings. API keys belong only in the server environment; `VITE_*` values are included in the browser build. Restart the relevant dev server after editing its environment file.
 
-<p align="center">Made with 🧠 MindEcho — Empowering learners to master anything through active recall.</p>
+### 2A. Run local development
+
+Start the database and the provisioned Redis service:
+
+```bash
+docker compose up -d mongodb redis
+```
+
+Once MongoDB is ready, apply pending migrations and start both development servers:
+
+```bash
+npm run migrate:up
+npm run dev:all
+```
+
+- App: [http://localhost:45002](http://localhost:45002)
+- API base: [http://localhost:3000/api/v1](http://localhost:3000/api/v1)
+- Readiness: [http://localhost:3000/api/v1/health](http://localhost:3000/api/v1/health)
+- Liveness: [http://localhost:3000/api/v1/health/live](http://localhost:3000/api/v1/health/live)
+
+The API initializes analytics baselines/memory membership at startup. Explicit database migrations remain available through `migrate-mongo`.
+
+### 2B. Run with Docker
+
+After configuring `apps/api/.env` with provider credentials and a unique JWT secret of at least 32 characters:
+
+```bash
+docker compose up -d mongodb redis
+npm run migrate:up
+docker compose up -d --build api web
+docker compose ps
+```
+
+- App: [http://localhost](http://localhost) — port **80**
+- Analytics: [http://localhost/analytics](http://localhost/analytics)
+- API through nginx: [http://localhost/api/v1](http://localhost/api/v1)
+- Direct API: [http://localhost:3000/api/v1](http://localhost:3000/api/v1)
+
+The web image builds with `VITE_USE_API=true` and `VITE_API_URL=/api/v1`. Compose uses production mode, overrides MongoDB/Redis addresses for container networking and selects OpenAI for evaluation. It also explicitly enables the separate demo transcription endpoint. These overrides are in [docker-compose.yml](docker-compose.yml).
+
+For later source changes:
+
+```bash
+docker compose up -d --build api web
+```
+
+For diagnostics or shutdown:
+
+```bash
+docker compose logs --tail=100 api web
+docker compose stop
+```
+
+Compose retains MongoDB, Redis and audio/resource data in named volumes. Removing volumes deletes that stored data.
+
+### Optional persistent demo login
+
+Register an account for your own subject/resource collection. Demo login is opt-in and uses a persistent shared account named Alex Morgan.
+
+For host development, set `DEMO_ACCOUNT_ENABLED=true` and a private `DEMO_ACCOUNT_PASSWORD` of at least 12 characters in `apps/api/.env`, then restart the API. The server-side password is not entered in the browser.
+
+For Compose, also set `DEMO_ACCOUNT_ENABLED=true` in a root `.env` file (or export it in the shell), because Compose's interpolation overrides the API file's enable flag. Keep the password in `apps/api/.env`, then recreate the API:
+
+```bash
+docker compose up -d --no-deps api
+```
+
+The root `.env` is only needed for Compose overrides; there is no root `.env.example`. If the flag is disabled, clicking Demo login returns “Demo login is not enabled.” Normal registration/sign-in remains available.
+
+## Configuration reference
+
+Full defaults and validation: [API example](apps/api/.env.example), [API environment schema](apps/api/src/config/env.ts), [web example](apps/web/.env.example).
+
+| Settings | Purpose |
+|---|---|
+| `HOST`, `PORT`, `NODE_ENV`, `CORS_ORIGINS` | Listener, environment and allowed browser origins; API defaults to port 3000. |
+| `MONGODB_URI` | Application database. |
+| `JWT_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN` | Session signing and expiry; production requires a unique secret of at least 32 characters. |
+| `DEMO_ACCOUNT_ENABLED`, `DEMO_ACCOUNT_PASSWORD` | Optional persistent demo account; disabled by default in tracked configuration. |
+| `LLM_PROVIDER`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `GROQ_LLM_MODEL` | Evaluation/question provider configuration. OpenAI is the default; Gemini/Groq adapters are also present. |
+| `OPENAI_BASE_URL`, `GROQ_LLM_BASE_URL` | Optional compatible provider endpoints. |
+| `GROQ_API_KEY`, `GROQ_STT_MODEL`, `WHISPER_MODEL`, `STT_TIMEOUT_MS` | A Groq key selects Groq speech transcription; otherwise the Whisper adapter uses the OpenAI key. This choice does not silently switch the evaluation provider. |
+| `EMBEDDING_ENABLED`, `OPENAI_EMBEDDING_MODEL` | Optional OpenAI embeddings for semantic retrieval. Disable embeddings with `false` when they are not needed. |
+| `AUDIO_STORAGE`, `AUDIO_DIR` | `local` or `s3` storage. The default local base is `apps/api/storage`; audio/resources are stored underneath it. |
+| `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_REGION` | S3-compatible storage configuration when using `AUDIO_STORAGE=s3`. |
+| `ENABLE_WORKERS`, `NOTIFICATION_PROVIDER` | Run reminder/usage jobs in the API and choose notification delivery; the implemented notification provider is `mock`. |
+| `TRANSCRIPTION_DEMO_ENABLED` | Enables the separate demo transcription route, independently of demo account login. |
+| `FEATURE_VOICE_EVAL`, `FEATURE_BILLING`, `FLAG_*` | Feature/rollout switches; a flag alone does not implement an unfinished provider. |
+| `VITE_USE_API`, `VITE_API_URL` | Frontend API mode and base URL. With API mode disabled, legacy browser-local demo behavior is separate from the persistent server account. |
+
+Images and scanned PDFs need a suitable configured vision/document-reading adapter. Groq-only setups can read text PDFs and supported images, but scanned PDFs require OpenAI or Gemini document reading. See [extraction code](apps/api/src/modules/notes/study-materials.extraction.ts) for the routing and limits.
+
+## Commands
+
+Run from the repository root unless noted:
+
+| Command | Purpose |
+|---|---|
+| `npm run dev:all` | API and web development servers together. |
+| `npm run dev` / `npm run dev:web` | Web only, port 45002. |
+| `npm run dev:api` | API only, port 3000. |
+| `npm run build` | Build both workspaces. |
+| `npm run build:web` / `npm run build:api` | Build one workspace. |
+| `npm run lint` | API TypeScript checking and web Oxlint. |
+| `npm test` | API Vitest unit/integration suite. |
+| `npm run test --workspace=@lector/web` | Frontend Vitest unit suite. |
+| `npm run migrate:up` | Apply pending database migrations. |
+| `npm run migrate:status --workspace=@lector/api` | Inspect migration status. |
+| `npm run dev:worker --workspace=@lector/api` | Run the standalone worker scheduler. |
+| `npm run docker:up` | Start **all** Compose services, including API, web and Jenkins. |
+| `npm run docker:down` | Stop/remove the Compose containers/network, retaining named volumes. |
+
+Use either the standalone worker or `ENABLE_WORKERS=true` in the API to avoid running duplicate schedulers. Jobs run usage reset at 00:00 UTC and review reminders at 08:00 UTC; retention decay is computed when read rather than by subtracting points in a daily job.
+
+## Active frontend routes
+
+| Route | Purpose |
+|---|---|
+| `/` | Landing page; signed-in users go to `/student`. |
+| `/login` | Registration, sign-in and optional demo login. |
+| `/student` | Main student home and study/revision overview. |
+| `/topics/new` | Add a topic, choose/create a subject and attach material. |
+| `/practice/:noteId` | Prepare, resume and complete a question set. |
+| `/subjects` | Saved subjects and their topics. |
+| `/resources` | Subject resource library and uploads. |
+| `/revisions` | Subject-oriented revision entry point. |
+| `/calendar` | Adaptive revision calendar and important dates. |
+| `/analytics` | Subject/overall retention, history and forecast. |
+| `/dashboard` | Additional learning dashboard. |
+
+These routes come from [App.tsx](apps/web/src/App.tsx). Older components in the repository do not necessarily have active routes; `/concept/new` and `/payment` are not currently registered pages.
+
+## API
+
+Base path: `/api/v1`. Authenticated endpoints accept `Authorization: Bearer <access-token>`. The [OpenAPI file](apps/api/openapi/spec.yaml) is served at `/api/v1/openapi`; route implementations are under [apps/api/src/modules](apps/api/src/modules).
+
+| Area | Main endpoints |
+|---|---|
+| Auth | `POST /auth/register`, `/auth/login`, `/auth/demo-login`, `/auth/refresh`, `/auth/logout`; `GET /auth/me` |
+| Topics | `GET/POST /notes`; `GET/PATCH/DELETE /notes/:id` |
+| Practice | `POST /notes/:id/practice-session`; `GET /notes/:id/practice-session/active`; generation and question-editing routes under `/notes/:id/practice-questions` |
+| Topic material | `GET/POST /notes/:id/materials`; `POST /notes/:id/materials/text`; individual material read/update/delete routes |
+| Subjects | `GET/POST /subjects`; `GET /subjects/:subject/topics` |
+| Subject resources | `GET/POST /subjects/:subject/resources`; file download and delete routes under `/:resourceId` |
+| Evaluation/speech | `POST /evaluations/feynman`; `POST /transcription`; evaluation history/detail/audio reads |
+| Calendar | `GET/POST /calendar/settings`; `GET /calendar/revisions`; CRUD for `/calendar/important-dates` |
+| Analytics | `GET /analytics/retention?range=30&subject=...`; `GET /dashboard/summary`, `/dashboard/due-today`, `/dashboard/retention-health` |
+| Other modules | Subscription/usage, notifications and notification preferences; billing limitations below apply. |
+| Health | `GET /health` readiness (503 if the database is unavailable); `GET /health/live` process liveness |
+
+Subject names in URL paths/query strings must be URL-encoded. Retention history exposes saved `points`, modeled `estimatedPoints`, aligned `revisionPoints`, future-only `forecastPoints` and current estimate metadata.
+
+## Tests and verification
+
+```bash
+npm test
+npm run test --workspace=@lector/web
+npm run build
+npm run lint
+```
+
+API tests use disposable MongoDB instances and synthetic users, with mocked AI adapters by default. The first MongoDB-memory-server run may need to download a compatible binary and requires local socket access. Frontend tests cover chart geometry/history connectors and revision-update invalidation.
+
+The browser audit harness starts temporary MongoDB, the real API and Vite, with a local AI HTTP fixture. It checks account/session behavior, subject/resource ownership, practice completion, responsive layout, retention/history/forecast, live refresh and accessibility. It does not verify paid-model answer quality.
+
+The existing harness is environment-specific: Chromium uses Google Chrome at `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`; Playwright and axe are cached under `/tmp/mindecho-qa-browser/node_modules`. `QA_PLAYWRIGHT_PATH` can override the Playwright module path, but Chrome/axe paths still need adjustment on other setups. Once that tooling is available:
+
+```bash
+mkdir -p /tmp/memoroute-browser-qa
+QA_EXTRA_CHECKS=true QA_RETENTION_CHECKS=true QA_CHART_CHECKS=true \
+  QA_BROWSER_OUTPUT=/tmp/memoroute-browser-qa/chromium.json \
+  node --import tsx scripts/qa/browser-smoke.mjs
+```
+
+Set `QA_BROWSER=firefox` or `QA_BROWSER=webkit` for the other installed engines. Use fresh output directories to preserve recorded evidence.
+
+Recorded local results from **December 9, 2026**: [167 passing API cases](artifacts/retention/revision-series/README.md), and [27 frontend cases plus 68 browser case/environment executions](artifacts/retention/continuous-history/README.md). These are dated verification records, not a claim that every external integration or device has been accepted. See [AUDIT_PROGRESS.md](AUDIT_PROGRESS.md), [QA_AUDIT_REPORT.md](QA_AUDIT_REPORT.md) and [TESTING_REPORT.md](TESTING_REPORT.md) for the current checkpoint, limitations and historical coverage.
+
+## Infrastructure and current limits
+
+The checked-in Compose file defines:
+
+| Service | Host port | Storage/role |
+|---|---|---|
+| `web` | 80 | nginx SPA and same-origin API proxy |
+| `api` | 3000 | Fastify; persistent audio/resource volume |
+| `mongodb` | 27017 | Named database volume |
+| `redis` | 6379 | Provisioned infrastructure with a named volume; authentication/session state is stored in MongoDB |
+| `jenkins` | 8090; agent port 50000 | Optional CI service with its own volume |
+
+MinIO is **not** defined in the current Compose file. An external S3-compatible service can be configured through the storage environment variables. [Jenkinsfile](Jenkinsfile) and [k8s/](k8s/) contain pipeline/deployment configuration; actual registry, cluster and storage acceptance remain deployment-specific.
+
+Current limitations:
+
+- Subscription/usage APIs and a development mock payment adapter exist. Production checkout is not complete: Stripe checkout is a stub, Stripe webhooks reject events until configured, and mock payments are refused in production. Razorpay is not implemented.
+- Reminder records and jobs exist; real email delivery is not implemented. Notification delivery currently uses the mock adapter.
+- Flashcards remain planned; the active revision flow uses question sets.
+- Empirical memory-model calibration, representative provider-quality evaluation, physical-device/manual screen-reader checks and target-environment CI/cloud-storage acceptance remain open. See the audit checkpoint for details.
+
+## Further documentation
+
+- [Current audit checkpoint](AUDIT_PROGRESS.md)
+- [Retention design](RETENTION_DECAY_PLAN.md) and [implementation/verification](RETENTION_DECAY_REPORT.md)
+- [Verification evidence index](artifacts/retention/README.md)
+- [Revision planning notes](docs/DynamicRevisionPlan.md)
+- [Product background](docs/PRODUCT.md)
+
+Design and older audit documents include historical plans; current source and the latest checkpoint determine implemented behavior.
