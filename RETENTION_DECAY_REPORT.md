@@ -1,5 +1,7 @@
 # Retention decay feature — implementation and verification
 
+**Latest follow-up, 2026-12-09:** `f97862c` connects earlier readings to model coverage with a solid smooth orange curve. This is a visual guide through saved values, preserving actual model samples and the existing green current marker/dotted forecast. [27 frontend + 68 browser checks and local frontend verification](artifacts/retention/continuous-history/README.md). API/data/scheduling unchanged.
+
 **Latest visual update, 2026-12-09:** `379845d` adds a green current point/Now boundary, orange dotted forecast and removes its final dot. [68 passing browser checks and local frontend verification](artifacts/retention/current-marker/README.md). Existing history, colours, model values and table data remain unchanged.
 
 **Latest correction, 2026-12-09:** `6e478fb` restores older saved readings as outlined blue points and includes their dates in the timeline. Filled blue revision dots still meet orange at completion. [91 passing focused checks and verified frontend update](artifacts/retention/history-timeline/README.md). This supersedes the previous omission of legacy readings from the plot; original saved values and model boundaries remain intact. API/database unchanged by this frontend update.

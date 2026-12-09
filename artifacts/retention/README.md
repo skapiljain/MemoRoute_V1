@@ -1,5 +1,7 @@
 # Retention feature evidence
 
+Latest visual follow-up: [solid curve from earlier readings to now](continuous-history/README.md), 2026-12-09. 27 frontend + 68 browser checks pass; local frontend updated with other styling preserved.
+
 Latest styling: [green current marker and dotted forecast](current-marker/README.md), 2026-12-09. 68 browser checks pass; frontend updated locally with API/database unchanged.
 
 Latest correction: [restored older graph readings and timeline](history-timeline/README.md), 2026-12-09. 23 frontend + 68 browser checks pass; local frontend updated and four actual historical readings verified. API/database unchanged.

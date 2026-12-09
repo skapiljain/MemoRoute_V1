@@ -1,5 +1,7 @@
 # QA audit report
 
+Latest requested visual follow-up (2026-12-09): `f97862c` adds a solid orange curve through earlier saved readings to the current estimate, retaining original data, colours, markers and the dotted forecast. [95 passing focused checks and verified local frontend](artifacts/retention/continuous-history/README.md). This is a requested visual connector; defect count is unchanged.
+
 Latest requested styling (2026-12-09): `379845d` marks now green, dots the orange forecast and removes its endpoint circle; earlier colours/history remain intact. [68 passing browser checks and verified local frontend](artifacts/retention/current-marker/README.md). This is a visual preference update; the defect register count is unchanged.
 
 Latest correction (2026-12-09): **QA-039**, older recorded readings missing from the graph. Source `6e478fb` restores outlined blue historical points and their timeline while preserving filled revision checkpoints and the orange estimate/forecast. [91 passing focused checks and verified local frontend](artifacts/retention/history-timeline/README.md).

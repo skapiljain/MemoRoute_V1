@@ -1,4 +1,12 @@
-# Current-day marker and dotted forecast — latest checkpoint
+# Solid start-to-current curve — latest checkpoint
+
+2026-12-09, source `f97862c` on `feat/retention-decay-curve`: solid smooth orange connectors now join earlier saved readings to the actual modeled history/current estimate, as requested. Original samples and null gaps are preserved; interpolation is bounded. Green now marker, dotted forecast, removed final circle, blue markers, timeline and themes remain unchanged.
+
+27 frontend tests and 68 browser checks pass (Chrome 24, Firefox 22, WebKit 22), zero scanned accessibility violations, web build/lint/package pass. Existing 51 lint warnings, zero errors. [Evidence](artifacts/retention/continuous-history/README.md). No API code changed or API-suite rerun.
+
+Frontend updated at `http://localhost/analytics` (port 80); production package verified, API/MongoDB IDs unchanged and health/database connected. Rollback `mindecho-web:before-continuous-history`. No remote publishing or paid requests. Task complete; previous external/manual gates remain. Preserve untracked `photos/` and `testing_prompt.txt`.
+
+# Current-day marker and dotted forecast — previous checkpoint
 
 2026-12-09, source `379845d` on `feat/retention-decay-curve`: Now point/label/boundary green in both themes; future orange forecast dotted; final forecast dot removed while its table value stays available. All historical data, other colours and model behavior preserved.
 
