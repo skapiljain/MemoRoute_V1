@@ -1,4 +1,14 @@
-# Revision points and estimate line — latest checkpoint
+# Historical graph readings restored — latest checkpoint
+
+2026-12-09 on `feat/retention-decay-curve`, source `6e478fb`: earlier saved readings now appear as outlined blue points and extend the timeline back to their original dates. Filled revision dots continue matching the orange post-review curve; matching timestamps are deduplicated. Selected period limits, zero readings, original table values, the forecast and both themes are preserved.
+
+Completed: 23 frontend tests and 68 browser checks (Chrome 24, Firefox 22, WebKit 22), zero scanned accessibility violations in both themes, web build/lint and production package pass. Lint retains 51 warnings, zero errors. [Evidence/reproduction](artifacts/retention/history-timeline/README.md). The unchanged API suite was not repeated.
+
+Frontend updated at `http://localhost/analytics` (port 80). A read-only production browser check confirms all four older readings at their original dates/values, with no horizontal overflow; temporary verification session revoked. API/MongoDB IDs unchanged. Rollback image `mindecho-web:before-history-timeline`. No paid calls, remote push/merge or registry publication. This correction is complete; prior external/manual gates remain. Preserve untracked `photos/` and `testing_prompt.txt`.
+
+Earlier chart/deployment statements below are historical and superseded by this checkpoint.
+
+# Revision points and estimate line — previous checkpoint
 
 2026-12-09 on `feat/retention-decay-curve`: API `1b8ed8e`, web `fd771bc`. Orange now shows the modeled line plus a labelled seven-day no-revision forecast; blue shows only completed-revision checkpoints. Their values and timestamps match at each completion. The view averages selected tested topics; raw last-test averages remain in the table. Dark blends with the site; Light remains available and the preference persists. Completed revisions refresh visible views across tabs immediately; hidden tabs defer reads.
 

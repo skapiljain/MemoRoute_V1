@@ -1,0 +1,132 @@
+[
+  {
+    "name": "UI-01: accessible login controls",
+    "status": "PASS",
+    "durationMs": 96
+  },
+  {
+    "name": "UI-02: register through browser",
+    "status": "PASS",
+    "durationMs": 1371
+  },
+  {
+    "name": "UI-03: topic creation persists chosen attachment",
+    "status": "PASS",
+    "durationMs": 517
+  },
+  {
+    "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+    "status": "PASS",
+    "durationMs": 960
+  },
+  {
+    "name": "UI-10: failed attachment upload retries without duplicating the topic",
+    "status": "PASS",
+    "durationMs": 447
+  },
+  {
+    "name": "UI-05: all student pages load",
+    "status": "PASS",
+    "durationMs": 5486
+  },
+  {
+    "name": "UI-06: mobile navigation and horizontal layout",
+    "status": "PASS",
+    "durationMs": 937
+  },
+  {
+    "name": "UI-09: slow session restore keeps protected route",
+    "status": "PASS",
+    "durationMs": 916
+  },
+  {
+    "name": "SEC-01: development server rejects unknown hosts",
+    "status": "PASS",
+    "durationMs": 8
+  },
+  {
+    "name": "LIFE-01 measurements",
+    "status": "PASS",
+    "added": 30,
+    "removed": 30,
+    "remaining": 0
+  },
+  {
+    "name": "LIFE-01: Spotlight removes every listener across repeated mounts",
+    "status": "PASS",
+    "durationMs": 933
+  },
+  {
+    "name": "A11Y-01: active pages pass automated WCAG A/AA rules",
+    "status": "PASS",
+    "durationMs": 6909
+  },
+  {
+    "name": "UI-11: only owned subjects appear and uploads stay with the chosen subject",
+    "status": "PASS",
+    "durationMs": 2991
+  },
+  {
+    "name": "UI-12: subject loading failure retries without invented fallback subjects",
+    "status": "PASS",
+    "durationMs": 992
+  },
+  {
+    "name": "MEM-01: seven days of inactivity produce a smooth owned-subject curve and consistent estimates",
+    "status": "PASS",
+    "durationMs": 669
+  },
+  {
+    "name": "MEM-02: completed revision aligns blue/orange and immediately refreshes another visible tab",
+    "status": "PASS",
+    "durationMs": 2389
+  },
+  {
+    "name": "MEM-03: visible five-minute polling refreshes estimates and hidden tabs pause it",
+    "status": "PASS",
+    "durationMs": 1105
+  },
+  {
+    "name": "CHART-01: orange curve meets blue revision points with a separate honest future forecast",
+    "status": "PASS",
+    "durationMs": 513
+  },
+  {
+    "name": "CHART-02: estimate gaps and zero stay truthful; a new estimate still has an orange forecast line",
+    "status": "PASS",
+    "durationMs": 663
+  },
+  {
+    "name": "CHART-03: mobile revision points, forecast and table fit without overflow",
+    "status": "PASS",
+    "durationMs": 1317
+  },
+  {
+    "name": "CHART-04: light theme remains available and the chosen chart theme persists",
+    "status": "PASS",
+    "durationMs": 460
+  },
+  {
+    "name": "CHART-05: early saved data remains visible when estimate tracking only begins today",
+    "status": "PASS",
+    "durationMs": 803
+  },
+  {
+    "name": "UI-07: logout blocks protected page",
+    "status": "PASS",
+    "durationMs": 526
+  },
+  {
+    "name": "UI-08: no uncaught browser errors",
+    "status": "PASS",
+    "durationMs": 0
+  },
+  {
+    "name": "PERF-01: 30 sequential health HTTP requests",
+    "status": "PASS",
+    "medianMs": 0.44937499999650754,
+    "p95Ms": 2.2985419999968144,
+    "browser": "158.0.8127.108",
+    "environment": "localhost, ephemeral MongoDB, development server, not production load"
+  }
+]

@@ -1,5 +1,7 @@
 # QA audit report
 
+Latest correction (2026-12-09): **QA-039**, older recorded readings missing from the graph. Source `6e478fb` restores outlined blue historical points and their timeline while preserving filled revision checkpoints and the orange estimate/forecast. [91 passing focused checks and verified local frontend](artifacts/retention/history-timeline/README.md).
+
 Latest user follow-up (2026-12-09): orange estimate line/forecast, blue revision checkpoints, immediate updates and dark/light themes implemented in `1b8ed8e` / `fd771bc`. **QA-038** fixes completion-time misalignment. [255 passing checks and live local verification](artifacts/retention/revision-series/README.md); earlier presentation requirements/results below are historical.
 
 Latest focused correction (2026-12-09): **QA-037**, stepped/poorly spaced retention graph, verified in `aa1c69c`. [Reference-style graph, 77 passing focused checks and local deployment evidence](artifacts/retention/chart-refinement/README.md). Earlier comprehensive results below remain historical snapshots.
@@ -25,7 +27,7 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 
 ## Defect summary
 
-38 root-cause findings: High 15, Medium 18, Low 5. 37 are verified within the documented local scope; QA-020 still requires real Jenkins/registry acceptance. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed. The deep continuation adds QA-031–034; its historical 149 API tests and 64 browser case/environment results pass. Historical API line coverage is 72.29%; builds and QA Docker image builds pass, and lint retains 51 warnings. QA-037 focused results are linked above.
+39 root-cause findings: High 15, Medium 19, Low 5. 38 are verified within the documented local scope; QA-020 still requires real Jenkins/registry acceptance. The PATCH compatibility issue was introduced and caught during the dependency upgrade; it was not a baseline application defect. No reopened defect was observed. The deep continuation adds QA-031–034; its historical 149 API tests and 64 browser case/environment results pass. Historical API line coverage is 72.29%; builds and QA Docker image builds pass, and lint retains 51 warnings. QA-037 focused results are linked above.
 
 | Bug ID | Module | Bug description/root cause | Severity | Priority | Fix summary | Status | Commit reference |
 |---|---|---|---|---|---|---|---|
@@ -67,8 +69,13 @@ Testing used macOS (25.6.0), Node 22.16.0, npm 10.9.2 plus temporary npm 11 for 
 | QA-036 | Subject choices / resource association | Built-in defaults, cached notes and arbitrary URL values appeared as subject choices without confirming they were saved by this user. | Medium | P2 | Populate from the authenticated subject list only; validate URL selection, handle empty/failure states, keep intentional new-subject entry separate. Verify attachment subject association. | Verified: 42 browser executions and 1 targeted API case; frontend updated locally | 5e4158c |
 | QA-037 | Retention graph presentation | Historical H/V steps, carry-forward and empty leading dates obscure the trend and differ from the supplied line-chart reference. | Low | P3 | Bounded smooth blue connectors, dense orange estimates, outlined markers, light canvas and active date domain; preserve real gaps/timestamps and sparse history. | Verified: 15 frontend tests, 62 browser checks, zero scanned accessibility violations; local web updated | aa1c69c |
 | QA-038 | Revision history timing | Completed-test snapshots used a later wall-clock time than the immutable review anchor; reproduced differences were 7 ms and 69 ms. | Low | P3 | Persist the original completion timestamp; expose selected post-review aggregate checkpoints equal to the orange event, preserving raw grades. | Verified: timestamp regressions, aggregate/forecast API cases and live browser quiz/tab checks; full 167-case API regression passes | 1b8ed8e |
+| QA-039 | Retention graph history | Chart excluded saved snapshot points from its markers/time domain, hiding earlier readings when model tracking was new. | Medium | P2 | Restore outlined historical blue dots at original dates, preserve zero values and prefer filled revision checkpoints at matching timestamps. | Verified: 23 frontend tests, 68 browser checks and actual four-reading local acceptance | 6e478fb |
 
 ## Detailed reproductions, expected outcomes and retesting
+
+### QA-039 — missing earlier graph readings
+
+With older RetentionSnapshot readings and newly activated modeled tracking, open Analytics: the plot previously started near now and showed only the forecast, while older scores existed solely in the table. Expected: plot the saved earlier readings and include their dates in the selected timeline. Root cause: chart marker/domain inputs omitted `data.points` after switching blue to revision checkpoints. The fix restores saved readings as outlined blue dots, keeping filled modeled checkpoints separate and prioritizing them at matching timestamps. Raw table values remain unchanged; absent historical estimates are not fabricated. CHART-05 covers the supplied 35/13/0/38 fixture, date positions, zero focus, mobile overflow, period limits and history without a model; CHART-01 checks deduplication. [Results and deployed four-reading verification](artifacts/retention/history-timeline/README.md). Verified in `6e478fb`.
 
 ### QA-038 — align saved revision checkpoints
 

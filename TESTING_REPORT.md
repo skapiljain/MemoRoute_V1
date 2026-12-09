@@ -1,5 +1,7 @@
 # Comprehensive testing report
 
+**Latest history correction, 2026-12-09:** [23 frontend + 68 browser checks pass](artifacts/retention/history-timeline/README.md). Older readings, zero scores, original timestamps, revision deduplication, period clipping, history-only rendering and desktop/mobile layouts verified. Both themes have zero scanned accessibility violations. Frontend updated and four actual old readings verified at `http://localhost/analytics`; API/database containers unchanged. The prior API suite was not unnecessarily repeated.
+
 **Latest revision-series follow-up, 2026-12-09:** [167 API + 23 frontend + 65 browser checks pass](artifacts/retention/revision-series/README.md). Exact revision equality, future-only forecasts, immediate visible-tab refresh, hidden-tab pause and both chart themes verified. Zero scanned accessibility violations; builds/type checks/packages pass, 51 existing lint warnings and zero errors. Local API and frontend updated at `http://localhost/analytics`; older coverage percentages remain historical.
 
 **Latest chart refinement, 2026-12-09:** [15 frontend tests and 62 browser checks pass](artifacts/retention/chart-refinement/README.md); zero scanned accessibility violations, builds/type checks pass, 51 existing lint warnings and zero errors. Reference-style graph verified and updated locally at `http://localhost/analytics`. Previous API coverage/test totals below remain dated snapshots.

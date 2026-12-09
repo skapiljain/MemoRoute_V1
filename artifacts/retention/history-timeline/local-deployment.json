@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "verifiedAt": "2026-12-09T03:11:20.030Z",
+  "url": "http://localhost/analytics",
+  "api": {
+    "id": "c9ab14c7c10b1babd47d74107461e515874f349d3369a133e8979a982f973b86",
+    "image": "sha256:7ec07aefa686cefddc7a38837581aaada6ecc8904112ead76d8f00e8a1075780"
+  },
+  "web": {
+    "id": "b124d6fee9b32582369c16b2004056d576f5cb8d63131011ea935ac8c2135d09",
+    "image": "sha256:b12115e766bdb4383777033f8182885647942cb727c613d60ba456abf23c84e3"
+  },
+  "mongo": {
+    "id": "2018b08574972ba3951aaea33855d05f402c940a6ac9087b873cfb81d6998f44",
+    "image": "sha256:ff35930c973ac3b35e0a8cd41b565f7ed2384237e3c498186fdc5a3795cfde25"
+  },
+  "apiContainerUnchanged": true,
+  "mongoContainerUnchanged": true,
+  "healthStatus": "ok",
+  "database": "connected",
+  "entryAsset": "/assets/index-C4gRgsy5.js",
+  "analyticsFile": "Analytics-DeeKZD9M.js",
+  "servedBundleMatchesProductionPackage": true,
+  "analyticsSha256": "66e55bc39c046fef2e36d921dec57713197f4d165486ea32af766170a78b7b96",
+  "visibleHistoryCount": 4,
+  "historyDatesAndScoresMatchApi": true,
+  "earliestHistoryAtLeftEdge": true,
+  "bluePointsOnly": true,
+  "mobileNoOverflow": true,
+  "studyWritesBlockedDuringBrowserCheck": true,
+  "verificationSessionLogoutStatus": 200,
+  "rollbackImage": "mindecho-web:before-history-timeline"
+}
