@@ -1,5 +1,7 @@
 # QA audit report
 
+Latest requested styling (2026-12-09): `379845d` marks now green, dots the orange forecast and removes its endpoint circle; earlier colours/history remain intact. [68 passing browser checks and verified local frontend](artifacts/retention/current-marker/README.md). This is a visual preference update; the defect register count is unchanged.
+
 Latest correction (2026-12-09): **QA-039**, older recorded readings missing from the graph. Source `6e478fb` restores outlined blue historical points and their timeline while preserving filled revision checkpoints and the orange estimate/forecast. [91 passing focused checks and verified local frontend](artifacts/retention/history-timeline/README.md).
 
 Latest user follow-up (2026-12-09): orange estimate line/forecast, blue revision checkpoints, immediate updates and dark/light themes implemented in `1b8ed8e` / `fd771bc`. **QA-038** fixes completion-time misalignment. [255 passing checks and live local verification](artifacts/retention/revision-series/README.md); earlier presentation requirements/results below are historical.

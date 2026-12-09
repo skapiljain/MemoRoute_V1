@@ -1,5 +1,7 @@
 # Comprehensive testing report
 
+**Latest chart styling, 2026-12-09:** green current marker/Now boundary, dotted orange forecast and no endpoint circle. [68 browser checks pass](artifacts/retention/current-marker/README.md), with zero scanned accessibility violations, passing web build/package and 51 existing lint warnings, zero errors. Frontend updated locally; API/database unchanged. API/unit tests were not rerun for this presentation-only change.
+
 **Latest history correction, 2026-12-09:** [23 frontend + 68 browser checks pass](artifacts/retention/history-timeline/README.md). Older readings, zero scores, original timestamps, revision deduplication, period clipping, history-only rendering and desktop/mobile layouts verified. Both themes have zero scanned accessibility violations. Frontend updated and four actual old readings verified at `http://localhost/analytics`; API/database containers unchanged. The prior API suite was not unnecessarily repeated.
 
 **Latest revision-series follow-up, 2026-12-09:** [167 API + 23 frontend + 65 browser checks pass](artifacts/retention/revision-series/README.md). Exact revision equality, future-only forecasts, immediate visible-tab refresh, hidden-tab pause and both chart themes verified. Zero scanned accessibility violations; builds/type checks/packages pass, 51 existing lint warnings and zero errors. Local API and frontend updated at `http://localhost/analytics`; older coverage percentages remain historical.

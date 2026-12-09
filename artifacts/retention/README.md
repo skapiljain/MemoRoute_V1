@@ -1,5 +1,7 @@
 # Retention feature evidence
 
+Latest styling: [green current marker and dotted forecast](current-marker/README.md), 2026-12-09. 68 browser checks pass; frontend updated locally with API/database unchanged.
+
 Latest correction: [restored older graph readings and timeline](history-timeline/README.md), 2026-12-09. 23 frontend + 68 browser checks pass; local frontend updated and four actual historical readings verified. API/database unchanged.
 
 Latest follow-up: [orange estimate line, blue revision points and Dark/Light themes](revision-series/README.md), 2026-12-09. Full API 167, frontend 23 and browser 65 checks pass; local API/web updated. This supersedes the blue connectors in the earlier visual refinement.

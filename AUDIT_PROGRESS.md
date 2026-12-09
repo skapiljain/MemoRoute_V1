@@ -1,4 +1,12 @@
-# Historical graph readings restored — latest checkpoint
+# Current-day marker and dotted forecast — latest checkpoint
+
+2026-12-09, source `379845d` on `feat/retention-decay-curve`: Now point/label/boundary green in both themes; future orange forecast dotted; final forecast dot removed while its table value stays available. All historical data, other colours and model behavior preserved.
+
+68/68 browser checks (Chrome 24, Firefox 22, WebKit 22), zero scanned accessibility violations, web build/lint/package pass. Existing 51 lint warnings, zero errors. [Evidence](artifacts/retention/current-marker/README.md). API/unit suites were not unnecessarily repeated for styling.
+
+Local frontend updated and package verified at `http://localhost/analytics`, port 80. API/MongoDB IDs unchanged, health/database connected. Rollback `mindecho-web:before-current-marker`. No remote push or registry publication. Current task complete; earlier external/manual gates remain. Preserve untracked `photos/` and `testing_prompt.txt`.
+
+# Historical graph readings restored — previous checkpoint
 
 2026-12-09 on `feat/retention-decay-curve`, source `6e478fb`: earlier saved readings now appear as outlined blue points and extend the timeline back to their original dates. Filled revision dots continue matching the orange post-review curve; matching timestamps are deduplicated. Selected period limits, zero readings, original table values, the forecast and both themes are preserved.
 
