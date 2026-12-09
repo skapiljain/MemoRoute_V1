@@ -37,7 +37,7 @@ The estimate is a product heuristic, not a calibrated measurement of human recal
 
 Subject/overall views average the tested topics in that selection. Revising one topic does not reset the others. The data table retains raw last-test averages separately from modeled revision checkpoints. Analytics shows UTC timestamps; calendar scheduling uses the user's configured timezone.
 
-Visible views refresh after completed revisions, including other open tabs. Estimates also refresh every five minutes and on focus/visibility changes; hidden tabs defer requests until visible again. See [the retention report](RETENTION_DECAY_REPORT.md) for model assumptions and implementation history.
+Visible views refresh after completed revisions, including other open tabs. Estimates also refresh every five minutes and on focus/visibility changes; hidden tabs defer requests until visible again. See [the retention report](docs/RETENTION_DECAY_REPORT.md) for model assumptions and implementation history.
 
 ## Stack and layout
 
@@ -304,7 +304,7 @@ QA_EXTRA_CHECKS=true QA_RETENTION_CHECKS=true QA_CHART_CHECKS=true \
 
 Set `QA_BROWSER=firefox` or `QA_BROWSER=webkit` for the other installed engines. Use fresh output directories to preserve recorded evidence.
 
-Recorded local results from **December 9, 2026**: [167 passing API cases](artifacts/retention/revision-series/README.md), and [27 frontend cases plus 68 browser case/environment executions](artifacts/retention/continuous-history/README.md). These are dated verification records, not a claim that every external integration or device has been accepted. See [AUDIT_PROGRESS.md](AUDIT_PROGRESS.md), [QA_AUDIT_REPORT.md](docs/QA_AUDIT_REPORT.md) and [TESTING_REPORT.md](TESTING_REPORT.md) for the current checkpoint, limitations and historical coverage.
+Recorded local results from **December 9, 2026**: [167 passing API cases](artifacts/retention/revision-series/README.md), and [27 frontend cases plus 68 browser case/environment executions](artifacts/retention/continuous-history/README.md). These are dated verification records, not a claim that every external integration or device has been accepted. See [AUDIT_PROGRESS.md](docs/AUDIT_PROGRESS.md), [QA_AUDIT_REPORT.md](docs/QA_AUDIT_REPORT.md) and [TESTING_REPORT.md](docs/TESTING_REPORT.md) for the current checkpoint, limitations and historical coverage.
 
 ## Infrastructure and current limits
 
@@ -329,8 +329,8 @@ Current limitations:
 
 ## Further documentation
 
-- [Current audit checkpoint](AUDIT_PROGRESS.md)
-- [Retention design](docs/RETENTION_DECAY_PLAN.md) and [implementation/verification](RETENTION_DECAY_REPORT.md)
+- [Current audit checkpoint](docs/AUDIT_PROGRESS.md)
+- [Retention design](docs/RETENTION_DECAY_PLAN.md) and [implementation/verification](docs/RETENTION_DECAY_REPORT.md)
 - [Verification evidence index](artifacts/retention/README.md)
 - [Revision planning notes](docs/DynamicRevisionPlan.md)
 - [Product background](docs/PRODUCT.md)
