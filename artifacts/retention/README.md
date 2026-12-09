@@ -1,5 +1,7 @@
 # Retention feature evidence
 
+Latest follow-up: [orange estimate line, blue revision points and Dark/Light themes](revision-series/README.md), 2026-12-09. Full API 167, frontend 23 and browser 65 checks pass; local API/web updated. This supersedes the blue connectors in the earlier visual refinement.
+
 Latest visual refinement: [reference-style graph evidence](chart-refinement/README.md), 2026-12-09. Includes 15 frontend tests, 62 browser checks and the verified local frontend update. Earlier results below remain historical snapshots.
 
 See [RETENTION_DECAY_REPORT.md](../../RETENTION_DECAY_REPORT.md) and [case-register.md](case-register.md). Fixtures are synthetic and isolated; model estimates are a documented heuristic.

@@ -1,5 +1,7 @@
 # Comprehensive testing report
 
+**Latest revision-series follow-up, 2026-12-09:** [167 API + 23 frontend + 65 browser checks pass](artifacts/retention/revision-series/README.md). Exact revision equality, future-only forecasts, immediate visible-tab refresh, hidden-tab pause and both chart themes verified. Zero scanned accessibility violations; builds/type checks/packages pass, 51 existing lint warnings and zero errors. Local API and frontend updated at `http://localhost/analytics`; older coverage percentages remain historical.
+
 **Latest chart refinement, 2026-12-09:** [15 frontend tests and 62 browser checks pass](artifacts/retention/chart-refinement/README.md); zero scanned accessibility violations, builds/type checks pass, 51 existing lint warnings and zero errors. Reference-style graph verified and updated locally at `http://localhost/analytics`. Previous API coverage/test totals below remain dated snapshots.
 
 **Latest user correction, 2026-12-08:** [owned-only subject choices and resource association](artifacts/qa/owned-subjects/README.md): 42 passing browser executions, 1 passing targeted API case and verified frontend-only local update. This supersedes the earlier default-subject dropdown scope.

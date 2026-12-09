@@ -1,0 +1,140 @@
+7:44:48 AM [vite] (client) [console.warn] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+7:44:52 AM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+7:44:53 AM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+7:44:54 AM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+7:44:55 AM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+7:44:56 AM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+7:44:57 AM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+7:44:58 AM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+7:44:58 AM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+7:45:06 AM [vite] (client) [console.warn] Couldn't load preload assets:  { isTrusted: true }
+7:45:49 AM [vite] (client) hmr update /src/index.css, /src/components/dashboard/RetentionChart.tsx
+[
+  {
+    "name": "UI-01: accessible login controls",
+    "status": "PASS",
+    "durationMs": 65
+  },
+  {
+    "name": "UI-02: register through browser",
+    "status": "PASS",
+    "durationMs": 1276
+  },
+  {
+    "name": "UI-03: topic creation persists chosen attachment",
+    "status": "PASS",
+    "durationMs": 1224
+  },
+  {
+    "name": "UI-04: three-question quiz, refresh resume, completion and calendar",
+    "status": "PASS",
+    "durationMs": 1492
+  },
+  {
+    "name": "UI-10: failed attachment upload retries without duplicating the topic",
+    "status": "PASS",
+    "durationMs": 1242
+  },
+  {
+    "name": "UI-05: all student pages load",
+    "status": "PASS",
+    "durationMs": 5431
+  },
+  {
+    "name": "UI-06: mobile navigation and horizontal layout",
+    "status": "PASS",
+    "durationMs": 1160
+  },
+  {
+    "name": "UI-09: slow session restore keeps protected route",
+    "status": "PASS",
+    "durationMs": 895
+  },
+  {
+    "name": "SEC-01: development server rejects unknown hosts",
+    "status": "PASS",
+    "durationMs": 3
+  },
+  {
+    "name": "LIFE-01 measurements",
+    "status": "PASS",
+    "added": 30,
+    "removed": 30,
+    "remaining": 0
+  },
+  {
+    "name": "LIFE-01: Spotlight removes every listener across repeated mounts",
+    "status": "PASS",
+    "durationMs": 894
+  },
+  {
+    "name": "A11Y-01: active pages pass automated WCAG A/AA rules",
+    "status": "PASS",
+    "durationMs": 7137
+  },
+  {
+    "name": "UI-11: only owned subjects appear and uploads stay with the chosen subject",
+    "status": "PASS",
+    "durationMs": 2206
+  },
+  {
+    "name": "UI-12: subject loading failure retries without invented fallback subjects",
+    "status": "PASS",
+    "durationMs": 324
+  },
+  {
+    "name": "MEM-01: seven days of inactivity produce a smooth owned-subject curve and consistent estimates",
+    "status": "PASS",
+    "durationMs": 589
+  },
+  {
+    "name": "MEM-02: completed revision aligns blue/orange and immediately refreshes another visible tab",
+    "status": "PASS",
+    "durationMs": 3025
+  },
+  {
+    "name": "MEM-03: visible five-minute polling refreshes estimates and hidden tabs pause it",
+    "status": "PASS",
+    "durationMs": 992
+  },
+  {
+    "name": "CHART-01: orange curve meets blue revision points with a separate honest future forecast",
+    "status": "PASS",
+    "durationMs": 461
+  },
+  {
+    "name": "CHART-02: estimate gaps and zero stay truthful; a new estimate still has an orange forecast line",
+    "status": "PASS",
+    "durationMs": 610
+  },
+  {
+    "name": "CHART-03: mobile revision points, forecast and table fit without overflow",
+    "status": "PASS",
+    "durationMs": 1301
+  },
+  {
+    "name": "CHART-04: light theme remains available and the chosen chart theme persists",
+    "status": "FAIL",
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('retention-chart').getByRole('button', { name: 'Light', exact: true })\u001b[22m\n",
+    "durationMs": 30035
+  },
+  {
+    "name": "UI-07: logout blocks protected page",
+    "status": "FAIL",
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Open menu', exact: true })\u001b[22m\n",
+    "durationMs": 30008
+  },
+  {
+    "name": "UI-08: no uncaught browser errors",
+    "status": "PASS",
+    "durationMs": 0
+  },
+  {
+    "name": "PERF-01: 30 sequential health HTTP requests",
+    "status": "PASS",
+    "medianMs": 0.5984999999927823,
+    "p95Ms": 2.688457999989623,
+    "browser": "158.0.8127.108",
+    "environment": "localhost, ephemeral MongoDB, development server, not production load"
+  }
+]

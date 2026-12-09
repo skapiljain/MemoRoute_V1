@@ -1,4 +1,14 @@
-# Retention chart reference refinement — latest checkpoint
+# Revision points and estimate line — latest checkpoint
+
+2026-12-09 on `feat/retention-decay-curve`: API `1b8ed8e`, web `fd771bc`. Orange now shows the modeled line plus a labelled seven-day no-revision forecast; blue shows only completed-revision checkpoints. Their values and timestamps match at each completion. The view averages selected tested topics; raw last-test averages remain in the table. Dark blends with the site; Light remains available and the preference persists. Completed revisions refresh visible views across tabs immediately; hidden tabs defer reads.
+
+Completed: 167/167 API tests, 23/23 frontend tests, 65/65 browser cases (Chrome 23, Firefox 21, WebKit 21), zero scanned accessibility violations in both themes, builds/type checks/OpenAPI/package checks pass. Lint retains 51 existing warnings, zero errors. [Results, screenshots, retained failures and reproduction](artifacts/retention/revision-series/README.md).
+
+Both local API and web updated and verified at `http://localhost/analytics` (port 80). MongoDB container/volume retained; backup and rollback images recorded in the evidence. The live browser probe blocked study writes and revoked its temporary demo session. No paid calls, remote push, merge or registry publication. Current implementation and feasible checks are complete; earlier external/manual gates remain. Preserve untracked `photos/` and `testing_prompt.txt` and avoid repeating completed checks without a relevant change.
+
+Earlier chart/deployment statements below are historical and superseded by this checkpoint.
+
+# Retention chart reference refinement — previous checkpoint
 
 2026-12-09, branch `feat/retention-decay-curve`, source commit `aa1c69c`: implemented the supplied reference with smooth blue connectors, orange modeled samples, outlined markers, a light canvas and cropped leading time. Sparse history, null gaps, zero values, exact test jumps, original opening timestamps and visible keyboard focus are covered.
 

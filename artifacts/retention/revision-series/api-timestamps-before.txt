@@ -1,0 +1,16 @@
+
+> memoroute@0.1.0 test
+> npm run test --workspace=@lector/api -- frequency.test.ts evaluations.test.ts --reporter=json --outputFile=/tmp/mindecho-revision-alignment-before.json
+
+
+> @lector/api@0.1.0 test
+> vitest run frequency.test.ts evaluations.test.ts --reporter=json --outputFile=/tmp/mindecho-revision-alignment-before.json
+
+JSON report written to /tmp/mindecho-revision-alignment-before.json
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /Users/rajput/Desktop/DEV/MindEcho-version-1/apps/api
+npm error workspace @lector/api@0.1.0
+npm error location /Users/rajput/Desktop/DEV/MindEcho-version-1/apps/api
+npm error command failed
+npm error command sh -c vitest run frequency.test.ts evaluations.test.ts --reporter=json --outputFile=/tmp/mindecho-revision-alignment-before.json
