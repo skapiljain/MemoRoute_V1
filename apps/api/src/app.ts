@@ -22,6 +22,8 @@ import { errorHandler } from './shared/middleware/error-handler.js'
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
+    // Subject names allow 120 characters, including URL-encoded non-ASCII names.
+    routerOptions: { maxParamLength: 2048 },
     logger: {
       level: env.isDev ? 'info' : 'warn',
       transport: env.isDev
@@ -38,6 +40,8 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(sensible)
   await app.register(helmet, { contentSecurityPolicy: false })
   await app.register(cors, {
+    // Browser preflights must allow the methods used by our mutation routes.
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     origin:
       env.isDev || env.NODE_ENV === 'test'
         ? (origin, callback) => {

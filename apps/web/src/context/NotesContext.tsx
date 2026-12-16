@@ -325,9 +325,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         totalSessionsToday: summary.totalSessionsToday,
         retentionAverage: summary.retentionEstimate ? summary.retentionEstimate.score : averageRetention(syncedNotes),
       })
-      if (notesData.length > 0) {
-        setActiveNoteId((current) => current ?? notesData[0].id)
-      }
+      setActiveNoteId((current) => notesData.some(note => note.id === current) ? current : notesData[0]?.id ?? null)
     } catch (caught) {
       if (requestId === refreshSequence.current) setRefreshError(caught instanceof Error ? caught.message : 'Could not load your latest study data.')
     } finally {

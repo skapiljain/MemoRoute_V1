@@ -21,10 +21,10 @@ import { useNotes } from '../context/NotesContext'
 import { GlassCard } from '../components/GlassCard'
 import { SubjectRetention } from '../components/dashboard/SubjectRetention'
 import { StudentCalendar } from '../components/dashboard/StudentCalendar'
-import { VoiceExplanationRecorder, type RecordedExplanation } from '../components/explanation/VoiceExplanationRecorder'
+import { VoiceExplanationRecorder } from '../components/explanation/VoiceExplanationRecorder'
 import { useApi, ApiError } from '../lib/api/client'
 import { uploadStudyMaterial, fetchActivePracticeSession, preparePracticeSession, type SavedPracticeSession, type PracticeQuestion } from '../lib/api/notes.api'
-import { submitTextEvaluation, submitVoiceEvaluation, type FeynmanEvaluationResponse } from '../lib/api/evaluations.api'
+import { submitTextEvaluation, type FeynmanEvaluationResponse } from '../lib/api/evaluations.api'
 
 const today = () => calendarDay()
 
@@ -304,8 +304,8 @@ function PracticeSession({ noteId }: { noteId: string }) {
   const [results, setResults] = useState<Array<{ question: string; result: FeynmanEvaluationResponse }>>([])
   const [mode, setMode] = useState<'text' | 'voice'>('text')
   const [answer, setAnswer] = useState('')
-  const [recordedAudio, setRecordedAudio] = useState<RecordedExplanation | null>(null)
   const [transcript, setTranscript] = useState<string | null>(null)
+  const [recorderBusy, setRecorderBusy] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const question = questions[index]
@@ -342,7 +342,6 @@ function PracticeSession({ noteId }: { noteId: string }) {
       restore(session)
       setAnswer('')
       setTranscript(null)
-      setRecordedAudio(null)
       setStage('practice')
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not prepare questions.')
@@ -350,15 +349,14 @@ function PracticeSession({ noteId }: { noteId: string }) {
   }
 
   const submitAnswer = async () => {
-    if (!question || currentResult || busy) return
+    if (!question || currentResult || busy || (mode === 'voice' && recorderBusy)) return
     if (mode === 'text' && !answer.trim()) { setError('Write an answer before continuing.'); return }
-    if (mode === 'voice' && (!recordedAudio || !transcript?.trim())) { setError('Record your answer and wait for its transcript.'); return }
+    if (mode === 'voice' && !transcript?.trim()) { setError('Record your answer and wait for its transcript.'); return }
     setBusy(true)
     setError('')
     try {
-      const result = mode === 'text'
-        ? await submitTextEvaluation({ noteId, explanationText: answer.trim(), questionId: question.id, sessionId })
-        : await submitVoiceEvaluation({ noteId, audioBlob: recordedAudio!.blob, explanationText: transcript!.trim(), filename: recordedAudio!.filename, questionId: question.id, sessionId })
+      const explanationText = (mode === 'text' ? answer : transcript ?? '').trim()
+      const result = await submitTextEvaluation({ noteId, explanationText, questionId: question.id, sessionId })
       setResults((previous) => [...previous, { question: question.question, result }])
       await applyEvaluationResult(result, mode)
     } catch (caught) {
@@ -384,7 +382,6 @@ function PracticeSession({ noteId }: { noteId: string }) {
     setIndex((value) => value + 1)
     setAnswer('')
     setTranscript(null)
-    setRecordedAudio(null)
     setError('')
   }
 
@@ -409,11 +406,11 @@ function PracticeSession({ noteId }: { noteId: string }) {
           <h2 className="mt-5 text-xl font-semibold leading-8 text-white sm:text-2xl">{question.question}</h2>
           {!currentResult ? <>
             <div className="mt-7 flex gap-2 rounded-lg border border-white/8 bg-black/15 p-1.5">
-              <button type="button" disabled={busy} onClick={() => setMode('text')} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'text' ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white'}`}><Type className="h-4 w-4" /> Type answer</button>
+              <button type="button" disabled={busy} onClick={() => { setMode('text'); setTranscript(null) }} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'text' ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white'}`}><Type className="h-4 w-4" /> Type answer</button>
               <button type="button" disabled={busy} onClick={() => setMode('voice')} className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-3 text-xs font-bold ${mode === 'voice' ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white'}`}><Mic className="h-4 w-4" /> Speak answer</button>
             </div>
-            {mode === 'text' ? <textarea aria-label="Your answer" rows={8} disabled={busy} value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Start with what you remember…" className="mt-4 w-full resize-y rounded-lg border border-white/10 bg-black/20 px-4 py-4 text-sm leading-6 text-white outline-none placeholder:text-white/60 focus:border-[#e8c89b]/50" /> : <fieldset disabled={busy} className="mt-4"><VoiceExplanationRecorder key={`${noteId}-${index}`} topic={note.title} onAudioChange={setRecordedAudio} onTranscriptChange={setTranscript} /></fieldset>}
-            <div className="mt-5 flex justify-end"><button type="button" onClick={() => void submitAnswer()} disabled={busy || (mode === 'voice' && (!transcript?.trim() || !recordedAudio))} className={buttonClass}>{busy ? 'Evaluating…' : 'Evaluate answer'}</button></div>
+            {mode === 'text' ? <textarea aria-label="Your answer" rows={8} disabled={busy} value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Start with what you remember…" className="mt-4 w-full resize-y rounded-lg border border-white/10 bg-black/20 px-4 py-4 text-sm leading-6 text-white outline-none placeholder:text-white/60 focus:border-[#e8c89b]/50" /> : <fieldset disabled={busy} className="mt-4"><VoiceExplanationRecorder key={`${noteId}-${index}`} topic={note.title} onTranscriptChange={setTranscript} onBusyChange={setRecorderBusy} /></fieldset>}
+            <div className="mt-5 flex justify-end"><button type="button" onClick={() => void submitAnswer()} disabled={busy || (mode === 'voice' && (recorderBusy || !transcript?.trim()))} className={buttonClass}>{busy ? 'Evaluating…' : 'Evaluate answer'}</button></div>
           </> : <div className="mt-6 space-y-4">
             <div className="flex items-center gap-3 text-emerald-300"><Check className="h-5 w-5" /><h3 className="font-semibold">Answer saved · {currentResult.lectorScore.toFixed(1)}/10</h3></div>
             <div className="rounded-lg border border-white/10 bg-black/20 p-4"><p className="text-xs font-bold uppercase tracking-wider text-[#e8c89b]">Your answer</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-white/80">{currentResult.transcript || (mode === 'text' ? answer : transcript)}</p></div>

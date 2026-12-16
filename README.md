@@ -7,7 +7,7 @@ Add topics and study material, explain concepts in text or voice, complete quest
 ## Features
 
 - **Accounts:** registration, sign-in, refresh/logout sessions and an optional persistent demo account.
-- **Subjects and resources:** subject choices come from the signed-in user's saved subjects. Topic attachments and subject-library uploads stay associated with the selected subject.
+- **Subjects and resources:** subject choices come from the signed-in user's saved subjects. Topic attachments and subject-library uploads stay associated with the selected subject. Delete a subject and all its topics, resources, practice results, and calendar entries from Subjects or Resources after confirmation; past retention charts are preserved.
 - **Study material:** upload TXT, Markdown, DOCX, PDF, PNG, JPEG or WebP files, or add text resources. Uploads are limited to 10 MB per file. Text extraction runs locally where supported; images and scanned PDFs require a configured document-reading provider.
 - **Practice:** choose 3–8 questions, answer in text or voice, review feedback and resume saved tests after a refresh. Voice answers support reviewing/editing the transcript before evaluation.
 - **Revision planning:** completed quizzes update retention and review dates using the topic's performance, subject retention and relevant deadlines. The calendar supports Skill/Exam modes, important dates, overdue items and tentative future revisions.

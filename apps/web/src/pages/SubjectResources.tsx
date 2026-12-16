@@ -1,4 +1,6 @@
 import { AddSubjectButton } from '../components/AddSubjectButton'
+import { DeleteSubjectButton } from '../components/DeleteSubjectButton'
+import { useSubjectSelection } from '../hooks/useSubjectSelection'
 import { StudentNavigation as StudentHeader } from '../components/StudentNavigation'
 import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowDownToLine, ArrowLeft, ArrowRight, ExternalLink, FileText, FolderOpen, Trash2, Upload } from 'lucide-react'
@@ -11,9 +13,7 @@ import {
   fetchSubjectResourceFile,
   fetchSubjectResources,
   fetchSubjectTopics,
-  fetchSubjects,
   uploadSubjectResource,
-  type SubjectSummary,
 } from '../lib/api/subjects.api'
 
 
@@ -45,22 +45,10 @@ function PageMessage({ children }: { children: ReactNode }) {
 
 export function SubjectsPage() {
   const { isAuthenticated } = useAuth()
-  const [subjects, setSubjects] = useState<SubjectSummary[]>([])
-  const [selected, setSelected] = useState(() => new URLSearchParams(window.location.search).get('subject') ?? '')
+  const { subjects, setSubjects, selected, setSelected, loading, error: subjectsError, revision, subjectDeleted } = useSubjectSelection()
   const [topics, setTopics] = useState<NoteItem[]>([])
-  const [loading, setLoading] = useState(true)
   const [topicsLoading, setTopicsLoading] = useState(false)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    fetchSubjects()
-      .then((result) => {
-        setSubjects(result)
-        setSelected((current) => current || result[0]?.name || '')
-      })
-      .catch((caught) => setError(caught instanceof Error ? caught.message : 'Could not load subjects.'))
-      .finally(() => setLoading(false))
-  }, [])
 
   useEffect(() => {
     let active = true
@@ -76,13 +64,13 @@ export function SubjectsPage() {
       .catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : 'Could not load topics.') })
       .finally(() => { if (active) setTopicsLoading(false) })
     return () => { active = false }
-  }, [selected])
+  }, [selected, revision])
 
   if (!isAuthenticated) return <Navigate to="/login" replace />
 
   return (
     <SubjectPageFrame eyebrow="Your study space" title="View Subjects" description="Browse subjects from your saved study topics, then open any topic to continue practicing.">
-      {error && <p role="alert" className="mb-4 rounded-lg border border-rose-300/20 bg-rose-300/5 p-3 text-sm text-rose-200">{error}</p>}
+      {(error || subjectsError) && <p role="alert" className="mb-4 rounded-lg border border-rose-300/20 bg-rose-300/5 p-3 text-sm text-rose-200">{error || subjectsError}</p>}
       <AddSubjectButton onCreated={subject => { setSubjects(previous => [...previous, subject].sort((a, b) => a.name.localeCompare(b.name))); setSelected(subject.name); setError('') }} />
       {loading ? <PageMessage>Loading your subjects…</PageMessage> : subjects.length === 0 ? (
         <PageMessage><p>You don’t have any subjects yet.</p><Link to="/topics/new" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#e8c89b] px-4 py-2.5 text-xs font-semibold text-[#211b18]">Add your first topic <ArrowRight className="h-4 w-4" /></Link></PageMessage>
@@ -103,6 +91,7 @@ export function SubjectsPage() {
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-white/8 pb-4">
               <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#e8c89b]">Selected subject</p><h2 className="mt-1 text-xl font-semibold text-white">{selected}</h2></div>
               <span className="text-xs text-white/60">{topics.length} {topics.length === 1 ? 'topic' : 'topics'}</span>
+              <DeleteSubjectButton subject={subjects.find(subject => subject.name === selected)} disabled={loading || topicsLoading} onDeleted={subjectDeleted} />
             </div>
             <div className="mb-4 flex gap-4 text-sm text-[#e8c89b]"><Link to={`/topics/new?subject=${encodeURIComponent(selected)}`}>Add topic</Link><Link to={`/resources?subject=${encodeURIComponent(selected)}`}>Upload resources</Link></div>
             {topicsLoading ? <PageMessage>Loading topics…</PageMessage> : topics.length === 0 ? (
@@ -132,24 +121,13 @@ function formatBytes(size: number): string {
 
 export function ResourcesPage() {
   const { isAuthenticated } = useAuth()
-  const [subjects, setSubjects] = useState<SubjectSummary[]>([])
-  const [selected, setSelected] = useState(() => new URLSearchParams(window.location.search).get('subject') ?? '')
+  const { subjects, selected, setSelected, loading: subjectsLoading, error: subjectsError, revision, refreshSubjects, subjectDeleted } = useSubjectSelection()
   const [resources, setResources] = useState<StudyMaterial[]>([])
   const [file, setFile] = useState<File | null>(null)
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-
-  useEffect(() => {
-    fetchSubjects()
-      .then((result) => {
-        setSubjects(result)
-        setSelected((current) => current || result[0]?.name || '')
-      })
-      .catch((caught) => setError(caught instanceof Error ? caught.message : 'Could not load subjects.'))
-      .finally(() => setLoading(false))
-  }, [])
 
   useEffect(() => {
     let active = true
@@ -165,7 +143,7 @@ export function ResourcesPage() {
       .catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : 'Could not load resources.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [selected])
+  }, [selected, revision])
 
   if (!isAuthenticated) return <Navigate to="/login" replace />
 
@@ -173,8 +151,7 @@ export function ResourcesPage() {
     if (!subject) return
     const result = await fetchSubjectResources(subject)
     setResources(result)
-    const updatedSubjects = await fetchSubjects()
-    setSubjects(updatedSubjects)
+    await refreshSubjects()
   }
 
   const submitUpload = async () => {
@@ -224,8 +201,7 @@ export function ResourcesPage() {
     try {
       await deleteSubjectResource(selected, resource.id)
       setResources((current) => current.filter((item) => item.id !== resource.id))
-      const updatedSubjects = await fetchSubjects()
-      setSubjects(updatedSubjects)
+      await refreshSubjects()
       setNotice(`${resource.originalName} was deleted.`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not delete this resource.')
@@ -234,9 +210,9 @@ export function ResourcesPage() {
 
   return (
     <SubjectPageFrame eyebrow="Your study library" title="View Resources" description="Keep PDFs, Word documents, images, and text files with the subject you’re studying. These resources remain available across sessions and can ground topic evaluations.">
-      {error && <p role="alert" className="mb-4 rounded-lg border border-rose-300/20 bg-rose-300/5 p-3 text-sm text-rose-200">{error}</p>}
+      {(error || subjectsError) && <p role="alert" className="mb-4 rounded-lg border border-rose-300/20 bg-rose-300/5 p-3 text-sm text-rose-200">{error || subjectsError}</p>}
       {notice && <p role="status" className="mb-4 rounded-lg border border-emerald-300/20 bg-emerald-300/5 p-3 text-sm text-emerald-200">{notice}</p>}
-      {subjects.length === 0 && !loading ? (
+      {subjectsLoading ? <PageMessage>Loading your subjects…</PageMessage> : subjects.length === 0 ? (
         <PageMessage><p>Add a topic first so you have a subject for its resources.</p><Link to="/topics/new" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#e8c89b] px-4 py-2.5 text-xs font-semibold text-[#211b18]">Add a topic <ArrowRight className="h-4 w-4" /></Link></PageMessage>
       ) : (
         <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
@@ -251,7 +227,7 @@ export function ResourcesPage() {
             </div>
           </section>
           <section className="min-w-0 rounded-xl border border-white/10 bg-white/[0.025] p-4 sm:p-6">
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-white/8 pb-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#e8c89b]">Subject library</p><h2 className="mt-1 text-xl font-semibold text-white">{selected || 'Resources'}</h2></div><span className="text-xs text-white/60">{resources.length} {resources.length === 1 ? 'resource' : 'resources'}</span></div>
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-white/8 pb-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#e8c89b]">Subject library</p><h2 className="mt-1 text-xl font-semibold text-white">{selected || 'Resources'}</h2></div><span className="text-xs text-white/60">{resources.length} {resources.length === 1 ? 'resource' : 'resources'}</span><DeleteSubjectButton subject={subjects.find(subject => subject.name === selected)} disabled={uploading || loading} onDeleted={name => { setFile(null); setNotice(`${name} and its contents were deleted.`); subjectDeleted(name) }} /></div>
             {loading ? <PageMessage>Loading resources…</PageMessage> : resources.length === 0 ? <PageMessage>No resources are saved under this subject yet.</PageMessage> : (
               <ul className="space-y-3">
                 {resources.map((resource) => (
