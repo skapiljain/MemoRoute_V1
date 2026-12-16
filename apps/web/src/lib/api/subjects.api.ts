@@ -17,6 +17,15 @@ export function fetchSubjects(): Promise<SubjectSummary[]> {
   return api<SubjectSummary[]>('/subjects')
 }
 
+export function deleteSubject(subject: string): Promise<{
+  success: boolean
+  deletedSubject: string
+  deletedTopicCount: number
+  deletedResourceCount: number
+}> {
+  return api(`/subjects/${encodeURIComponent(subject)}`, { method: 'DELETE' })
+}
+
 export function fetchSubjectTopics(subject: string): Promise<NoteItem[]> {
   return api<NoteItem[]>(`/subjects/${encodeURIComponent(subject)}/topics`)
 }

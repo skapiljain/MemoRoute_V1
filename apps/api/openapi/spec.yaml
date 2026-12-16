@@ -348,6 +348,38 @@ paths:
       responses:
         '200':
           description: Array of subject summaries
+  /api/v1/subjects/{subject}:
+    delete:
+      tags: [Subjects]
+      summary: Permanently delete an owned subject and its contents
+      description: Removes topics, resources and stored files, evaluations and recordings, practice sessions, pipeline records, and subject calendar entries. Past retention charts and account usage counters are preserved. Cleanup failures can be retried.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: subject
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 120 }
+      responses:
+        '200':
+          description: Subject and its contents were deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, deletedSubject, deletedTopicCount, deletedResourceCount]
+                properties:
+                  success: { type: boolean, enum: [true] }
+                  deletedSubject: { type: string }
+                  deletedTopicCount: { type: integer, minimum: 0 }
+                  deletedResourceCount: { type: integer, minimum: 0 }
+        '400':
+          description: Invalid subject name
+        '401':
+          description: Authentication required
+        '404':
+          description: SUBJECT_NOT_FOUND — subject not found for this user
+        '503':
+          description: SUBJECT_DELETE_INCOMPLETE — some contents may already be removed; retry cleanup
   /api/v1/subjects/{subject}/topics:
     get:
       tags: [Subjects]

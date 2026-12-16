@@ -10,6 +10,7 @@ import {
   uploadSubjectStudyMaterial,
 } from '../notes/study-materials.service.js'
 import { createSubject, listSubjectTopics, listSubjects } from './subjects.service.js'
+import { deleteSubject } from './delete-subject.service.js'
 
 async function readUpload(request: FastifyRequest) {
   if (!request.isMultipart()) {
@@ -52,6 +53,11 @@ export async function subjectsRoutes(app: FastifyInstance): Promise<void> {
   app.post('/', { preHandler: validateBody(z.object({ name: z.string().trim().min(1).max(120) })) }, async (request, reply) => reply.status(201).send(await createSubject(request.user!.id, (request.body as { name: string }).name)))
 
   app.get('/', async (request, reply) => reply.send(await listSubjects(request.user!.id)))
+
+  app.delete('/:subject', async (request, reply) => {
+    const { subject } = request.params as { subject: string }
+    return reply.send(await deleteSubject(request.user!.id, subject))
+  })
 
   app.get('/:subject/topics', async (request, reply) => {
     const { subject } = request.params as { subject: string }

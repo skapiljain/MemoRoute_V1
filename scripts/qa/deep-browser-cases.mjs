@@ -107,30 +107,130 @@ export async function runDeepCases({page,apiBase,base,scenario:recordScenario,no
    assert.equal(result,true);assert.equal(requests,1)
   }finally{await page.unrouteAll({behavior:'wait'})}
  })
- await scenario('DEEP-05: actual browser recording, transcription retry and edited-answer evaluation',async()=>{
-  await page.evaluate(async apiBase=>{const r=await fetch(`${apiBase}/subscriptions/checkout`,{method:'POST',headers:{Authorization:`Bearer ${localStorage.getItem('memoroute_token')}`,'Content-Type':'application/json'},body:JSON.stringify({planId:'pro',billingCycle:'monthly',paymentToken:'qa-mock-only'})});if(!r.ok)throw new Error('QA plan setup failed')},apiBase)
-  await page.goto(`${base}/practice/${noteId}`);await page.getByRole('button',{name:'Start 3 questions',exact:true}).click()
-  await page.getByRole('button',{name:'Speak answer',exact:true}).click()
-  await page.evaluate(()=>{window.__qaStreams=[];const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async opts=>{const stream=await original(opts);window.__qaStreams.push(stream);return stream}})
-  let attempts=0;const audioHashes=[]
-  await page.route('**/transcription',async route=>{
-   attempts++;const request=route.request();const form=await new Request(request.url(),{method:'POST',headers:request.headers(),body:request.postDataBuffer()}).formData();const audio=form.get('audioFile')||form.get('file');const{createHash}=await import('node:crypto');audioHashes.push(createHash('sha256').update(Buffer.from(await audio.arrayBuffer())).digest('hex'))
-   if(attempts===1)await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:{code:'TRANSCRIPTION_UNAVAILABLE',message:'Temporary speech outage'}})});else await route.continue()
+ await scenario('DEEP-05: Starter voice answers score only edited transcripts through text evaluation', async () => {
+  const readApi = suffix => page.evaluate(async url => {
+   const response = await fetch(url, { headers: { Authorization: `Bearer ${localStorage.getItem('memoroute_token')}` } })
+   if (!response.ok) throw new Error(`QA read failed: ${response.status}`)
+   return response.json()
+  }, `${apiBase}${suffix}`)
+  assert.equal((await readApi('/subscriptions/current')).planId, 'starter')
+  const previousPracticeCount = (await readApi(`/notes/${noteId}`)).practiceCount
+  await page.goto(`${base}/practice/${noteId}`)
+  await page.getByRole('button', { name: 'Start 3 questions', exact: true }).click()
+  await page.getByRole('button', { name: 'Speak answer', exact: true }).click()
+  await page.evaluate(() => {
+   window.__qaStreams = []
+   const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
+   navigator.mediaDevices.getUserMedia = async opts => {
+    const stream = await original(opts)
+    window.__qaStreams.push(stream)
+    return stream
+   }
   })
-  try{
-   await page.getByRole('button',{name:'Start explaining',exact:true}).click();await page.getByRole('button',{name:'Stop recording',exact:true}).waitFor();await new Promise(r=>setTimeout(r,1300));await page.getByRole('button',{name:'Stop recording',exact:true}).click()
-   await page.getByRole('button',{name:'Retry transcription',exact:true}).click();await page.getByLabel('Edit Transcript',{exact:true}).waitFor()
-   assert.equal(attempts,2);assert.equal(audioHashes[0],audioHashes[1])
-   assert.ok(await page.evaluate(()=>window.__qaStreams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))))
-   const edited='Corrected by the learner: every node has smaller keys in its left subtree and larger keys in its right subtree. Inorder traversal visits the left subtree, the node, and then its right subtree to return sorted values.'
-   await page.getByLabel('Edit Transcript',{exact:true}).fill(edited)
-   const responsePromise=page.waitForResponse(r=>r.url().endsWith('/evaluations/feynman')&&r.request().method()==='POST')
-   await page.getByRole('button',{name:'Evaluate answer',exact:true}).click();const response=await responsePromise;assert.equal(response.status(),200)
-   assert.equal((await response.json()).transcript,edited)
-  }finally{await page.unrouteAll({behavior:'wait'})}
+  const evaluate = page.getByRole('button', { name: 'Evaluate answer', exact: true })
+  const transcript = page.getByLabel('Edit Transcript', { exact: true })
+  let attempts = 0, evaluationAttempts = 0, transcriptionGate, releaseTranscription = () => {}
+  const audioHashes = [], submissions = []
+  await page.route('**/transcription', async route => {
+   attempts++
+   const request = route.request()
+   const form = await new Request(request.url(), { method: 'POST', headers: request.headers(), body: request.postDataBuffer() }).formData()
+   const audio = form.get('audioFile') || form.get('file')
+   const { createHash } = await import('node:crypto')
+   audioHashes.push(createHash('sha256').update(Buffer.from(await audio.arrayBuffer())).digest('hex'))
+   await transcriptionGate
+   if (attempts === 1) await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'TRANSCRIPTION_UNAVAILABLE', message: 'Temporary speech outage' } }) })
+   else await route.continue()
+  })
+  await page.route('**/evaluations/feynman', async route => {
+   evaluationAttempts++
+   assert.match(route.request().headers()['content-type'], /application\/json/)
+   const body = route.request().postDataJSON()
+   assert.deepEqual(Object.keys(body).sort(), ['explanationText', 'noteId', 'questionId', 'sessionId'])
+   assert.equal(body.noteId, noteId)
+   assert.ok(body.questionId && body.sessionId)
+   submissions.push(body)
+   if (evaluationAttempts === 1) await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'TEMPORARY_OUTAGE', message: 'Temporary scoring outage' } }) })
+   else await route.continue()
+  })
+  const recordAnswer = async buttonName => {
+   await page.getByRole('button', { name: buttonName, exact: true }).click()
+   await page.getByRole('button', { name: 'Stop recording', exact: true }).waitFor()
+   assert.equal(await evaluate.isDisabled(), true)
+   await new Promise(resolve => setTimeout(resolve, 1300))
+   transcriptionGate = new Promise(resolve => { releaseTranscription = resolve })
+   await page.getByRole('button', { name: 'Stop recording', exact: true }).click()
+   await page.getByText('Transcribing your explanation...', { exact: true }).waitFor()
+   assert.equal(await evaluate.isDisabled(), true)
+   releaseTranscription()
+  }
+  const submit = async (expectedText, status = 200) => {
+   const responsePromise = page.waitForResponse(response => response.url().endsWith('/evaluations/feynman') && response.request().method() === 'POST')
+   await evaluate.click()
+   const response = await responsePromise
+   assert.equal(response.status(), status)
+   assert.equal(submissions.at(-1).explanationText, expectedText)
+   return response.json()
+  }
+  try {
+   assert.equal(await evaluate.isDisabled(), true)
+   await recordAnswer('Start explaining')
+   await page.getByRole('button', { name: 'Retry transcription', exact: true }).click()
+   await transcript.waitFor()
+   assert.equal(attempts, 2)
+   assert.equal(audioHashes[0], audioHashes[1])
+   await recordAnswer('Record again')
+   await transcript.waitFor()
+   await page.getByRole('button', { name: 'Discard transcript', exact: true }).click()
+   assert.equal(await evaluate.isDisabled(), true)
+   await recordAnswer('Start explaining')
+   await transcript.waitFor()
+   assert.ok(await page.evaluate(() => window.__qaStreams.every(stream => stream.getTracks().every(track => track.readyState === 'ended'))))
+   assert.match(await page.getByLabel('Recording playback').getAttribute('src'), /^blob:/)
+   await transcript.fill('   \n ')
+   assert.equal(await evaluate.isDisabled(), true)
+   const edited = 'Corrected by the learner: every node has smaller keys in its left subtree and larger keys in its right subtree. Inorder traversal visits the left subtree, the node, and then its right subtree to return sorted values.'
+   await transcript.fill(`  ${edited}  `)
+   const transcriptionCount = attempts
+   await submit(edited, 503)
+   await page.getByRole('alert').filter({ hasText: 'Temporary scoring outage' }).waitFor()
+   const result = await submit(edited)
+   assert.equal(result.transcript, edited)
+   assert.equal(attempts, transcriptionCount)
+   assert.deepEqual(submissions[0], submissions[1])
+   const saved = await readApi(`/evaluations/${result.evaluationId}`)
+   assert.equal(saved.mode, 'text')
+   assert.equal(saved.transcript, edited)
+   assert.equal(saved.audioUrl, undefined)
+   await page.getByText('Answer saved', { exact: false }).waitFor()
+   await page.reload()
+   await page.getByLabel('Your answer', { exact: true }).fill(edited)
+   await submit(edited)
+   await page.getByRole('button', { name: 'Next question', exact: true }).click()
+   await page.getByRole('button', { name: 'Speak answer', exact: true }).click()
+   await recordAnswer('Start explaining')
+   await transcript.waitFor()
+   await transcript.fill(edited)
+   const finalResult = await submit(edited)
+   await page.getByRole('button', { name: 'See results', exact: true }).click()
+   await page.getByRole('heading', { name: 'Practice complete', exact: true }).waitFor()
+   assert.equal(finalResult.updatedNoteState.practiceCount, previousPracticeCount + 1)
+   assert.ok(finalResult.updatedNoteState.nextReviewDate)
+   const evaluations = (await readApi('/evaluations')).filter(item => item.noteId === noteId)
+   assert.equal(evaluations.filter(item => item.transcript === edited).length, 3)
+   assert.equal((await readApi('/subscriptions/current')).planId, 'starter')
+  } finally {
+   releaseTranscription()
+   await page.unrouteAll({ behavior: 'wait' })
+  }
  })
  await scenario('DEEP-06: leaving the recorder stops active microphone tracks',async()=>{
-  await page.goto(`${base}/practice/${noteId}`);await page.getByRole('button',{name:'Speak answer',exact:true}).click()
+  await page.goto(`${base}/practice/${noteId}`)
+  const start = page.getByRole('button', { name: 'Start 3 questions', exact: true })
+  const speak = page.getByRole('button', { name: 'Speak answer', exact: true })
+  await start.or(speak).first().waitFor()
+  if (await start.isVisible()) await start.click()
+  await speak.click()
   await page.evaluate(()=>{window.__qaStreams=[];const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async opts=>{const stream=await original(opts);window.__qaStreams.push(stream);return stream}})
   await page.getByRole('button',{name:'Start explaining',exact:true}).click();await page.getByRole('button',{name:'Stop recording',exact:true}).waitFor()
   // SPA navigation preserves this window so track state can be inspected after unmount.

@@ -21,6 +21,7 @@ interface VoiceExplanationRecorderProps {
   demoMode?: boolean
   onAudioChange?: (audio: RecordedExplanation | null) => void
   onTranscriptChange?: (transcript: string | null) => void
+  onBusyChange?: (busy: boolean) => void
 }
 
 interface RecorderError {
@@ -28,8 +29,8 @@ interface RecorderError {
   retryable: boolean
 }
 
-export function VoiceExplanationRecorder({ topic, demoMode = false, onAudioChange, onTranscriptChange }: VoiceExplanationRecorderProps) {
-  const [phase, setPhase] = useState<'idle' | 'recording' | 'transcribing' | 'error'>('idle')
+export function VoiceExplanationRecorder({ topic, demoMode = false, onAudioChange, onTranscriptChange, onBusyChange }: VoiceExplanationRecorderProps) {
+  const [phase, setPhase] = useState<'idle' | 'starting' | 'recording' | 'transcribing' | 'error'>('idle')
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [transcript, setTranscript] = useState<string | null>(null)
   const [error, setError] = useState<RecorderError | null>(null)
@@ -49,6 +50,13 @@ export function VoiceExplanationRecorder({ topic, demoMode = false, onAudioChang
   const busyRef = useRef(false)
   const transcriptRef = useRef<string | null>(null)
   const mountedRef = useRef(true)
+  const isBusy = phase === 'starting' || phase === 'recording' || phase === 'transcribing'
+
+  useEffect(() => {
+    onBusyChange?.(isBusy)
+  }, [isBusy, onBusyChange])
+
+  useEffect(() => () => onBusyChange?.(false), [onBusyChange])
 
   useEffect(() => {
     transcriptRef.current = transcript
@@ -220,7 +228,7 @@ export function VoiceExplanationRecorder({ topic, demoMode = false, onAudioChang
   }
 
   const startRecording = async () => {
-    if (phase === 'recording' || phase === 'transcribing' || recorderRef.current) return
+    if (isBusy || recorderRef.current) return
 
     const mimeType = selectRecordingMimeType()
     if (!mimeType) {
@@ -242,12 +250,13 @@ export function VoiceExplanationRecorder({ topic, demoMode = false, onAudioChang
     }
 
     setError(null)
+    setPhase('starting')
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true },
       })
-      if (recorderRef.current) {
+      if (!mountedRef.current || recorderRef.current) {
         stream.getTracks().forEach((track) => track.stop())
         return
       }
@@ -270,6 +279,7 @@ export function VoiceExplanationRecorder({ topic, demoMode = false, onAudioChang
         if (seconds >= MAX_RECORDING_SECONDS) finishRecording()
       }, 250)
     } catch (caught) {
+      if (!mountedRef.current) return
       releaseRecordingResources()
       setError(describeMicrophoneError(caught))
       setPhase('error')
@@ -308,17 +318,19 @@ export function VoiceExplanationRecorder({ topic, demoMode = false, onAudioChang
     }
   }
 
-  const showTranscript = transcript != null && phase !== 'recording' && phase !== 'transcribing'
+  const showTranscript = transcript != null && !isBusy
   const statusText =
-    phase === 'recording'
-      ? 'Microphone is on. Recording your explanation.'
-      : phase === 'transcribing'
-        ? 'Transcribing your explanation.'
-        : error
-          ? error.message
-          : showTranscript
-            ? 'Transcription complete. You can edit the transcript.'
-            : 'Ready to record an explanation.'
+    phase === 'starting'
+      ? 'Starting your microphone.'
+      : phase === 'recording'
+        ? 'Microphone is on. Recording your explanation.'
+        : phase === 'transcribing'
+          ? 'Transcribing your explanation.'
+          : error
+            ? error.message
+            : showTranscript
+              ? 'Transcription complete. You can edit the transcript.'
+              : 'Ready to record an explanation.'
 
   return (
     <div className="space-y-6">
@@ -326,7 +338,7 @@ export function VoiceExplanationRecorder({ topic, demoMode = false, onAudioChang
         {statusText}
       </div>
 
-      {phase === 'idle' && !showTranscript && (
+      {((phase === 'idle' && !showTranscript) || phase === 'starting') && (
         <div className="glass flex flex-col items-center rounded-2xl border border-white/15 px-6 py-10 text-center">
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-[#e8c89b]/30 bg-[#e8c89b]/15">
             <Mic className="h-8 w-8 text-[#e8c89b]" aria-hidden="true" />
@@ -337,11 +349,12 @@ export function VoiceExplanationRecorder({ topic, demoMode = false, onAudioChang
           <button
             type="button"
             onClick={() => void startRecording()}
+            disabled={isBusy}
             aria-label="Start explaining"
             className="btn-glow mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8c89b]"
           >
             <Mic className="h-4 w-4" aria-hidden="true" />
-            Start Explaining
+            {phase === 'starting' ? 'Starting microphone…' : 'Start Explaining'}
           </button>
         </div>
       )}

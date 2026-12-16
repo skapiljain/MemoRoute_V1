@@ -44,6 +44,36 @@ try {
   browser = await engines[engineName].launch(engineName === 'chromium' ? { executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: process.env.QA_DEEP_CHECKS === 'true' ? ['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'] : [] } : { headless: true })
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
   if (process.env.QA_DEEP_CHECKS === 'true' && engineName === 'chromium') await context.grantPermissions(['microphone'])
+  await scenario('CORS-01: native browser preflight allows authenticated subject deletion', async () => {
+    // Playwright request interception can bypass normal browser CORS enforcement.
+    // Keep this context free of routes and use real browser fetch for every request.
+    const nativeContext = await browser.newContext()
+    try {
+      const nativePage = await nativeContext.newPage()
+      await nativePage.goto(`${base}/login`)
+      const result = await nativePage.evaluate(async apiBase => {
+        const registered = await fetch(`${apiBase}/auth/register`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'CORS QA', email: 'cors-browser@test.com', password: 'CorsBrowserTest123!' }),
+        })
+        if (registered.status !== 201) throw new Error('CORS fixture registration failed')
+        const session = await registered.json()
+        localStorage.setItem('memoroute_token', session.token)
+        localStorage.setItem('memoroute_refresh_token', session.refreshToken)
+        // Exercise the same request headers and helpers as the app, with a
+        // resource-only subject like the reported failure.
+        const { createSubject, uploadSubjectResource, deleteSubject, fetchSubjects } = await import('/src/lib/api/subjects.api.ts')
+        await createSubject('CORS test subject')
+        await uploadSubjectResource('CORS test subject', new File(['Risk management identifies and mitigates project risks.'], 'risk.txt', { type: 'text/plain' }))
+        const deleted = await deleteSubject('CORS test subject')
+        return { deleted, remaining: await fetchSubjects() }
+      }, apiBase)
+      assert.equal(result.deleted.success, true)
+      assert.equal(result.deleted.deletedResourceCount, 1)
+      assert.equal(result.deleted.deletedTopicCount, 0)
+      assert.equal(result.remaining.some(subject => subject.name === 'CORS test subject'), false)
+    } finally { await nativeContext.close() }
+  })
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', e => errors.push({message:e.message,stack:e.stack,phase:activeScenario,url:page.url()}))
@@ -137,7 +167,7 @@ try {
     await page.goto(`${base}/student`)
     await page.getByRole('button', { name: 'Open menu', exact: true }).click()
     await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Subjects', exact: true }).click()
-    await page.waitForURL('**/subjects')
+    await page.waitForURL(url => url.pathname === '/subjects')
     await page.getByRole('heading', {name:'View Subjects',exact:true}).waitFor()
     await page.getByText('Binary Search Trees', { exact: true }).waitFor()
     await page.waitForLoadState('networkidle')
@@ -148,7 +178,7 @@ try {
     await page.route('**/auth/me', async route => { await new Promise(r => setTimeout(r, 500)); await route.continue() })
     await page.goto(`${base}/subjects`)
     await page.getByRole('heading', { name: 'View Subjects', exact: true }).waitFor()
-    assert.ok(page.url().endsWith('/subjects'))
+    assert.equal(new URL(page.url()).pathname, '/subjects')
     await page.unroute('**/auth/me')
   })
   await scenario('SEC-01: development server rejects unknown hosts', async () => {
@@ -276,6 +306,7 @@ try {
   if (process.env.QA_RETENTION_CHECKS === 'true') { const { runRetentionCases } = await import('./retention-browser-cases.mjs'); await runRetentionCases({ page, apiBase, base, scenario, output, engineName }) }
   if (process.env.QA_CHART_CHECKS === 'true') { const { runChartCases } = await import('./chart-browser-cases.mjs'); await runChartCases({ page, base, scenario, output, engineName }) }
   if (process.env.QA_DEEP_CHECKS === 'true') { const {runDeepCases}=await import('./deep-browser-cases.mjs');await runDeepCases({page,apiBase,base,scenario,noteId,output}) }
+  if (process.env.QA_SUBJECT_DELETION_CHECKS === 'true') { const { runSubjectDeletionCases } = await import('./subject-deletion-browser-cases.mjs'); await runSubjectDeletionCases({ page, apiBase, base, scenario, output }) }
   await scenario('UI-07: logout blocks protected page', async () => {
     await page.getByRole('button', { name: 'Open menu', exact: true }).click()
     await page.getByRole('button', { name: 'Sign out', exact: true }).click()
